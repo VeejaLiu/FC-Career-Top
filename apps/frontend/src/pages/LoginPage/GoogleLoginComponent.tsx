@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@douyinfe/semi-ui';
 import axios from 'axios';
 import { BACKEND_URL } from '../../constant';
-import { getToken, setToken } from '../../common/common';
+import { setToken } from '../../common/common';
 import { loginDestination } from '../../common/login-destination';
 import { googleCopy } from './google-copy';
 import './GoogleLogin.css';
@@ -90,10 +90,10 @@ export function GoogleLoginComponent({
             credential,
             nonce,
           },
-          linkAccount ? { headers: { token: getToken() || '' } } : undefined,
+          linkAccount ? { headers: { 'X-Link-Account': '1' } } : undefined,
         );
-        if (!data.success || !data.data?.token) throw new Error(copy.failure);
-        setToken(data.data.token);
+        if (!data.success) throw new Error(copy.failure);
+        setToken();
         if (linkAccount) window.location.reload();
         else window.location.assign(loginDestination());
       } catch (error) {

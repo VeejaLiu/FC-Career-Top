@@ -1,16 +1,18 @@
 import { UserApis } from '../service/UserApis.ts';
 
 export function getToken() {
-  return localStorage.getItem('fcd-token');
+  return null; // Legacy tokens are used only by the one-time migration.
 }
 
-export function setToken(token: string) {
-  localStorage.setItem('fcd-token', token);
+export function setToken() {
+  localStorage.removeItem('fcd-token');
+  localStorage.setItem('fct-session-generation', crypto.randomUUID());
   removeDefaultGameVersion();
 }
 
 export function removeToken() {
   localStorage.removeItem('fcd-token');
+  localStorage.setItem('fct-session-generation', crypto.randomUUID());
   removeDefaultGameVersion();
   for (const version of [24, 25, 26, 27])
     localStorage.removeItem(`fct-career-${version}`);

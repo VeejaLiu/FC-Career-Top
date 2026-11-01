@@ -47,6 +47,7 @@ const CareerPage = lazy(() => import('../pages/CareerPage/CareerPage'));
 export const Auth = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authError, setAuthError] = useState(false);
   const [locale, setLocale] = useState(SUPPORTED_LANGUAGES.zh_CN);
 
   const getDefaultLanguage = () => {
@@ -77,9 +78,10 @@ export const Auth = () => {
   };
 
   const getLoginStatus = async () => {
-    const result = await UserApis.verifyToken();
-    setIsAuthenticated(result);
-    setIsLoading(false);
+    setAuthError(false);
+    try { setIsAuthenticated(await UserApis.verifyToken()); }
+    catch { setAuthError(true); }
+    finally { setIsLoading(false); }
   };
 
   useEffect(() => {
@@ -95,10 +97,14 @@ export const Auth = () => {
       document.documentElement.lang = next.replace('_', '-');
     };
     window.addEventListener('storage', syncLanguage);
+    const sessionChanged = (event: StorageEvent) => { if (event.key === 'fct-session-generation') window.location.reload(); };
+    const expired = () => { setIsAuthenticated(false); };
+    window.addEventListener('storage', sessionChanged);
+    window.addEventListener('fct-session-expired', expired);
 
     if (window.location.pathname === '/demo') setIsLoading(false);
     else getLoginStatus().then();
-    return () => window.removeEventListener('storage', syncLanguage);
+    return () => { window.removeEventListener('storage', syncLanguage); window.removeEventListener('storage', sessionChanged); window.removeEventListener('fct-session-expired', expired); };
   }, []);
 
   return (
@@ -107,6 +113,8 @@ export const Auth = () => {
         <Suspense fallback={<Spin size="large" />}>
           <CareerPage demo />
         </Suspense>
+      ) : authError ? (
+        <div role="alert">Unable to check your session. Please check your connection. <button onClick={() => { setIsLoading(true); void getLoginStatus(); }}>Retry</button></div>
       ) : isLoading ? (
         <div
           style={{

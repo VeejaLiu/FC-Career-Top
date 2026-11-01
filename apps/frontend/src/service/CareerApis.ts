@@ -47,6 +47,7 @@ export function selectCareer(version: number, id: number) {
 }
 export async function careerRequest<T>(path = '', body?: unknown): Promise<T> {
   const version = await getDefaultGameVersion();
+  const generation = localStorage.getItem('fct-session-generation');
   const response = await fetch(
     `${BACKEND_URL}/api/v1/careers${path}${path.includes('?') ? '&' : '?'}gameVersion=${version}`,
     {
@@ -56,6 +57,7 @@ export async function careerRequest<T>(path = '', body?: unknown): Promise<T> {
     },
   );
   const result = await response.json();
+  if (response.status === 401 && generation === localStorage.getItem('fct-session-generation')) window.dispatchEvent(new Event('fct-session-expired'));
   if (!response.ok) throw new Error(result.message || 'Please try again');
   return result;
 }

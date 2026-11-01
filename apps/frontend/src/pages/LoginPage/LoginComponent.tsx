@@ -60,8 +60,8 @@ export const LoginComponent = ({ setIsLogin }: { setIsLogin: any }) => {
       //     "token":"......",
       //   }
       // }
-      const { username, token } = data;
-      setToken(token);
+      const { username } = data;
+      setToken();
       Notification.success({
         position: 'top',
         title: copy.loginSuccessTitle,

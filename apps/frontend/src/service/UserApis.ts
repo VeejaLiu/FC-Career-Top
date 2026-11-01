@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { BACKEND_URL } from '../constant';
-import { Notification } from '@douyinfe/semi-ui';
 import { getToken, removeToken } from '../common/common.ts';
 
 export class UserApis {
@@ -99,35 +98,25 @@ export class UserApis {
    */
   static async verifyToken(): Promise<boolean> {
     try {
-      const token = getToken();
-
-      if (!token) {
-        return false;
+      const legacy = localStorage.getItem('fcd-token');
+      if (legacy) {
+        try {
+          await axios.post(`${BACKEND_URL}/api/v1/user/session/migrate`, {}, { headers: { token: legacy } });
+          localStorage.removeItem('fcd-token');
+        } catch (e) {
+          if (!axios.isAxiosError(e) || e.response?.status !== 401) throw e;
+          localStorage.removeItem('fcd-token');
+        }
       }
-
-      const response = await axios.post(
-        `${BACKEND_URL}/api/v1/user/verify-token`,
-        {},
-        { headers: { token } },
-      );
-      if (response?.status === 200) {
-        return true;
-      } else {
-        return false;
-      }
-    } catch (e: any) {
-      if (e.message === 'Network Error') {
-        Notification.error({
-          title: 'Network Error',
-          content: 'Please check your network connection',
-          duration: 10,
-        });
-      }
-      return false;
+      await axios.post(`${BACKEND_URL}/api/v1/user/verify-token`, {});
+      return true;
+    } catch (e) {
+      if (axios.isAxiosError(e) && e.response?.status === 401) return false;
+      throw e;
     }
   }
 
-  static async doLogout(): Promise<boolean> {
+    static async doLogout(): Promise<boolean> {
     try {
       const token = getToken();
       const response = await axios.post(

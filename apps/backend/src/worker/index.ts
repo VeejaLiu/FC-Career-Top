@@ -2,7 +2,7 @@ import { canonicalUploadKey, generateUploadKey as secretKey, uploadKeyAliases } 
 import { DurableObject } from 'cloudflare:workers';
 import bcrypt from 'bcryptjs';
 import { googleAccount, verifyGoogleCredential } from './google-auth';
-import { passwordValid, signToken, tokenId } from './auth';
+import { passwordValid, tokenId } from './auth';
 import { date, game, normalize, positions, positionType, Row, squad, trend } from './players';
 import { playerFields } from './player-fields';
 import { HttpError } from './http';
@@ -18,6 +18,7 @@ interface Env {
     GOOGLE_CLIENT_ID: string;
     ALLOWED_ORIGINS: string;
     ADMIN_ALLOWED_ORIGINS: string;
+    CUSTOMER_ALLOWED_ORIGINS?: string;
 }
 
 const ok = (data?: unknown, message = 'success') => ({
@@ -51,7 +52,6 @@ export class Backend extends DurableObject<Env> {
 
     constructor(ctx: DurableObjectState, env: Env) {
         super(ctx, env);
-        ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
         ctx.storage.sql.exec(
             'CREATE TABLE IF NOT EXISTS google_challenge (nonce TEXT PRIMARY KEY, origin TEXT NOT NULL, expires INTEGER NOT NULL)',
         );
@@ -90,31 +90,76 @@ export class Backend extends DurableObject<Env> {
         );
     }
 
-    private closeSockets(id: number) {
+    private closeSockets(id: number, sessionId?: string) {
         for (const socket of this.ctx.getWebSockets(String(id))) {
+            const attachment = socket.deserializeAttachment() as { sessionId?: string } | null;
+            if (sessionId && attachment?.sessionId !== sessionId) continue;
             try {
                 socket.send('Session changed');
                 socket.close(1000, 'Session changed');
-            } catch {
-                /* Already closed. */
-            }
+            } catch { /* Already closed. */ }
         }
     }
 
+    private cookieName(request: Request) {
+        return new URL(request.url).protocol === 'https:' ? '__Host-fc_session' : 'fc_dev_session';
+    }
+    private cookie(request: Request, value: string, maxAge: number) {
+        return `${this.cookieName(request)}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${new URL(request.url).protocol === 'https:' ? '; Secure' : ''}`;
+    }
+    private cookieValue(request: Request) {
+        const name = this.cookieName(request) + '=';
+        return request.headers.get('Cookie')?.split(';').map(v => v.trim()).find(v => v.startsWith(name))?.slice(name.length);
+    }
+    private async hash(value: string) {
+        return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), n => n.toString(16).padStart(2, '0')).join('');
+    }
+    private async createSession(request: Request, userId: number, legacyToken?: string) {
+        const now = Math.floor(Date.now() / 1000);
+        const value = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, '0')).join('');
+        const id = crypto.randomUUID();
+        await this.env.DB.batch([
+            ...(legacyToken ? [this.statement('UPDATE user SET token=NULL WHERE id=? AND token=?', userId, legacyToken)] : []),
+            this.statement('DELETE FROM customer_session WHERE expires_at<=? OR last_active_at<=?', now, now - 30 * 86400),
+            this.statement('DELETE FROM customer_session WHERE id IN (SELECT id FROM customer_session WHERE user_id=? ORDER BY last_active_at DESC, created_at DESC, rowid DESC LIMIT -1 OFFSET 9)', userId),
+            this.statement('INSERT INTO customer_session(id,user_id,token_hash,created_at,last_active_at,expires_at) VALUES (?,?,?,?,?,?)', id, userId, await this.hash(value), now, now, now + 90 * 86400),
+        ]);
+        await this.validateSockets(userId);
+        return this.cookie(request, value, 90 * 86400);
+    }
+    private async sessionValid(sessionId: string) {
+        const now = Math.floor(Date.now() / 1000);
+        return this.first('SELECT s.id FROM customer_session s JOIN user u ON u.id=s.user_id WHERE s.id=? AND s.expires_at>? AND s.last_active_at>? AND u.is_deleted=0 AND u.is_disabled=0', sessionId, now, now - 30 * 86400);
+    }
+    private async validateSockets(userId?: number) {
+        for (const socket of this.ctx.getWebSockets(userId === undefined ? undefined : String(userId))) {
+            const attachment = socket.deserializeAttachment() as { sessionId?: string; legacyToken?: string; id?: number } | null;
+            const legacyId = attachment?.legacyToken ? await tokenId(attachment.legacyToken, this.env.SECRET_JWT) : null;
+            const legacyValid = legacyId && legacyId === attachment?.id && await this.first('SELECT id FROM user WHERE id=? AND token=? AND is_deleted=0 AND is_disabled=0', legacyId, attachment.legacyToken);
+            if (!(attachment?.sessionId ? await this.sessionValid(attachment.sessionId) : legacyValid)) {
+                try { socket.send('Session changed'); socket.close(1000, 'Session changed'); } catch { /* disconnected */ }
+            }
+        }
+    }
+    async alarm() {
+        await this.validateSockets();
+        if (this.ctx.getWebSockets().length) await this.ctx.storage.setAlarm(Date.now() + 60_000);
+    }
     private async user(request: Request, socket = false): Promise<Row> {
-        const token = socket
-            ? request.headers.get('Sec-WebSocket-Protocol')?.split(',')[0].trim()
-            : request.headers.get('token');
-        if (!token) throw new HttpError(401, 'Missing token');
-        const id = await tokenId(token, this.env.SECRET_JWT);
-        const user = id
-            ? await this.first(
-                  'SELECT * FROM user WHERE id=? AND is_deleted=0 AND is_disabled=0 AND token=?',
-                  id,
-                  token,
-              )
-            : null;
-        if (!user) throw new HttpError(401, 'Token is not valid');
+        const value = this.cookieValue(request);
+        if (value && /^[a-f0-9]{64}$/.test(value)) {
+            const now = Math.floor(Date.now() / 1000);
+            const user = await this.first('SELECT u.*,s.id AS session_id,s.last_active_at FROM customer_session s JOIN user u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND s.last_active_at>? AND u.is_deleted=0 AND u.is_disabled=0', await this.hash(value), now, now - 30 * 86400);
+            if (user) {
+                if (!socket && user.last_active_at < now - 3600) await this.run('UPDATE customer_session SET last_active_at=? WHERE id=?', now, user.session_id);
+                return user;
+            }
+        }
+        // Existing clients retain their original token until expiry or migration.
+        const token = socket ? request.headers.get('Sec-WebSocket-Protocol')?.split(',')[0].trim() : request.headers.get('token');
+        const id = token ? await tokenId(token, this.env.SECRET_JWT) : null;
+        const user = id ? await this.first('SELECT * FROM user WHERE id=? AND is_deleted=0 AND is_disabled=0 AND token=?', id, token) : null;
+        if (!user) throw new HttpError(401, 'Session is not valid');
         return user;
     }
 
@@ -193,14 +238,13 @@ export class Backend extends DurableObject<Env> {
                 throw new HttpError(429, 'Too many active connections');
             const pair = new WebSocketPair();
             this.ctx.acceptWebSocket(pair[1], [String(user.id)]);
-            pair[1].serializeAttachment({ id: user.id });
+            pair[1].serializeAttachment({ id: user.id, sessionId: user.session_id, ...(user.session_id ? {} : { legacyToken: request.headers.get('Sec-WebSocket-Protocol')?.split(',')[0].trim() }) });
+            if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 60_000);
             pair[1].send('Protocol accepted');
             return new Response(null, {
                 status: 101,
                 webSocket: pair[0],
-                headers: {
-                    'Sec-WebSocket-Protocol': request.headers.get('Sec-WebSocket-Protocol')!.split(',')[0].trim(),
-                },
+                ...(request.headers.get('Sec-WebSocket-Protocol') ? { headers: { 'Sec-WebSocket-Protocol': request.headers.get('Sec-WebSocket-Protocol')!.split(',')[0].trim() } } : {}),
             });
         }
         if (path.startsWith('/api/v1/admin/')) {
@@ -253,13 +297,11 @@ export class Backend extends DurableObject<Env> {
                 throw new HttpError(401, 'Sign-in expired. Please try again.');
             const identity = await verifyGoogleCredential(input.credential, this.env.GOOGLE_CLIENT_ID, input.nonce);
             let authenticatedAccountId: number | undefined;
-            if (request.headers.has('token')) authenticatedAccountId = (await this.user(request)).id;
+            if (request.headers.has('token') || request.headers.get('X-Link-Account') === '1') authenticatedAccountId = (await this.user(request)).id;
             const user = await googleAccount(this.env.DB, identity, authenticatedAccountId);
-            const token = await signToken(user.id, this.env.SECRET_JWT);
-            await this.run('UPDATE user SET token=?,update_time=CURRENT_TIMESTAMP WHERE id=?', token, user.id);
+            const cookie = await this.createSession(request, user.id);
             this.ctx.storage.sql.exec('DELETE FROM google_challenge WHERE nonce=?', input.nonce);
-            this.closeSockets(user.id);
-            return json(ok({ id: user.id, username: user.username, email: user.email, token }));
+            return Response.json(ok({ id: user.id, username: user.username, email: user.email }), { headers: { 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } });
         }
         if (path === '/api/v1/user/register' && method === 'POST') {
             this.rate(request, 'register', 10, 3600);
@@ -325,10 +367,8 @@ export class Backend extends DurableObject<Env> {
             );
             if (!valid || !user || !user.password || !matches)
                 return json({ success: false, message: 'Email or password not matched' });
-            const token = await signToken(user.id, this.env.SECRET_JWT);
-            await this.run('UPDATE user SET token=?,update_time=CURRENT_TIMESTAMP WHERE id=?', token, user.id);
-            this.closeSockets(user.id);
-            return json(ok({ id: user.id, username: user.username, email: user.email, token }));
+            const cookie = await this.createSession(request, user.id);
+            return Response.json(ok({ id: user.id, username: user.username, email: user.email }), { headers: { 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } });
         }
         if (path.startsWith('/api/v1/public/')) {
             if (path.endsWith('/users-count'))
@@ -414,6 +454,14 @@ export class Backend extends DurableObject<Env> {
         }
 
         const user = await this.user(request);
+        if (path === '/api/v1/user/session/migrate' && method === 'POST') {
+            if (user.session_id) return json(ok());
+            const token = request.headers.get('token');
+            if (!token) throw new HttpError(401, 'Session is not valid');
+            const cookie = await this.createSession(request, user.id, token);
+            await this.validateSockets(user.id);
+            return Response.json(ok(), { headers: { 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } });
+        }
         if (path.startsWith('/api/v1/user/')) {
             if (path.endsWith('/verify-token') && method === 'POST') return json(ok(undefined, 'Token is valid'));
             if (path.endsWith('/info'))
@@ -433,9 +481,14 @@ export class Backend extends DurableObject<Env> {
                     }),
                 );
             if (path.endsWith('/logout') && method === 'POST') {
-                await this.run('UPDATE user SET token=NULL,update_time=CURRENT_TIMESTAMP WHERE id=?', user.id);
-                this.closeSockets(user.id);
-                return json(ok());
+                if (user.session_id) {
+                    await this.run('DELETE FROM customer_session WHERE id=?', user.session_id);
+                    this.closeSockets(user.id, user.session_id);
+                } else {
+                    await this.run('UPDATE user SET token=NULL,update_time=CURRENT_TIMESTAMP WHERE id=?', user.id);
+                    this.closeSockets(user.id);
+                }
+                return Response.json(ok(), { headers: { 'Set-Cookie': this.cookie(request, '', 0), 'Cache-Control': 'no-store' } });
             }
             if (path.endsWith('/secret') && method === 'GET') {
                 const row = await this.first(
@@ -465,13 +518,13 @@ export class Backend extends DurableObject<Env> {
                     !(await bcrypt.compare(input.oldPassword, user.password))
                 )
                     return json({ success: false, message: 'Old password not matched' });
-                await this.run(
-                    'UPDATE user SET password=?,token=NULL,update_time=CURRENT_TIMESTAMP WHERE id=?',
-                    await bcrypt.hash(input.newPassword, 10),
-                    user.id,
-                );
+                const passwordHash = await bcrypt.hash(input.newPassword, 10);
+                await this.env.DB.batch([
+                    this.statement('UPDATE user SET password=?,token=NULL,update_time=CURRENT_TIMESTAMP WHERE id=?', passwordHash, user.id),
+                    this.statement('DELETE FROM customer_session WHERE user_id=?', user.id),
+                ]);
                 this.closeSockets(user.id);
-                return json(ok(undefined, 'Password updated. Please sign in again.'));
+                return Response.json(ok(undefined, 'Password updated. Please sign in again.'), { headers: { 'Set-Cookie': this.cookie(request, '', 0), 'Cache-Control': 'no-store' } });
             }
             if (path.endsWith('/setting')) {
                 const setting = await this.settings(user.id);
@@ -830,6 +883,7 @@ export class Backend extends DurableObject<Env> {
         );
         await this.env.DB.batch(batch);
         messages.push({ type: 'Snapshot.Saved', payload: { gameVersion: version, careerId } });
+        await this.validateSockets(userId);
         for (const socket of this.ctx.getWebSockets(String(userId)))
             for (const message of messages) {
                 try {
@@ -888,6 +942,13 @@ export default {
             .map((v) => v.trim())
             .filter(Boolean);
         if (origin && !allowed.includes(origin)) return json({ success: false, message: 'Origin is not allowed' }, 403);
+        const path = new URL(request.url).pathname;
+        const cookieAuth = request.headers.has('Cookie') && !path.startsWith('/api/v1/admin/');
+        if ((cookieAuth && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) || path === '/ws' || path === '/api/v1/user/session/migrate' || path === '/api/v1/user/login' || path === '/api/v1/user/google') {
+            const local = Boolean(origin && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin));
+            const customerOrigins = (local ? env.ALLOWED_ORIGINS : env.CUSTOMER_ALLOWED_ORIGINS || env.ALLOWED_ORIGINS || '').split(',').map(v => v.trim());
+            if (!origin || !customerOrigins.includes(origin)) return json({ success: false, message: 'Origin is not allowed' }, 403);
+        }
         const headers: Record<string, string> = {
             'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
             'Access-Control-Allow-Headers': 'Content-Type,token,secret-key',

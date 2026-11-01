@@ -162,12 +162,14 @@ export async function handleAdmin(
                     Number(input.disabled),
                     id,
                 ),
+                sql('DELETE FROM customer_session WHERE user_id=?', id),
                 audit(input.disabled ? 'disable-user' : 'enable-user', id),
             ]);
             closeSockets(id);
         } else if (action === 'revoke-session') {
             await db.batch([
                 sql('UPDATE user SET token=NULL,update_time=CURRENT_TIMESTAMP WHERE id=?', id),
+                sql('DELETE FROM customer_session WHERE user_id=?', id),
                 audit(action, id),
             ]);
             closeSockets(id);

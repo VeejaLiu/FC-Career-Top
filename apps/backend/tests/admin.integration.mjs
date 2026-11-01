@@ -1,5 +1,6 @@
 // Isolated migration + authentication + real Admin service-binding tests.
 import assert from 'node:assert/strict';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync, cpSync } from 'node:fs';
@@ -32,6 +33,7 @@ config.vars = {
     SECRET_JWT: 'disposable-admin-test-signing-secret-123456789',
     ALLOWED_ORIGINS: `http://localhost:3003,http://localhost:${port + 1},https://app.fccareer.top`,
     ADMIN_ALLOWED_ORIGINS: `http://localhost:3003,http://localhost:${port + 1}`,
+    CUSTOMER_ALLOWED_ORIGINS: 'http://localhost:3003',
 };
 config.d1_databases[0].migrations_dir = migrations;
 writeFileSync(configFile, JSON.stringify(config), { mode: 0o600 });
@@ -67,7 +69,7 @@ async function call(path, { cookie, token, key, body, status = 200, origin = 'ht
         headers: {
             ...(origin ? { Origin: origin } : {}),
             ...(cookie ? { Cookie: cookie } : {}),
-            ...(token ? { token } : {}),
+            ...(token ? { Cookie: token } : {}),
             ...(key ? { 'secret-key': key } : {}),
             ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
@@ -76,6 +78,7 @@ async function call(path, { cookie, token, key, body, status = 200, origin = 'ht
     const text = await response.text();
     assert.equal(response.status, status, `${path}: ${text}`);
     const data = text === 'ok' ? text : JSON.parse(text);
+    if (path === '/api/v1/user/login' && data.success) data.data.token = response.headers.get('Set-Cookie').split(';')[0];
     if (response.headers.has('Set-Cookie'))
         return {
             ...data,
@@ -153,6 +156,7 @@ try {
         '0010_lua_error_reports.sql',
         '0011_careers_and_history.sql',
         '0012_career_index_cutover.sql',
+        '0013_customer_sessions.sql',
     ])
         cpSync(join(backend, 'db/d1-migrations', name), join(migrations, name));
     await command(['d1', 'migrations', 'apply', 'fc-career-top', '--local']);
@@ -177,6 +181,22 @@ try {
         .data;
     let userToken = user.token;
     const userId = user.id;
+    const jwtPart = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const now = Math.floor(Date.now() / 1000);
+    const prefix = `${jwtPart({ alg: 'HS256', typ: 'JWT' })}.${jwtPart({ id: userId, iat: now, exp: now + 3600, jti: randomUUID() })}`;
+    const legacy = `${prefix}.${createHmac('sha256', config.vars.SECRET_JWT).update(prefix).digest('base64url')}`;
+    await query(`UPDATE user SET token='${legacy}' WHERE id=${userId}`);
+    const migrated = await fetch(base + '/api/v1/user/session/migrate', { method: 'POST', headers: { Origin: 'http://localhost:3003', token: legacy } });
+    assert.equal(migrated.status, 200);
+    const migratedCookie = migrated.headers.get('set-cookie').split(';')[0];
+    await call('/api/v1/user/info', { token: migratedCookie });
+    await call('/api/v1/user/info', { token: userToken });
+    const replay = await fetch(base + '/api/v1/user/session/migrate', { method: 'POST', headers: { Origin: 'http://localhost:3003', token: legacy } });
+    assert.equal(replay.status, 401);
+    const migratedHash = createHash('sha256').update(migratedCookie.split('=')[1]).digest('hex');
+    await query(`UPDATE customer_session SET expires_at=0 WHERE token_hash='${migratedHash}'`);
+    await call('/api/v1/user/info', { token: migratedCookie, status: 401 });
+    await call('/api/v1/user/info', { token: userToken });
     await call('/api/v1/admin/users', { token: userToken, status: 401 });
     await call('/api/v1/admin/login', { body: { username: 'player', password: userPassword }, status: 401 });
     assert.equal((await call('/api/v1/admin/users', { cookie })).data.total, 1);
@@ -325,7 +345,7 @@ try {
     assert.equal((await call(`/api/v1/admin/players/${players.items[0].id}`, { cookie })).data.historyTotal, 2);
     await call('/api/v1/admin/players?gameVersion=23', { cookie, status: 400 });
     assert.equal((await call(`/api/v1/admin/users/${userId}`, { cookie })).data.snapshots, 3);
-    const socket = new WebSocket(base.replace('http', 'ws') + '/ws', userToken);
+    const socket = new WebSocket(base.replace('http', 'ws') + '/ws', { headers: { Cookie: userToken, Origin: 'http://localhost:3003' } });
     await new Promise((resolve, reject) => {
         socket.once('open', resolve);
         socket.once('error', reject);
@@ -405,7 +425,7 @@ try {
     await new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [join(backend, 'tests/worker.integration.mjs')], {
             cwd: backend,
-            env: { ...env, TEST_API_URL: base },
+            env: { ...env, TEST_API_URL: base, TEST_ORIGIN: 'http://localhost:3003' },
             stdio: 'inherit',
         });
         child.on('error', reject);

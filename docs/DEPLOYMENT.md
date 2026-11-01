@@ -41,6 +41,15 @@ For an existing deployment, reuse its database and secret. Apply only pending
 migrations and deploy the affected apps. Do not create a new database every time.
 Never commit `.dev.vars`, OAuth credentials, or production secrets.
 
+For the customer-session change, back up D1 and apply migration 0013 before
+deploying the API and dashboard Workers. The dashboard Worker needs its API
+service binding and proxies `/api/*` and `/ws` on the dashboard origin. Existing
+JWTs are exchanged by the new frontend once, until their original expiry.
+Coordinate the API and dashboard release: cached old frontend bundles cannot use
+new login responses and may require a page refresh. Validate login, logout,
+WebSockets, and a legacy-token exchange after deployment. Do not remove the legacy
+JWT verifier until all outstanding seven-day tokens have expired.
+
 ## Domain and URL configuration
 
 The Wrangler files define a Worker route for each host (`hostname/*`). The three
@@ -48,7 +57,7 @@ existing DNS records are proxied through Cloudflare; requests are served by the
 Workers without contacting the old origin. Keep those records proxied. A fresh
 installation must add proxied DNS records for its hosts, or use Workers custom
 domains instead. The zone must belong to the selected account.
-For another domain, update the three Wrangler route lists, backend `ALLOWED_ORIGINS`,
+For another domain, update the three Wrangler route lists, backend `ALLOWED_ORIGINS` and `CUSTOMER_ALLOWED_ORIGINS`,
 frontend public URLs, website `NEXT_PUBLIC_BACKEND_URL`, and Go to App link.
 
 Production URLs are already in the app `.env.production` files. For sitemap generation,

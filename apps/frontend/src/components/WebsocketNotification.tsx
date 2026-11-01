@@ -1,7 +1,6 @@
 import { selectedCareer } from '../service/CareerApis';
 import { useEffect } from 'react';
 import {
-  getToken,
   getDefaultGameVersionFromLocalStorage,
   removeToken,
 } from '../common/common.ts';
@@ -185,10 +184,10 @@ export const WebsocketNotification = () => {
     let delay = 1000;
 
     const connect = () => {
-      const token = getToken();
-      const address = import.meta.env.VITE_WS_URL;
-      if (stopped || !token || !address) return;
-      socket = new WebSocket(address, token);
+      const generation = localStorage.getItem('fct-session-generation');
+      const address = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`;
+      if (stopped) return;
+      socket = new WebSocket(address);
       socket.onopen = () => {
         delay = 1000;
         heartbeat = setInterval(() => {
@@ -200,8 +199,7 @@ export const WebsocketNotification = () => {
         if (event.data === 'Session changed') {
           stopped = true;
           socket?.close(1000, 'Session changed');
-          removeToken();
-          window.location.assign('/');
+          if (generation === localStorage.getItem('fct-session-generation')) { removeToken(); window.dispatchEvent(new Event('fct-session-expired')); }
           return;
         }
         if (event.data === 'pong' || event.data === 'Protocol accepted') return;
@@ -238,8 +236,7 @@ export const WebsocketNotification = () => {
         if (heartbeat) clearInterval(heartbeat);
         if (stopped) return;
         if (event.code === 1000 && event.reason === 'Session changed') {
-          removeToken();
-          window.location.assign('/');
+          if (generation === localStorage.getItem('fct-session-generation')) { removeToken(); window.dispatchEvent(new Event('fct-session-expired')); }
           return;
         }
         retry = setTimeout(connect, delay);

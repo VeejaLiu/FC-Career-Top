@@ -12,8 +12,9 @@ async function call(path, { token, key, body, status = 200, headers = {} } = {})
         method: body === undefined ? 'GET' : 'POST',
         headers: {
             ...(new URL(base).hostname === 'localhost' ? { 'CF-Connecting-IP': localTestIp } : {}),
+            Origin: process.env.TEST_ORIGIN || 'http://localhost:3000',
             ...headers,
-            ...(token ? { token } : {}),
+            ...(token ? { Cookie: token } : {}),
             ...(key ? { 'secret-key': key } : {}),
             ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
@@ -21,7 +22,9 @@ async function call(path, { token, key, body, status = 200, headers = {} } = {})
     });
     const text = await response.text();
     assert.equal(response.status, status, `${path}: ${text}`);
-    return text === 'ok' ? text : JSON.parse(text);
+    const data = text === 'ok' ? text : JSON.parse(text);
+    if (path === '/api/v1/user/login' && data.success) data.data.token = response.headers.get('set-cookie').split(';')[0];
+    return data;
 }
 
 assert.equal(await call('/api/health_check'), 'ok');
@@ -71,7 +74,7 @@ assert.match(secret, /^fct-[a-f0-9]{64}$/);
 const legacySecret = secret.replace(/^fct-/, 'fcd-');
 assert.equal((await call('/api/v1/user/setting', { token })).data.defaultGameVersion, 25);
 
-const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', token);
+const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', { headers: { Cookie: token, Origin: process.env.TEST_ORIGIN || 'http://localhost:3000' } });
 const packets = [];
 const savedPackets = [];
 socket.addEventListener('message', (event) => {
@@ -161,7 +164,7 @@ assert.equal(
         .success,
     true,
 );
-const tabSocket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', token);
+const tabSocket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', { headers: { Cookie: token, Origin: process.env.TEST_ORIGIN || 'http://localhost:3000' } });
 tabSocket.addEventListener('message', (event) => {
     if (event.data === 'Session changed') tabSocket.close(1000, 'Session changed');
 });

@@ -11,7 +11,19 @@
   ],
   "assets": {
     "directory": "dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/ws"
+    ]
   },
-  "account_id": "65a3a715f74dc19748c243e413065b8e"
+  "account_id": "65a3a715f74dc19748c243e413065b8e",
+  "main": "worker/index.ts",
+  "services": [
+    {
+      "binding": "API",
+      "service": "fc-career-top-api"
+    }
+  ]
 }

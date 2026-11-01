@@ -83,10 +83,12 @@ const diff = (value: number | null) =>
   value == null ? '—' : `${value > 0 ? '+' : ''}${value}`;
 const pretty = (value: unknown) => (value == null ? '—' : String(value));
 async function loadHistory(careerId: number, gameVersion: number, id: number) {
+  const generation = localStorage.getItem('fct-session-generation');
   const response = await fetch(
     `${BACKEND_URL}/api/v1/player/detail/${id}?gameVersion=${gameVersion}&careerId=${careerId}&includeArchived=true`,
     { headers: { token: getToken() || '' } },
   );
+  if (response.status === 401 && generation === localStorage.getItem('fct-session-generation')) window.dispatchEvent(new Event('fct-session-expired'));
   if (!response.ok) throw new Error('History unavailable');
   const result = await response.json();
   return (result?.history || []) as HistoryPoint[];

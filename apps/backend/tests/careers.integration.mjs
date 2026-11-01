@@ -11,13 +11,15 @@ async function call(path, { token, key, body, status = 200 } = {}) {
         headers: {
             'Content-Type': 'application/json',
             'CF-Connecting-IP': `192.0.2.${(Date.now() % 200) + 1}`,
-            ...(token ? { token } : {}),
+            ...(token ? { Cookie: token } : {}),
+            Origin: process.env.TEST_ORIGIN || 'http://localhost:3000',
             ...(key ? { 'secret-key': key } : {}),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const result = await response.json();
     assert.equal(response.status, status, `${path}: ${JSON.stringify(result)}`);
+    if (path === '/api/v1/user/login' && result.success) result.data.token = response.headers.get('set-cookie').split(';')[0];
     return result;
 }
 await call('/api/v1/user/register', { body: { email, password, confirmPassword: password } });
