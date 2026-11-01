@@ -1,3 +1,6 @@
+import { Button, Popover } from '@douyinfe/semi-ui';
+import { IconInfoCircle } from '@douyinfe/semi-icons';
+import { careerUiCopy } from './ui-copy';
 import {
   normalizeLanguage,
   LANGUAGE_LOCAL_STORAGE_KEY,
@@ -11,10 +14,14 @@ export function SyncStatus({
   career,
   demo = false,
   onUpdate,
+  onRestore,
+  restoring = false,
 }: {
   career?: Career;
   demo?: boolean;
   onUpdate?: (career: Career) => void;
+  onRestore?: () => void;
+  restoring?: boolean;
 }) {
   const t = careerCopy(),
     navigate = useNavigate(),
@@ -69,7 +76,7 @@ export function SyncStatus({
     : null;
   return (
     <section
-      className={`career-sync ${problem || error ? 'has-error' : ''} ${data?.last_upload ? 'has-snapshot' : 'is-waiting'}`}
+      className={`career-sync ${problem || error ? 'has-error' : ''} ${data?.last_upload ? 'has-snapshot' : 'is-waiting'} ${data?.is_archived ? 'is-archived' : ''}`}
       aria-live="polite"
     >
       <div className="career-sync-identity">
@@ -114,20 +121,43 @@ export function SyncStatus({
           </div>
         </dl>
       )}
-      {!data?.last_upload && <p className="career-note">{t.pending}</p>}
+      {data?.is_archived ? (
+        <p className="career-note">{t.archivedHint}</p>
+      ) : (
+        !data?.last_upload && <p className="career-note">{t.pending}</p>
+      )}
       {problem && <p role="alert">{hint}</p>}
       <div className="career-sync-footer">
-        <details className="career-help">
-          <summary>{t.connectionHelp}</summary>
-          <p>{t.stale}</p>
-          <p>{t.setupHelp}</p>
-          <p>
-            {t.script}: {data?.script_version || t.notRecorded}
-          </p>
-          {problem && <small>{problem}</small>}
-        </details>
+        <Popover
+          trigger="click"
+          position="bottomLeft"
+          content={
+            <div className="career-help-content">
+              <p>{t.stale}</p>
+              <p>{careerUiCopy().reconnect}</p>
+              <small>
+                {t.script}: {data?.script_version || t.notRecorded}
+              </small>
+            </div>
+          }
+        >
+          <Button
+            theme="borderless"
+            type="tertiary"
+            icon={<IconInfoCircle />}
+            aria-label={t.connectionHelp}
+          />
+        </Popover>
         {demo ? (
           <a href="#career-compare">{t.compareNav} →</a>
+        ) : data?.is_archived ? (
+          onRestore ? (
+            <Button theme="solid" loading={restoring} onClick={onRestore}>
+              {t.restore}
+            </Button>
+          ) : (
+            <Link to="/career">{t.restore} →</Link>
+          )
         ) : data?.last_upload ? (
           <Link to="/players">{t.current} →</Link>
         ) : career ? (
@@ -136,11 +166,14 @@ export function SyncStatus({
           </Link>
         ) : null}
       </div>
-      {!demo && data?.last_upload && data.script_version !== '2026.10.17.1' && (
-        <Link className="career-script-update" to="/get-started">
-          {t.newer} →
-        </Link>
-      )}
+      {!demo &&
+        !data?.is_archived &&
+        data?.last_upload &&
+        data.script_version !== '2026.10.17.1' && (
+          <Link className="career-script-update" to="/get-started">
+            {t.newer} →
+          </Link>
+        )}
     </section>
   );
 }

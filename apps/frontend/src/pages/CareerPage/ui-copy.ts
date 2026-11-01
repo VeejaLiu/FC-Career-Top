@@ -26,6 +26,10 @@ const en = {
   player: 'Player',
   trend: 'Growth history',
   ready: 'Waiting for the first upload',
+  nameRequired: 'Enter a career name.',
+  unwatch: 'Unfollow',
+  archiveHint: 'Stop uploads and keep this career’s history?',
+  noRange: 'No records in this date range.',
 };
 type Copy = typeof en;
 const translations: Record<string, Copy> = {
@@ -53,6 +57,10 @@ const translations: Record<string, Copy> = {
     player: '球员',
     trend: '成长历史',
     ready: '等待首次上传',
+    nameRequired: '请输入生涯名称。',
+    unwatch: '取消关注',
+    archiveHint: '停止接收上传，并保留全部历史？',
+    noRange: '此时段没有记录。',
   },
   fr: {
     edit: 'Modifier les joueurs',
@@ -77,6 +85,10 @@ const translations: Record<string, Copy> = {
     player: 'Joueur',
     trend: 'Historique de progression',
     ready: 'En attente du premier envoi',
+    nameRequired: 'Nommez votre carrière.',
+    unwatch: 'Ne plus suivre',
+    archiveHint: 'Arrêter les envois et conserver l’historique ?',
+    noRange: 'Aucun relevé sur cette période.',
   },
   de: {
     edit: 'Spieler ändern',
@@ -101,6 +113,10 @@ const translations: Record<string, Copy> = {
     player: 'Spieler',
     trend: 'Entwicklungsverlauf',
     ready: 'Warten auf den ersten Upload',
+    nameRequired: 'Gib einen Karrierenamen ein.',
+    unwatch: 'Nicht mehr folgen',
+    archiveHint: 'Uploads stoppen und den Verlauf behalten?',
+    noRange: 'Keine Einträge in diesem Zeitraum.',
   },
   ja: {
     edit: '選手を変更',
@@ -125,6 +141,10 @@ const translations: Record<string, Copy> = {
     player: '選手',
     trend: '成長の履歴',
     ready: '最初の送信を待っています',
+    nameRequired: 'キャリア名を入力してください。',
+    unwatch: 'フォロー解除',
+    archiveHint: '履歴を残して送信を停止しますか？',
+    noRange: 'この期間には記録がありません。',
   },
 };
 export function careerUiCopy(): Copy {

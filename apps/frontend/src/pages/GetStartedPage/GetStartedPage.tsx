@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   CodeHighlight,
+  Collapse,
   LocaleConsumer,
   Notification,
   Spin,
@@ -135,7 +136,7 @@ export default function GetStartedPage() {
                     <Button
                       icon={<IconCopy />}
                       theme="solid"
-                      disabled={status !== 'ready'}
+                      disabled={status !== 'ready' || !!liveCareer?.is_archived}
                       onClick={() => void copyScript(locale)}
                     >
                       {copied
@@ -148,15 +149,16 @@ export default function GetStartedPage() {
                     aria-busy={status === 'loading'}
                   >
                     {status === 'ready' ? (
-                      <details>
-                        <summary>{t.viewScript}</summary>
-                        <CodeHighlight
-                          code={code}
-                          language="lua"
-                          defaultTheme
-                          lineNumber={false}
-                        />
-                      </details>
+                      <Collapse>
+                        <Collapse.Panel header={t.viewScript} itemKey="script">
+                          <CodeHighlight
+                            code={code}
+                            language="lua"
+                            defaultTheme
+                            lineNumber={false}
+                          />
+                        </Collapse.Panel>
+                      </Collapse>
                     ) : (
                       <div className="get-started-code-state" role="status">
                         {status === 'loading' ? (
@@ -198,25 +200,30 @@ export default function GetStartedPage() {
               </li>
             </ol>
             <aside className="get-started-sidebar">
-              <details className="get-started-tutorial">
-                <summary>{locale.VIDEO_TUTORIAL_TITLE}</summary>
-                <div className="get-started-video">
-                  <iframe
-                    src="https://www.youtube.com/embed/MELZu08Gzfw?start=402"
-                    title={locale.VIDEO_TUTORIAL_TITLE}
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
-                </div>
-              </details>
+              <Collapse className="get-started-tutorial">
+                <Collapse.Panel
+                  header={locale.VIDEO_TUTORIAL_TITLE}
+                  itemKey="video"
+                >
+                  <div className="get-started-video">
+                    <iframe
+                      src="https://www.youtube.com/embed/MELZu08Gzfw?start=402"
+                      title={locale.VIDEO_TUTORIAL_TITLE}
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allowFullScreen
+                    />
+                  </div>
+                </Collapse.Panel>
+              </Collapse>
               <p className="setup-reconnect">{ui.reconnect}</p>
-              <details className="get-started-details">
-                <summary>{ui.details}</summary>
-                <p>{t.setupHelp}</p>
-                <p>{locale.DIAGNOSTICS_NOTICE}</p>
-              </details>
+              <Collapse className="get-started-details">
+                <Collapse.Panel header={ui.details} itemKey="details">
+                  <p>{t.setupHelp}</p>
+                  <p>{locale.DIAGNOSTICS_NOTICE}</p>
+                </Collapse.Panel>
+              </Collapse>
               <div className="get-started-help">
                 <span>{locale.NEED_HELP}</span>
                 <a

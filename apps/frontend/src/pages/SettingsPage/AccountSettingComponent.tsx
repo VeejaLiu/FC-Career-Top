@@ -1,3 +1,4 @@
+import { Button } from '@douyinfe/semi-ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GoogleLoginComponent } from '../LoginPage/GoogleLoginComponent';
@@ -32,9 +33,14 @@ export default function AccountSettingComponent({
       ) : !account ? (
         <div className="settings-load-error" role="alert">
           {copy.LoadFailed}
-          <button className="settings-button" onClick={() => void load()}>
+          <Button
+            className="settings-button"
+            theme="outline"
+            type="tertiary"
+            onClick={() => void load()}
+          >
             {copy.Retry}
-          </button>
+          </Button>
         </div>
       ) : (
         <>

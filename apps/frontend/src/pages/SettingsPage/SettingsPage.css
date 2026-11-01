@@ -452,3 +452,20 @@
     flex: 1;
   }
 }
+
+.password-input .semi-input-wrapper {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: transparent;
+}
+.password-input .semi-input {
+  height: 44px;
+}
+
+.settings-button > .semi-button-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

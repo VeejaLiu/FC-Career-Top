@@ -1,6 +1,7 @@
 /* Shared product palette, including Semi controls and the public demo. */
 body {
   --semi-color-primary: #20824d;
+  --semi-color-focus-border: #20824d;
   --semi-color-primary-hover: #196a3e;
   --semi-color-primary-active: #145733;
   --semi-color-primary-disabled: #a8cbb7;
@@ -29,9 +30,9 @@ input,
 select {
   font: inherit;
 }
-button:focus-visible,
+button:not(.semi-button):focus-visible,
 a:focus-visible,
-input:focus-visible,
+input:not(.semi-input):focus-visible,
 select:focus-visible,
 summary:focus-visible {
   outline: 2px solid #20824d;
@@ -40,9 +41,6 @@ summary:focus-visible {
 .app-header {
   box-shadow: none;
   border-bottom: 1px solid var(--semi-color-border);
-}
-.app-brand-title {
-  color: var(--semi-color-text-0);
 }
 .auth-page {
   background: #fff;

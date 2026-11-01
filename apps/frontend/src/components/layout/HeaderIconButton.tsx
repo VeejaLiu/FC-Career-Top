@@ -1,24 +1,26 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import { forwardRef } from 'react';
+import { Button } from '@douyinfe/semi-ui';
+import type { ButtonProps } from '@douyinfe/semi-ui/lib/es/button/Button';
 
-interface HeaderIconButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface HeaderIconButtonProps extends ButtonProps {
   'aria-label': string;
   unreadCount?: number;
 }
 
 export const HeaderIconButton = forwardRef<
-  HTMLButtonElement,
+  React.ElementRef<typeof Button>,
   HeaderIconButtonProps
 >(function HeaderIconButton(
-  { children, className = '', unreadCount = 0, type = 'button', ...props },
+  { children, className = '', unreadCount = 0, ...props },
   ref,
 ) {
   const hasUnread = Number.isFinite(unreadCount) && unreadCount > 0;
   return (
-    <button
+    <Button
       {...props}
       ref={ref}
-      type={type}
+      theme="borderless"
+      type="tertiary"
       className={`header-icon-button ${className}`.trim()}
       aria-label={
         hasUnread
@@ -32,6 +34,6 @@ export const HeaderIconButton = forwardRef<
           {unreadCount > 99 ? '99+' : unreadCount}
         </span>
       )}
-    </button>
+    </Button>
   );
 });

@@ -1,3 +1,4 @@
+import { Collapse, Table } from '@douyinfe/semi-ui';
 import type {
   GameRecord,
   PlayerModel,
@@ -262,10 +263,11 @@ export default function PlayerProfileComponent({
         {row(locale.InjuryDays, career('injuryduration', 'injurydays'))}
         <p className="profile-help">{locale.CareerNote}</p>
         {extraCareer.length > 0 && (
-          <details className="profile-details">
-            <summary>{locale.OtherCareerFields}</summary>
-            {extraCareer.map(([key, value]) => row(key, value))}
-          </details>
+          <Collapse className="profile-details">
+            <Collapse.Panel header={locale.OtherCareerFields} itemKey="extra">
+              {extraCareer.map(([key, value]) => row(key, value))}
+            </Collapse.Panel>
+          </Collapse>
         )}
       </section>
       <section className="attribute-section profile-season">
@@ -276,61 +278,59 @@ export default function PlayerProfileComponent({
           <p className="profile-help">{locale.NoMatches}</p>
         ) : (
           <div className="profile-stat-table-wrapper">
-            <table className="profile-stat-table">
-              <thead>
-                <tr>
-                  {[
-                    locale.Competition,
-                    locale.Appearances,
-                    locale.Goals,
-                    locale.Assists,
-                    locale.Average,
-                    locale.CleanSheets,
-                    locale.Saves,
-                    locale.Conceded,
-                    locale.Yellow,
-                    locale.DoubleYellow,
-                    locale.Red,
-                    locale.MOTM,
-                  ].map((label) => (
-                    <th key={label}>{label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {profile.seasonStats.map((stat, index) => (
-                  <tr key={`${stat.compobjid}-${index}`}>
-                    <td>{format(stat.compname || stat.compobjid)}</td>
-                    {[
-                      stat.app,
-                      stat.goals,
-                      stat.assists,
-                      typeof stat.averageRating === 'number'
-                        ? stat.averageRating.toFixed(2)
-                        : null,
-                      stat.clean_sheets,
-                      stat.saves,
-                      stat.goals_conceded,
-                      stat.yellow,
-                      stat.two_yellow,
-                      stat.red,
-                      stat.motm,
-                    ].map((value, column) => (
-                      <td key={column}>{format(value)}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Table
+              className="profile-stat-table"
+              size="small"
+              pagination={false}
+              scroll={{ x: 1100 }}
+              rowKey="key"
+              dataSource={profile.seasonStats.map((stat, index) => ({
+                ...stat,
+                key: `${stat.compobjid}-${index}`,
+              }))}
+              columns={[
+                {
+                  title: locale.Competition,
+                  dataIndex: 'compname',
+                  width: 160,
+                  fixed: 'left',
+                  render: (_: unknown, stat: any) =>
+                    format(stat.compname || stat.compobjid),
+                },
+                ...[
+                  [locale.Appearances, 'app'],
+                  [locale.Goals, 'goals'],
+                  [locale.Assists, 'assists'],
+                  [locale.Average, 'averageRating'],
+                  [locale.CleanSheets, 'clean_sheets'],
+                  [locale.Saves, 'saves'],
+                  [locale.Conceded, 'goals_conceded'],
+                  [locale.Yellow, 'yellow'],
+                  [locale.DoubleYellow, 'two_yellow'],
+                  [locale.Red, 'red'],
+                  [locale.MOTM, 'motm'],
+                ].map(([title, dataIndex]) => ({
+                  title,
+                  dataIndex,
+                  render: (value: unknown) =>
+                    format(
+                      dataIndex === 'averageRating' && typeof value === 'number'
+                        ? value.toFixed(2)
+                        : value,
+                    ),
+                })),
+              ]}
+            />
           </div>
         )}
         <p className="profile-help">{locale.SeasonNote}</p>
       </section>
-      <details className="attribute-section profile-details profile-raw">
-        <summary>{locale.AllCapturedData}</summary>
-        <p className="profile-help">{locale.RawNote}</p>
-        <pre>{JSON.stringify(profile, null, 2)}</pre>
-      </details>
+      <Collapse className="attribute-section profile-details profile-raw">
+        <Collapse.Panel header={locale.AllCapturedData} itemKey="raw">
+          <p className="profile-help">{locale.RawNote}</p>
+          <pre>{JSON.stringify(profile, null, 2)}</pre>
+        </Collapse.Panel>
+      </Collapse>
     </div>
   );
 }

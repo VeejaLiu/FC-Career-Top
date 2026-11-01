@@ -1,3 +1,4 @@
+import { Button } from '@douyinfe/semi-ui';
 import { featureLabel } from '../../constant/player-features';
 import {
   LANGUAGE_LOCAL_STORAGE_KEY,
@@ -697,14 +698,14 @@ export const PlayStylesComponent = ({ playStyle }: { playStyle: string }) => {
         <div className="playstyle-description">{description || title}</div>
       }
     >
-      <button
-        type="button"
+      <Button
+        htmlType="button"
         className={`playstyle-chip${enhanced ? ' playstyle-enhanced' : ''}`}
         aria-label={title}
       >
         {legacy?.icon && <img src={legacy.icon} alt="" />}
         <span>{title}</span>
-      </button>
+      </Button>
     </ResponsivePopover>
   );
 };

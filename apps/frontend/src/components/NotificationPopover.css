@@ -245,3 +245,18 @@
 .mobile-notifications .notification-panel-footer {
   padding-bottom: max(6px, env(safe-area-inset-bottom));
 }
+
+.notification-item.semi-button {
+  height: auto;
+  white-space: normal;
+}
+.notification-item > .semi-button-content {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.notification-item.semi-button-disabled {
+  color: var(--semi-color-text-0);
+  background: transparent;
+}

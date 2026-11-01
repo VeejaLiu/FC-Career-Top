@@ -1,4 +1,3 @@
-import { CareerBar } from './pages/CareerPage/CareerBar';
 import { lazy, Suspense } from 'react';
 import { Link, Outlet, Route, Routes } from 'react-router-dom';
 import { AppHeader } from './components/layout/AppHeader';
@@ -35,7 +34,6 @@ export default function App() {
           element={
             <div className="app-shell">
               <AppHeader />
-              <CareerBar />
               <main id="main-content" className="app-content" tabIndex={-1}>
                 <Suspense fallback={<LoadingComponent />}>
                   <Outlet />

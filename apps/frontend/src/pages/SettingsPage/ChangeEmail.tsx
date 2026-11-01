@@ -1,4 +1,4 @@
-import { Banner, Input, Notification } from '@douyinfe/semi-ui';
+import { Banner, Button, Input, Notification } from '@douyinfe/semi-ui';
 import * as React from 'react';
 import { UserApis } from '../../service/UserApis.ts';
 
@@ -75,12 +75,12 @@ function ChangeEmailComponent({
           type="email"
           onChange={(e: string) => setNewEmail(e)}
         />
-        <button
+        <Button
           className="flex whitespace-nowrap border border-[#d1d9e0] rounded-md px-4 py-1 ml-2 bg-[#f6f8fa] hover:bg-[#f0f2f5]"
           onClick={() => changeEmail(localeData)}
         >
           {localeData.ChangeEmail}
-        </button>
+        </Button>
       </div>
     </div>
   );

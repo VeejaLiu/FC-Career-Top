@@ -1,3 +1,4 @@
+import { Button, Input } from '@douyinfe/semi-ui';
 import {
   IconEyeClosed,
   IconEyeOpened,
@@ -171,7 +172,8 @@ export default function ChangePasswordComponent({
     >
       <h1>{localeData.AccountChangePassword}</h1>
       {accountEmail && (
-        <input
+        <Input
+          style={{ display: 'none' }}
           type="text"
           name="email"
           autoComplete="username"
@@ -186,7 +188,7 @@ export default function ChangePasswordComponent({
           <div
             className={`password-input${errors[field] ? ' password-input-invalid' : ''}`}
           >
-            <input
+            <Input
               id={field}
               name={field}
               required
@@ -199,8 +201,8 @@ export default function ChangePasswordComponent({
               value={values[field]}
               aria-invalid={Boolean(errors[field])}
               aria-describedby={`${field}-error${field === 'newPassword' ? ' password-rules' : ''}`}
-              onChange={(event) => {
-                setValues({ ...values, [field]: event.target.value });
+              onChange={(value) => {
+                setValues({ ...values, [field]: value });
                 setErrors((previous) => ({
                   ...previous,
                   [field]: '',
@@ -217,8 +219,8 @@ export default function ChangePasswordComponent({
                 }))
               }
             />
-            <button
-              type="button"
+            <Button
+              htmlType="button"
               disabled={submitting || sessionExpired}
               aria-label={`${visible[field] ? copy.Hide : copy.Show} · ${labels[field]}`}
               aria-pressed={Boolean(visible[field])}
@@ -227,7 +229,7 @@ export default function ChangePasswordComponent({
               }
             >
               {visible[field] ? <IconEyeOpened /> : <IconEyeClosed />}
-            </button>
+            </Button>
           </div>
           {field === 'newPassword' && (
             <p className="password-hint" id="password-rules">
@@ -251,9 +253,9 @@ export default function ChangePasswordComponent({
       )}
       <div className="password-actions">
         {submitting ? (
-          <button className="password-button" type="button" disabled>
+          <Button className="password-button" htmlType="button" disabled>
             {copy.Cancel}
-          </button>
+          </Button>
         ) : (
           <Link className="password-button" to="/settings">
             {copy.Cancel}
@@ -264,13 +266,14 @@ export default function ChangePasswordComponent({
             {copy.SignIn}
           </a>
         ) : (
-          <button
+          <Button
             className="password-button password-button-primary"
-            type="submit"
+            theme="solid"
+            htmlType="submit"
             disabled={submitting}
           >
             {submitting ? copy.Submitting : localeData.ChangePassword}
-          </button>
+          </Button>
         )}
       </div>
     </form>

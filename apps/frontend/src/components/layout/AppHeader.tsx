@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Avatar,
-  Dropdown,
+  Button,
   LocaleConsumer,
   Notification,
+  Select,
   SideSheet,
 } from '@douyinfe/semi-ui';
 import {
   IconBell,
-  IconChevronDown,
   IconExit,
   IconSetting,
   IconTick,
@@ -30,75 +30,49 @@ import { NotificationPopover } from '../NotificationPopover';
 import { navigationItems } from './navigation';
 import { ResponsivePopover } from '../ResponsivePopover';
 import { HeaderIconButton } from './HeaderIconButton';
-import fc24Logo from '../../../public/fc24-logo.svg';
-import fc25Logo from '../../../public/fc25-logo.png';
+import logo from '../../assets/image/logo.svg';
+import { CareerBar } from '../../pages/CareerPage/CareerBar';
 import { GAME_VERSIONS } from '../../constant/game-versions';
 
-function WebsiteLogo() {
-  const [version, setVersion] = useState(0);
+function GameVersionSwitcher() {
+  const [version, setVersion] = useState<number>();
   const [switching, setSwitching] = useState(false);
   useEffect(() => {
     getDefaultGameVersion().then(setVersion);
   }, []);
-
   return (
     <LocaleConsumer componentName="WebsiteLogoComponent">
       {(locale: any) => (
-        <div className="app-brand">
-          <Dropdown
-            trigger="click"
-            position="bottomLeft"
-            render={
-              <Dropdown.Menu>
-                {GAME_VERSIONS.map((gameVersion) => (
-                  <Dropdown.Item
-                    key={gameVersion}
-                    disabled={switching}
-                    onClick={async () => {
-                      setSwitching(true);
-                      const updated = await UserApis.updateUserSetting({
-                        category: 'default_game_version',
-                        value: gameVersion,
-                      });
-                      if (updated?.success) {
-                        removeDefaultGameVersion();
-                        window.location.reload();
-                      } else {
-                        setSwitching(false);
-                        Notification.error({
-                          title: 'Error',
-                          content: updated?.message || 'Please try again',
-                        });
-                      }
-                    }}
-                  >
-                    FC {gameVersion}
-                    {version === gameVersion ? ` (${locale.current})` : ''}
-                  </Dropdown.Item>
-                ))}
-              </Dropdown.Menu>
+        <Select
+          className="game-version-select"
+          aria-label={locale.switchVersion}
+          value={version}
+          placeholder="FC"
+          loading={switching}
+          disabled={switching}
+          optionList={GAME_VERSIONS.map((value) => ({
+            value,
+            label: `FC ${value}`,
+          }))}
+          onChange={async (value) => {
+            if (Number(value) === version || switching) return;
+            setSwitching(true);
+            const updated = await UserApis.updateUserSetting({
+              category: 'default_game_version',
+              value: Number(value),
+            });
+            if (updated?.success) {
+              removeDefaultGameVersion();
+              window.location.reload();
+            } else {
+              setSwitching(false);
+              Notification.error({
+                title: 'Error',
+                content: updated?.message || 'Please try again',
+              });
             }
-          >
-            <button
-              type="button"
-              className="game-version-switcher"
-              aria-label={`${locale.switchVersion}: FC ${version || '…'}`}
-              disabled={switching}
-            >
-              {version === 24 || version === 25 ? (
-                <img
-                  className="app-game-logo"
-                  src={version === 24 ? fc24Logo : fc25Logo}
-                  alt={`FC ${version}`}
-                />
-              ) : (
-                <span className="app-game-wordmark">FC {version || '…'}</span>
-              )}
-              <IconChevronDown size="small" />
-            </button>
-          </Dropdown>
-          <span className="app-brand-title">{locale.title}</span>
-        </div>
+          }}
+        />
       )}
     </LocaleConsumer>
   );
@@ -147,39 +121,51 @@ export function AppHeader() {
     <LocaleConsumer componentName="Navbar">
       {(locale: any) => (
         <header className="app-header">
-          <div className="app-header-top">
-            <WebsiteLogo />
-            <div className="app-header-actions">
-              <LocaleConsumer componentName="NotificationPopover">
-                {(notificationLocale: any) => (
-                  <ResponsivePopover
-                    title={notificationLocale.Title}
-                    desktopWidth={440}
-                    mobileClassName="mobile-notifications"
-                    content={
-                      <NotificationPopover updateUnreadCount={refreshUnread} />
-                    }
+          <NavLink
+            className="app-brand"
+            to="/career"
+            aria-label="FC Career Top"
+          >
+            <img
+              className="app-brand-logo"
+              src={logo}
+              alt="FC Career Top"
+              width={44}
+              height={44}
+            />
+          </NavLink>
+          <GameVersionSwitcher />
+          <CareerBar />
+          <div className="app-header-actions">
+            <LocaleConsumer componentName="NotificationPopover">
+              {(notificationLocale: any) => (
+                <ResponsivePopover
+                  title={notificationLocale.Title}
+                  desktopWidth={440}
+                  mobileClassName="mobile-notifications"
+                  content={
+                    <NotificationPopover updateUnreadCount={refreshUnread} />
+                  }
+                >
+                  <HeaderIconButton
+                    aria-label={notificationLocale.Title}
+                    unreadCount={unreadCount}
                   >
-                    <HeaderIconButton
-                      aria-label={notificationLocale.Title}
-                      unreadCount={unreadCount}
-                    >
-                      <IconBell size="large" />
-                    </HeaderIconButton>
-                  </ResponsivePopover>
-                )}
-              </LocaleConsumer>
-              <HeaderIconButton
-                aria-label={locale.MyAccount}
-                aria-expanded={accountOpen}
-                aria-controls="account-sheet-content"
-                onClick={() => setAccountOpen(true)}
-              >
-                <Avatar size="small" color="light-blue">
-                  {username.charAt(0).toUpperCase()}
-                </Avatar>
-              </HeaderIconButton>
-            </div>
+                    <IconBell size="large" />
+                  </HeaderIconButton>
+                </ResponsivePopover>
+              )}
+            </LocaleConsumer>
+            <HeaderIconButton
+              aria-label={locale.MyAccount}
+              aria-expanded={accountOpen}
+              aria-controls="account-sheet-content"
+              onClick={() => setAccountOpen(true)}
+            >
+              <Avatar size="small" color="light-blue">
+                {username.charAt(0).toUpperCase()}
+              </Avatar>
+            </HeaderIconButton>
           </div>
           <SideSheet
             className="account-sheet"
@@ -190,9 +176,11 @@ export function AppHeader() {
             width="min(360px, 100vw)"
             onCancel={() => setAccountOpen(false)}
             footer={
-              <button
-                type="button"
+              <Button
+                htmlType="button"
                 className="account-sheet-action"
+                theme="borderless"
+                type="tertiary"
                 onClick={async () => {
                   if (await UserApis.doLogout()) window.location.assign('/');
                   else
@@ -204,7 +192,7 @@ export function AppHeader() {
               >
                 <IconExit />
                 {locale.Logout}
-              </button>
+              </Button>
             }
           >
             <div id="account-sheet-content" className="account-sheet-content">
@@ -214,9 +202,11 @@ export function AppHeader() {
                 </Avatar>
                 <strong>{username || 'Guest'}</strong>
               </div>
-              <button
-                type="button"
+              <Button
+                htmlType="button"
                 className="account-sheet-action"
+                theme="borderless"
+                type="tertiary"
                 onClick={() => {
                   setAccountOpen(false);
                   navigate('/settings');
@@ -224,17 +214,19 @@ export function AppHeader() {
               >
                 <IconSetting />
                 {locale.Settings}
-              </button>
+              </Button>
               <section
                 className="account-sheet-languages"
                 aria-label={locale.Language}
               >
                 <h2>{locale.Language}</h2>
                 {languageOptions.map((option) => (
-                  <button
+                  <Button
                     key={option.key}
-                    type="button"
+                    htmlType="button"
                     className="account-sheet-language"
+                    theme="borderless"
+                    type="tertiary"
                     aria-pressed={option.key === currentLanguage}
                     onClick={() => {
                       if (option.key === currentLanguage) return;
@@ -254,7 +246,7 @@ export function AppHeader() {
                     {option.key === currentLanguage && (
                       <IconTick size="small" />
                     )}
-                  </button>
+                  </Button>
                 ))}
               </section>
             </div>

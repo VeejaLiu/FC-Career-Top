@@ -1,3 +1,4 @@
+import { Button } from '@douyinfe/semi-ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LocaleConsumer, Notification, Switch } from '@douyinfe/semi-ui';
 import { UserApis } from '../../service/UserApis';
@@ -77,9 +78,14 @@ function SettingsContent({ copy }: { copy: any }) {
         {!loading && !settings && (
           <div className="settings-load-error" role="alert">
             {copy.LoadFailed}
-            <button className="settings-button" onClick={() => void load()}>
+            <Button
+              className="settings-button"
+              theme="outline"
+              type="tertiary"
+              onClick={() => void load()}
+            >
               {copy.Retry}
-            </button>
+            </Button>
           </div>
         )}
         <div className="settings-switch-row settings-switch-master">
@@ -118,13 +124,15 @@ function SettingsContent({ copy }: { copy: any }) {
           <h2>{copy.Logout}</h2>
           <p>{copy.LogoutDescription}</p>
         </div>
-        <button
+        <Button
           className="settings-button settings-button-danger"
+          theme="outline"
+          type="danger"
           disabled={loggingOut}
           onClick={() => void logout()}
         >
           {copy.ClickToLogout}
-        </button>
+        </Button>
       </section>
     </div>
   );

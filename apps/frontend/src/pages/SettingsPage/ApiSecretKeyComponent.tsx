@@ -4,7 +4,7 @@ import {
   IconEyeOpened,
   IconRefresh2,
 } from '@douyinfe/semi-icons';
-import { Modal, Notification } from '@douyinfe/semi-ui';
+import { Button, Modal, Notification } from '@douyinfe/semi-ui';
 import { useEffect, useState } from 'react';
 import { UserApis } from '../../service/UserApis';
 
@@ -59,38 +59,49 @@ export default function ApiSecretKeyComponent({
               ? secretKey
               : '••••••••••••••••••••••••'}
         </code>
-        <button
+        <Button
           className="settings-button settings-key-reveal"
+          theme="borderless"
+          type="tertiary"
           disabled={loading || !secretKey}
           aria-label={revealed ? copy.HideKey : copy.ShowKey}
           aria-pressed={revealed}
           onClick={() => setRevealed((value) => !value)}
         >
           {revealed ? <IconEyeClosed /> : <IconEyeOpened />}
-        </button>
-        <button
+        </Button>
+        <Button
           className="settings-button"
+          theme="outline"
+          type="tertiary"
           disabled={loading || !secretKey}
           onClick={() => void copyKey()}
         >
           <IconCopy />
           <span>{copy.Copy}</span>
-        </button>
-        <button
+        </Button>
+        <Button
           className="settings-button"
+          theme="outline"
+          type="tertiary"
           disabled={loading || !secretKey}
           onClick={() => setConfirm(true)}
         >
           <IconRefresh2 />
           <span>{copy.RegenerateKey}</span>
-        </button>
+        </Button>
       </div>
       {!loading && !secretKey && (
         <div className="settings-load-error" role="alert">
           {copy.LoadFailed}
-          <button className="settings-button" onClick={() => void load()}>
+          <Button
+            className="settings-button"
+            theme="outline"
+            type="tertiary"
+            onClick={() => void load()}
+          >
             {copy.Retry}
-          </button>
+          </Button>
         </div>
       )}
       <p className="settings-key-note">{copy.KeyPrivateNote}</p>
@@ -108,20 +119,23 @@ export default function ApiSecretKeyComponent({
         width={440}
         footer={
           <div className="settings-dialog-actions">
-            <button
+            <Button
               className="settings-button"
+              theme="outline"
+              type="tertiary"
               disabled={loading}
               onClick={() => setConfirm(false)}
             >
               {copy.Cancel}
-            </button>
-            <button
+            </Button>
+            <Button
               className="settings-button settings-button-primary"
+              theme="solid"
               disabled={loading}
               onClick={() => void refresh()}
             >
               {loading ? copy.Loading : copy.RegenerateKey}
-            </button>
+            </Button>
           </div>
         }
       >

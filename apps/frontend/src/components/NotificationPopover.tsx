@@ -285,8 +285,8 @@ export const NotificationPopover = ({
                 (notification) => !onlyShowUnread || !notification.is_read,
               )
               .map((notification: any, index: number) => (
-                <button
-                  type="button"
+                <Button
+                  htmlType="button"
                   disabled={
                     loading || !!notification.is_read || notification.id == null
                   }
@@ -302,7 +302,7 @@ export const NotificationPopover = ({
                   }}
                 >
                   <NotificationItem notification={notification} />
-                </button>
+                </Button>
               ))}
           </div>
 

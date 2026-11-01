@@ -113,7 +113,7 @@
   background: #fff;
   font-size: 13px;
 }
-.get-started-code summary {
+.get-started-code .semi-collapse-header {
   padding: 10px 12px;
   cursor: pointer;
   color: var(--semi-color-text-2);
@@ -149,8 +149,8 @@
   font-size: 13px;
   min-width: 0;
 }
-.get-started-tutorial summary,
-.get-started-details summary {
+.get-started-tutorial .semi-collapse-header,
+.get-started-details .semi-collapse-header {
   cursor: pointer;
   font-weight: 600;
 }

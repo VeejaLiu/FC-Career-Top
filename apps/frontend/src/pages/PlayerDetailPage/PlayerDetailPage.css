@@ -238,3 +238,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.player-picker-chip > .semi-button-content,
+.playstyle-chip > .semi-button-content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

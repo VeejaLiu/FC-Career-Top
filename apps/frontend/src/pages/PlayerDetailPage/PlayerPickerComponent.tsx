@@ -52,8 +52,8 @@ export default function PlayerPickerComponent({
           ) : (
             <div className="player-picker-chips">
               {sortedPlayers.map((player) => (
-                <button
-                  type="button"
+                <Button
+                  htmlType="button"
                   className={`player-picker-chip ${playerID === player.playerID ? 'selected' : ''}`}
                   key={player.playerID}
                   aria-pressed={playerID === player.playerID}
@@ -67,7 +67,7 @@ export default function PlayerPickerComponent({
                     {player.position1}
                   </span>{' '}
                   {player.playerName}
-                </button>
+                </Button>
               ))}
             </div>
           )}

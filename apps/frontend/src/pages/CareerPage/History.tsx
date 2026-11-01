@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LocaleConsumer } from '@douyinfe/semi-ui';
+import {
+  Button,
+  Card,
+  Checkbox,
+  LocaleConsumer,
+  Select,
+  Table,
+} from '@douyinfe/semi-ui';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { careerUiCopy } from './ui-copy';
+import { historyInRange, historyLocation } from './navigation';
 import {
   normalizeLanguage,
   LANGUAGE_LOCAL_STORAGE_KEY,
@@ -104,20 +114,31 @@ export function History({
   playerHistory?: HistoryPoint[];
   playerID?: number;
 }) {
-  const t = careerCopy();
-  const [id, setId] = useState(
+  const t = careerCopy(),
+    ui = careerUiCopy();
+  const [params] = useSearchParams();
+  const location = useLocation(),
+    navigate = useNavigate();
+  const setParams = (
+    update: (previous: URLSearchParams) => URLSearchParams,
+  ) => {
+    const next = update(new URLSearchParams(location.search));
+    navigate(
+      {
+        pathname: location.pathname,
+        search: next.toString(),
+        hash: location.hash,
+      },
+      { replace: true },
+    );
+  };
+  const requested = Number(params.get('playerId'));
+  const id =
     playerID ||
-      data?.players.find(
-        (p) =>
-          p.playerID ===
-          Number(new URLSearchParams(window.location.search).get('playerId')),
-      )?.playerID ||
-      data?.players[0]?.playerID ||
-      0,
-  );
-  const [from, setFrom] = useState(''),
-    [to, setTo] = useState(''),
-    [onlyChanges, setOnlyChanges] = useState(true);
+    data?.players.find((p) => p.playerID === requested)?.playerID ||
+    data?.players[0]?.playerID ||
+    0;
+  const [onlyChanges, setOnlyChanges] = useState(true);
   const careerId = data?.career.id,
     gameVersion = data?.career.game_version;
   const loader = useCallback(
@@ -143,14 +164,32 @@ export function History({
       reload();
     }
   }, [revision, reload]);
-  useEffect(() => {
-    if (history?.length) {
-      setFrom(history[0].inGameDate);
-      setTo(history[history.length - 1].inGameDate);
-    }
-  }, [history]);
-  const first = history?.find((h) => h.inGameDate === from),
-    last = history?.find((h) => h.inGameDate === to);
+  const all = historyInRange(history || []);
+  const observed = historyInRange(all, {
+    from: params.get('from'),
+    to: params.get('to'),
+  });
+  const first = observed[0],
+    last = observed[observed.length - 1];
+  const from = first?.inGameDate,
+    to = last?.inGameDate;
+  function changeDate(key: 'from' | 'to', date: string) {
+    const changes: Record<string, string | null> = {
+      [key]: date,
+      historyRange: null,
+    };
+    if (key === 'from' && to && date > to) changes.to = date;
+    if (key === 'to' && from && date < from) changes.from = date;
+    navigate(historyLocation(location, changes), { replace: true });
+  }
+  function showAll() {
+    navigate(
+      historyLocation(location, { from: null, to: null, historyRange: 'all' }),
+      {
+        replace: true,
+      },
+    );
+  }
   const value = (h: HistoryPoint | undefined, key: string) =>
     key === 'overallrating'
       ? h?.overallRating
@@ -175,153 +214,199 @@ export function History({
       : key === 'skillmoves' && typeof v === 'number'
         ? `${v + 1} ★`
         : key === 'play_styles' && typeof v === 'string'
-          ? JSON.parse(v)
-              .map((style: string) =>
-                featureLabel(
-                  style,
-                  normalizeLanguage(
-                    localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY) ||
-                      navigator.language,
-                  ),
-                ),
-              )
-              .join(', ') || '—'
+          ? (() => {
+              try {
+                const styles: unknown = JSON.parse(v);
+                return Array.isArray(styles)
+                  ? styles
+                      .filter((s): s is string => typeof s === 'string')
+                      .map((style) =>
+                        featureLabel(
+                          style,
+                          normalizeLanguage(
+                            localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY) ||
+                              navigator.language,
+                          ),
+                        ),
+                      )
+                      .join(', ') || '—'
+                  : '—';
+              } catch {
+                return '—';
+              }
+            })()
           : pretty(v);
   return (
-    <section id="career-history" className="career-panel">
-      <div className="career-section-heading">
-        <h2>{t.history}</h2>
-        {data && (
-          <label>
-            {t.players}{' '}
-            <select value={id} onChange={(e) => setId(Number(e.target.value))}>
-              {data.players.map((p) => (
-                <option key={p.playerID} value={p.playerID}>
-                  {p.playerName}
-                  {p.archived ? ` · ${t.archivePlayers}` : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-      {loading && <p role="status">{t.loading}</p>}
-      {error && (
-        <p role="alert">
-          {t.failed} <button onClick={reload}>{t.refresh}</button>
-        </p>
-      )}
-      {history && history.length > 0 && (
-        <>
-          <PlayerTrendChart data={history} detailed height={250} />
-          <div className="career-controls career-history-controls">
-            <label>
-              {t.from}
-              <select
-                value={from}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setFrom(next);
-                  if (next > to) setTo(next);
-                }}
-              >
-                {history.map((h) => (
-                  <option key={h.inGameDate}>{h.inGameDate}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t.to}
-              <select
-                value={to}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setTo(next);
-                  if (next < from) setFrom(next);
-                }}
-              >
-                {history.map((h) => (
-                  <option key={h.inGameDate}>{h.inGameDate}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={onlyChanges}
-                onChange={(e) => setOnlyChanges(e.target.checked)}
-              />
-              {t.onlyChanges}
-            </label>
-          </div>
-          {(!first?.attributes || !last?.attributes) && (
-            <p className="career-note">{t.noHistory}</p>
+    <section id="career-history">
+      <Card className="career-panel">
+        <div className="career-section-heading">
+          <h2>{t.history}</h2>
+          {data && (
+            <Select
+              aria-label={t.players}
+              className="career-history-player"
+              filter
+              value={id}
+              onChange={(value) =>
+                setParams((previous) => {
+                  const next = new URLSearchParams(previous);
+                  next.set('playerId', String(value));
+                  return next;
+                })
+              }
+              optionList={data.players.map((p) => ({
+                value: p.playerID,
+                label: `${p.playerName}${p.archived ? ` · ${t.archivePlayers}` : ''}`,
+              }))}
+            />
           )}
-          <LocaleConsumer componentName="PlayerDetailPage">
-            {(locale: any) => (
-              <div className="career-table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>{t.field}</th>
-                      <th>{t.from}</th>
-                      <th>{t.to}</th>
-                      <th>{t.difference}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {keys.length ? (
-                      keys.map((key) => {
-                        const a = value(first, key),
-                          b = value(last, key);
-                        const label =
-                          key === 'overallrating'
-                            ? t.overall
-                            : key === 'potential'
-                              ? t.pot
-                              : locale.Attributes[attributeLabels[key]] ||
-                                (key.startsWith('preferredposition')
-                                  ? `${t.position} ${key.slice(-1)}`
-                                  : (
-                                      {
-                                        skillmoves: locale.BasicInfo.Skills,
-                                        weakfootabilitytypecode:
-                                          locale.BasicInfo.WeakFoot,
-                                        play_styles: 'PlayStyles',
-                                      } as Record<string, string>
-                                    )[key]) ||
-                                key;
-                        return (
-                          <tr key={key}>
-                            <th>{label}</th>
-                            <td>{render(key, a)}</td>
-                            <td>{render(key, b)}</td>
-                            <td className="career-delta">
-                              {!key.startsWith('preferredposition') &&
-                              typeof a === 'number' &&
-                              typeof b === 'number'
-                                ? diff(b - a)
-                                : a != null && b != null && a !== b
-                                  ? '→'
-                                  : '—'}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    ) : (
-                      <tr>
-                        <td colSpan={4} className="career-empty">
-                          {history.length < 2 ? t.insufficient : t.noChanges}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+        </div>
+        {loading && <p role="status">{t.loading}</p>}
+        {error && (
+          <p role="alert">
+            {t.failed} <Button onClick={reload}>{t.refresh}</Button>
+          </p>
+        )}
+        {all.length > 0 && (
+          <>
+            <div className="career-controls career-history-controls">
+              <Select
+                aria-label={t.from}
+                insetLabel={t.from}
+                className="career-date-select"
+                value={from}
+                placeholder={t.from}
+                onChange={(value) => changeDate('from', String(value))}
+                optionList={all.map((h) => ({
+                  value: h.inGameDate,
+                  label: h.inGameDate,
+                }))}
+              />
+              <Select
+                aria-label={t.to}
+                insetLabel={t.to}
+                className="career-date-select"
+                value={to}
+                placeholder={t.to}
+                onChange={(value) => changeDate('to', String(value))}
+                optionList={all.map((h) => ({
+                  value: h.inGameDate,
+                  label: h.inGameDate,
+                }))}
+              />
+              {(params.get('from') || params.get('to')) && (
+                <Button theme="borderless" type="tertiary" onClick={showAll}>
+                  {t.all}
+                </Button>
+              )}
+            </div>
+            {observed.length > 0 ? (
+              <>
+                <PlayerTrendChart data={observed} detailed height={220} />
+                <div className="career-history-table-heading">
+                  <Checkbox
+                    checked={onlyChanges}
+                    onChange={(e) => setOnlyChanges(!!e.target.checked)}
+                  >
+                    {t.onlyChanges}
+                  </Checkbox>
+                </div>
+                {(!first?.attributes || !last?.attributes) && (
+                  <p className="career-note">{t.noHistory}</p>
+                )}
+                <LocaleConsumer componentName="PlayerDetailPage">
+                  {(locale: any) => {
+                    const label = (key: string) =>
+                      key === 'overallrating'
+                        ? t.overall
+                        : key === 'potential'
+                          ? t.pot
+                          : locale.Attributes[attributeLabels[key]] ||
+                            (key.startsWith('preferredposition')
+                              ? `${t.position} ${key.slice(-1)}`
+                              : (
+                                  {
+                                    skillmoves: locale.BasicInfo.Skills,
+                                    weakfootabilitytypecode:
+                                      locale.BasicInfo.WeakFoot,
+                                    play_styles: 'PlayStyles',
+                                  } as Record<string, string>
+                                )[key]) ||
+                            key;
+                    return (
+                      <Table
+                        className="career-data-table career-history-table"
+                        size="small"
+                        pagination={false}
+                        rowKey="key"
+                        dataSource={keys.map((key) => ({
+                          key,
+                          label: label(key),
+                        }))}
+                        empty={all.length < 2 ? t.insufficient : t.noChanges}
+                        columns={[
+                          { title: t.field, dataIndex: 'label', width: '34%' },
+                          {
+                            title: from,
+                            dataIndex: 'key',
+                            width: '23%',
+                            render: (key: string) =>
+                              render(key, value(first, key)),
+                          },
+                          {
+                            title: to,
+                            dataIndex: 'key',
+                            width: '23%',
+                            render: (key: string) =>
+                              render(key, value(last, key)),
+                          },
+                          {
+                            title: t.difference,
+                            dataIndex: 'key',
+                            width: '20%',
+                            render: (key: string) => {
+                              const a = value(first, key),
+                                b = value(last, key);
+                              const delta =
+                                !key.startsWith('preferredposition') &&
+                                typeof a === 'number' &&
+                                typeof b === 'number'
+                                  ? b - a
+                                  : null;
+                              return (
+                                <span
+                                  className={
+                                    delta != null && delta < 0
+                                      ? 'career-negative'
+                                      : delta === 0
+                                        ? ''
+                                        : 'career-delta'
+                                  }
+                                >
+                                  {delta != null
+                                    ? diff(delta)
+                                    : a != null && b != null && a !== b
+                                      ? '→'
+                                      : '—'}
+                                </span>
+                              );
+                            },
+                          },
+                        ]}
+                      />
+                    );
+                  }}
+                </LocaleConsumer>
+              </>
+            ) : (
+              <p className="career-empty">{ui.noRange}</p>
             )}
-          </LocaleConsumer>
-        </>
-      )}
+          </>
+        )}
+        {!loading && !error && !all.length && (
+          <p className="career-empty">{t.noHistory}</p>
+        )}
+      </Card>
     </section>
   );
 }
