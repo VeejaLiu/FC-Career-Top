@@ -3,6 +3,7 @@ import App from '../App.tsx';
 import { UserApis } from '../service/UserApis.ts';
 import { LocaleProvider, Spin } from '@douyinfe/semi-ui';
 import LoginOrRegisterPage from '../pages/LoginPage/LoginOrRegisterPage.tsx';
+import { LoadErrorComponent } from './Other';
 
 import zh_CN from '@douyinfe/semi-ui/lib/es/locale/source/zh_CN';
 import en_GB from '@douyinfe/semi-ui/lib/es/locale/source/en_GB';
@@ -79,9 +80,13 @@ export const Auth = () => {
 
   const getLoginStatus = async () => {
     setAuthError(false);
-    try { setIsAuthenticated(await UserApis.verifyToken()); }
-    catch { setAuthError(true); }
-    finally { setIsLoading(false); }
+    try {
+      setIsAuthenticated(await UserApis.verifyToken());
+    } catch {
+      setAuthError(true);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -97,14 +102,22 @@ export const Auth = () => {
       document.documentElement.lang = next.replace('_', '-');
     };
     window.addEventListener('storage', syncLanguage);
-    const sessionChanged = (event: StorageEvent) => { if (event.key === 'fct-session-generation') window.location.reload(); };
-    const expired = () => { setIsAuthenticated(false); };
+    const sessionChanged = (event: StorageEvent) => {
+      if (event.key === 'fct-session-generation') window.location.reload();
+    };
+    const expired = () => {
+      setIsAuthenticated(false);
+    };
     window.addEventListener('storage', sessionChanged);
     window.addEventListener('fct-session-expired', expired);
 
     if (window.location.pathname === '/demo') setIsLoading(false);
     else getLoginStatus().then();
-    return () => { window.removeEventListener('storage', syncLanguage); window.removeEventListener('storage', sessionChanged); window.removeEventListener('fct-session-expired', expired); };
+    return () => {
+      window.removeEventListener('storage', syncLanguage);
+      window.removeEventListener('storage', sessionChanged);
+      window.removeEventListener('fct-session-expired', expired);
+    };
   }, []);
 
   return (
@@ -114,7 +127,12 @@ export const Auth = () => {
           <CareerPage demo />
         </Suspense>
       ) : authError ? (
-        <div role="alert">Unable to check your session. Please check your connection. <button onClick={() => { setIsLoading(true); void getLoginStatus(); }}>Retry</button></div>
+        <LoadErrorComponent
+          onRetry={() => {
+            setIsLoading(true);
+            void getLoginStatus();
+          }}
+        />
       ) : isLoading ? (
         <div
           style={{
