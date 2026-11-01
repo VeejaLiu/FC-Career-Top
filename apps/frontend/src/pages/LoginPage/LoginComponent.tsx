@@ -36,7 +36,9 @@ export const LoginComponent = ({ setIsLogin }: { setIsLogin: any }) => {
       );
       element
         ?.querySelector<HTMLInputElement>(
-          !email ? 'input[name="email"]' : 'input[name="password"]',
+          !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+            ? 'input[name="email"]'
+            : 'input[name="password"]',
         )
         ?.focus();
       return;
@@ -102,6 +104,7 @@ export const LoginComponent = ({ setIsLogin }: { setIsLogin: any }) => {
               id="sign-in-form"
               className={styles.inputs}
               method="post"
+              noValidate
               onSubmit={() => void doLogin(localeData)}
             >
               <Form.Input
@@ -115,7 +118,10 @@ export const LoginComponent = ({ setIsLogin }: { setIsLogin: any }) => {
                 inputMode="email"
                 placeholder={localeData.usernameEmailPlaceholder}
                 fieldStyle={{ alignSelf: 'stretch', padding: 0 }}
-                onChange={(e) => setLoginEmail(e)}
+                onChange={(e) => {
+                  setLoginEmail(e);
+                  setFormError('');
+                }}
               />
               <Form.Input
                 mode={'password'}

@@ -13,7 +13,8 @@
   border-bottom: 1px solid var(--semi-color-border);
 }
 .player-picker > .semi-select {
-  flex: 1;
+  flex: 0 1 520px;
+  width: 100%;
   min-width: 0;
   min-height: 44px;
 }
@@ -21,32 +22,6 @@
   flex: none;
   width: 44px;
   height: 44px;
-}
-.player-picker-chips {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1;
-  gap: 8px;
-  max-height: 104px;
-  overflow: auto;
-  padding: 3px;
-}
-.player-picker-chip {
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--semi-color-fill-0);
-  color: var(--semi-color-text-1);
-  cursor: pointer;
-}
-.player-picker-chip span {
-  font-weight: 700;
-}
-.player-picker-chip.selected {
-  background: #e0f3df;
-  border-color: var(--app-accent);
-  color: var(--semi-color-text-0);
 }
 .player-detail-content {
   background: #f4f5f5;
@@ -239,7 +214,6 @@
   }
 }
 
-.player-picker-chip > .semi-button-content,
 .playstyle-chip > .semi-button-content {
   display: flex;
   align-items: center;

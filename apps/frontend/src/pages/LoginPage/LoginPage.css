@@ -86,3 +86,10 @@
 .auth-form-hint {
   color: var(--semi-color-warning);
 }
+
+.auth-help-content {
+  max-width: min(300px, calc(100vw - 48px));
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}

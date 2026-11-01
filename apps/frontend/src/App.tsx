@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react';
-import { Link, Outlet, Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { Button, Empty } from '@douyinfe/semi-ui';
+import { careerCopy } from './pages/CareerPage/copy';
 import { AppHeader } from './components/layout/AppHeader';
 import { LoadingComponent } from './components/Other';
 import { WebsocketNotification } from './components/WebsocketNotification';
@@ -25,6 +27,7 @@ const GetStartedPage = lazy(
 );
 
 export default function App() {
+  const navigate = useNavigate();
   return (
     <>
       <WebsocketNotification />
@@ -53,9 +56,12 @@ export default function App() {
           <Route
             path="*"
             element={
-              <div className="page-container">
-                <h2>404 Not Found</h2>
-                <Link to="/">FC Career Top</Link>
+              <div className="page-state">
+                <Empty title="404">
+                  <Button theme="solid" onClick={() => navigate('/career')}>
+                    {careerCopy().title}
+                  </Button>
+                </Empty>
               </div>
             }
           />

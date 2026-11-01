@@ -18,7 +18,7 @@
     "prettier-format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test:lua": "node tests/lua-diagnostics.mjs",
-    "test:ui": "node --test tests/trend-data.test.mjs tests/navigation.test.mjs tests/career-navigation.test.mjs"
+    "test:ui": "node --test tests/trend-data.test.mjs tests/navigation.test.mjs tests/career-navigation.test.mjs tests/notification-errors.test.mjs"
   },
   "dependencies": {
     "@douyinfe/semi-icons": "^2.63.1",

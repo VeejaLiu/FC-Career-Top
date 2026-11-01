@@ -163,3 +163,24 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.player-name-link {
+  min-width: 0;
+  color: var(--semi-color-text-0);
+  border-radius: 4px;
+}
+.player-name-link:hover {
+  color: var(--semi-color-primary);
+  text-decoration: underline;
+}
+.player-ranking-button.semi-button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.player-ranking-medal {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}

@@ -5,7 +5,7 @@ import {
   LocaleConsumer,
   Notification,
   Space,
-  Tooltip,
+  Popover,
 } from '@douyinfe/semi-ui';
 import { UserApis } from '../../service/UserApis.ts';
 import { useState } from 'react';
@@ -103,6 +103,7 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
             <Form
               id="sign-up-form"
               method="post"
+              noValidate
               className={styles.inputs}
               onSubmit={() => doRegister(localeData)}
             >
@@ -110,12 +111,26 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
                 label={
                   <div className={'flex items-center'}>
                     <span className={'mr-1'}>{localeData.email}</span>
-                    <Tooltip content={localeData.emailTooltip}>
-                      <IconHelpCircleStroked />
-                    </Tooltip>
+                    <Popover
+                      trigger="click"
+                      content={
+                        <p className="auth-help-content">
+                          {localeData.emailTooltip}
+                        </p>
+                      }
+                    >
+                      <Button
+                        htmlType="button"
+                        theme="borderless"
+                        type="tertiary"
+                        aria-label={localeData.emailTooltip}
+                        icon={<IconHelpCircleStroked />}
+                      />
+                    </Popover>
                   </div>
                 }
                 field="email"
+                aria-label={localeData.email}
                 name="email"
                 type="email"
                 inputMode="email"
@@ -140,12 +155,26 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
                 label={
                   <div className={'flex items-center'}>
                     <span className={'mr-1'}>{localeData.password}</span>
-                    <Tooltip content={localeData.passwordTooltip}>
-                      <IconHelpCircleStroked />
-                    </Tooltip>
+                    <Popover
+                      trigger="click"
+                      content={
+                        <p className="auth-help-content">
+                          {localeData.passwordTooltip}
+                        </p>
+                      }
+                    >
+                      <Button
+                        htmlType="button"
+                        theme="borderless"
+                        type="tertiary"
+                        aria-label={localeData.passwordTooltip}
+                        icon={<IconHelpCircleStroked />}
+                      />
+                    </Popover>
                   </div>
                 }
                 field="password"
+                aria-label={localeData.password}
                 name="new-password"
                 autoComplete="new-password"
                 placeholder={localeData.passwordPlaceholder}

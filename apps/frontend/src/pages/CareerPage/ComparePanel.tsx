@@ -137,7 +137,7 @@ export function ComparePanel({
                         {
                           title: ui.abilities,
                           dataIndex: 'label',
-                          width: 100,
+                          width: 80,
                           fixed: 'left',
                           render: (label: string, row: Row) => (
                             <span className="career-attribute-label">
@@ -152,6 +152,7 @@ export function ComparePanel({
                           title: (
                             <div className="career-compare-player">
                               <Link
+                                title={p.playerName}
                                 to={careerHistoryHref(p.playerID, demo, range)}
                               >
                                 {p.playerName}

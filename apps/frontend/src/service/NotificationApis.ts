@@ -108,7 +108,7 @@ export class NotificationApis {
       };
     } catch (error: unknown) {
       reportApiError(error);
-      return { total: 0, items: [] };
+      throw error;
     }
   }
 
@@ -132,6 +132,7 @@ export class NotificationApis {
       return [];
     } catch (error: unknown) {
       reportApiError(error);
+      throw error;
     }
   }
 
@@ -154,6 +155,7 @@ export class NotificationApis {
       return [];
     } catch (error: unknown) {
       reportApiError(error);
+      throw error;
     }
   }
 }

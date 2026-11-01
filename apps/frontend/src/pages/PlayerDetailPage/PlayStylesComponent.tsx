@@ -700,6 +700,8 @@ export const PlayStylesComponent = ({ playStyle }: { playStyle: string }) => {
     >
       <Button
         htmlType="button"
+        theme="borderless"
+        type="tertiary"
         className={`playstyle-chip${enhanced ? ' playstyle-enhanced' : ''}`}
         aria-label={title}
       >

@@ -1,6 +1,7 @@
 import { SquadNavigation } from '../../components/layout/SquadNavigation';
 import * as React from 'react';
 import {
+  Button,
   Input,
   LocaleConsumer,
   Popover,
@@ -8,7 +9,7 @@ import {
   Space,
   Table,
 } from '@douyinfe/semi-ui';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { PlayerApis, PlayerOverall } from '../../service/PlayerApis.ts';
 import {
   getColorByOverallRating,
@@ -29,10 +30,7 @@ import './PlayerListPage.css';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { StarIcon } from '../../common/icons.tsx';
 
-const PlayerListColumn = (
-  localeData: any,
-  navigate: ReturnType<typeof useNavigate>,
-) => [
+const PlayerListColumn = (localeData: any) => [
   {
     title: localeData.name,
     dataIndex: 'playerName',
@@ -42,17 +40,15 @@ const PlayerListColumn = (
           <div className="mr-2">
             <PlayerAvatar playerID={record.playerID} name={record.playerName} />
           </div>
-          <div
-            className="cursor-pointer hover:underline min-w-0"
-            onClick={() => {
-              navigate(`/players-detail?id=${record.playerID}`);
-            }}
+          <Link
+            className="player-name-link"
+            to={`/players-detail?id=${record.playerID}`}
           >
             <div className="text-gray-700  font-bold">{record.playerName}</div>
             <div className={'text-gray-400 text-sm font-mono'}>
               ID: {record.playerID}
             </div>
-          </div>
+          </Link>
         </div>
       );
     },
@@ -160,6 +156,7 @@ const PlayerListColumn = (
           >
             {(record.overallRanking || 999) <= 3 && (
               <Popover
+                trigger="click"
                 showArrow
                 content={
                   <div>
@@ -170,16 +167,25 @@ const PlayerListColumn = (
                   </div>
                 }
               >
-                <div
-                  style={{
-                    height: '1.5rem',
-                    width: '1.5rem',
-                    borderRadius: '50%',
-                    backgroundImage: getRankingColor(
-                      record.overallRanking || 999,
-                    ),
-                  }}
-                ></div>
+                <Button
+                  className="player-ranking-button"
+                  theme="borderless"
+                  type="tertiary"
+                  aria-label={localeData.overallRankingTips
+                    .replace('{ranking}', String(record.overallRanking))
+                    .replace('{position}', record.position1)}
+                  icon={
+                    <span
+                      className="player-ranking-medal"
+                      aria-hidden="true"
+                      style={{
+                        backgroundImage: getRankingColor(
+                          record.overallRanking || 999,
+                        ),
+                      }}
+                    />
+                  }
+                />
               </Popover>
             )}
           </span>
@@ -218,6 +224,7 @@ const PlayerListColumn = (
           >
             {(record.potentialRanking || 999) <= 3 && (
               <Popover
+                trigger="click"
                 showArrow
                 content={
                   <div>
@@ -228,17 +235,25 @@ const PlayerListColumn = (
                   </div>
                 }
               >
-                <div
-                  style={{
-                    marginLeft: '15px',
-                    height: '1.5rem',
-                    width: '1.5rem',
-                    borderRadius: '50%',
-                    backgroundImage: getRankingColor(
-                      record.potentialRanking || 999,
-                    ),
-                  }}
-                ></div>
+                <Button
+                  className="player-ranking-button"
+                  theme="borderless"
+                  type="tertiary"
+                  aria-label={localeData.potentialRankingTips
+                    .replace('{ranking}', String(record.potentialRanking))
+                    .replace('{position}', record.position1)}
+                  icon={
+                    <span
+                      className="player-ranking-medal"
+                      aria-hidden="true"
+                      style={{
+                        backgroundImage: getRankingColor(
+                          record.potentialRanking || 999,
+                        ),
+                      }}
+                    />
+                  }
+                />
               </Popover>
             )}
           </span>
@@ -276,7 +291,6 @@ function PlayerListPage(): React.ReactElement {
   const [searchValue, setSearchValue] = React.useState('');
   const [sortField, setSortField] = React.useState<SortField>('position');
   const isCompact = useMediaQuery('(max-width: 1023px)');
-  const navigate = useNavigate();
 
   const filteredData = React.useMemo(
     () =>
@@ -349,7 +363,7 @@ function PlayerListPage(): React.ReactElement {
           ) : (
             <Table
               sticky={{ top: 0 }}
-              columns={PlayerListColumn(locale, navigate)}
+              columns={PlayerListColumn(locale)}
               dataSource={filteredData}
               rowKey="playerID"
               pagination={false}

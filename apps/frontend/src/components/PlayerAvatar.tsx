@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { getAvatarUrl } from '../common/player-helper';
 import placeholder from '../assets/image/player_avatar_placeholder.svg';
 
@@ -10,18 +11,26 @@ export function PlayerAvatar({
   name: string;
   size?: number;
 }) {
+  const remote = getAvatarUrl(playerID);
+  const [loaded, setLoaded] = useState('');
+  const [failed, setFailed] = useState('');
+  const source = failed === remote ? placeholder : remote;
   return (
     <img
       className="player-avatar"
       width={size}
       height={size}
-      src={getAvatarUrl(playerID)}
+      src={source}
+      style={{
+        backgroundImage: loaded === source ? undefined : `url(${placeholder})`,
+        backgroundSize: 'contain',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+      }}
+      onLoad={() => setLoaded(source)}
       alt={name}
       loading="lazy"
-      onError={(event) => {
-        if (event.currentTarget.getAttribute('src') !== placeholder)
-          event.currentTarget.src = placeholder;
-      }}
+      onError={() => setFailed(remote)}
     />
   );
 }

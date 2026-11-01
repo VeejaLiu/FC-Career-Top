@@ -1,4 +1,4 @@
-import {careerCopy} from '../CareerPage/copy';
+import { careerCopy } from '../CareerPage/copy';
 import { AuthPolicyLinks } from './GoogleLoginComponent';
 import { LocaleConsumer, Select, Space } from '@douyinfe/semi-ui';
 import { useState } from 'react';
@@ -21,6 +21,7 @@ const LoginOrRegisterPage = () => {
         <Space className="auth-page" vertical>
           <Select
             className={'mt-1'}
+            aria-label="Language"
             placeholder=""
             defaultValue={normalizeLanguage(
               localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY),
@@ -47,7 +48,9 @@ const LoginOrRegisterPage = () => {
           ) : (
             <RegisterComponent setIsLogin={setIsLogin} />
           )}
-          <a href="/demo" className="underline">{careerCopy().demo} →</a>
+          <a href="/demo" className="underline">
+            {careerCopy().demo} →
+          </a>
           <AuthPolicyLinks />
           <ContactUsComponent />
           <div className="auth-tutorial">
