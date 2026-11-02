@@ -179,3 +179,30 @@ Careers, sync status, growth summaries/comparisons, attribute history, upload co
 | Website | `c2d715a2-cf99-468f-8aa8-cc22aa83cbbd` |
 
 Production migrations through 0012 were applied. Builds/type checks, customer/Admin/Google regression tests, nonempty legacy migration tests, career isolation/history tests, Lua 5.3 and 5.4 simulations, website redirect checks, and desktop/mobile browser flows passed. Live production checks covered a disposable account, per-career uploads/history/notifications/watchlists, rewind protection, archive/restore, old-key compatibility, generated scripts, application pages and service-binding authentication. Test records were removed, and all original business records matched their pre-release fingerprints. Backups, deployment records and a source snapshot are retained privately outside Git. Actual Windows Live Editor gameplay was not exercised on this Mac.
+
+
+## Verified combined release — 2026-11-03
+
+The current API combines automatic shared Tencent COS player photographs with
+batched snapshot receipt support. Publish from source including both features
+(commit `1479730` or later); an isolated older photo snapshot omits receipt support.
+
+| Application | Deployed version |
+| --- | --- |
+| API | `c6231c82-cd8d-476b-b5e8-6e6663927674` |
+| Frontend | `3ddb61ab-5b36-4c52-b310-4aec97ef299f` |
+
+D1 migrations 0014 (photo catalog) and 0015 (snapshot receipts) are applied.
+The photo store is the dedicated private Hong Kong Tencent COS bucket
+`fc-career-photos-prod-1308248386`, using only its project photo prefix. Credentials
+are Cloudflare Secrets; no R2 or KV image storage is required. Existing static
+photo fallbacks remain available. One-minute scheduled maintenance and successful
+uploads discover/import missing shared photographs; the frontend refreshes ready
+photo revisions without a release. See the [frontend guide](components/frontend.md).
+
+Combined verification: 12 photo tests and 20 frontend tests, production build and
+backend typechecks, plus full authentication/WebSocket and expanded receipt/career
+regressions. Live verification covered exact-hash new-photo delivery, private COS
+access, same-session automatic avatar updates, and the existing API health check.
+Keep the private D1 backup in the Codex backup cache outside Git. No website or
+Admin release is needed for this change.
