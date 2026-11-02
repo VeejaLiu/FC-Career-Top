@@ -33,7 +33,7 @@
 - [x] Download only current FC 25 squad candidates from EA's observed photo service, inspect actual photographs and generate compact WebP assets plus an internal import record.
 - [x] Change the shared helper to resolve catalogued same-origin images and make notification avatars use the existing silhouette for absent URLs.
 - [x] Run the frontend regression suite, build, validate every image, and review the diff.
-- [ ] Deploy the frontend, verify deployed asset responses and the real browser list/detail/notification surfaces; record results.
+- [x] Deploy the frontend, verify deployed asset responses and the real browser list/detail/notification surfaces; record results.
 
 ## Decisions
 
@@ -48,3 +48,6 @@
 - Frontend regression suite: 17/17 passed. TypeScript/Vite production build passed (existing dependency/chunk warnings).
 - Independently audited 23 WebP files against catalog IDs, hashes, sizes and internal provenance. Seven failed source responses were excluded. Total image payload: 295,532 bytes.
 - Ruling: Full database/all-year coverage, R2 migration and automatic imports remain outside this small pilot; missing/unimported IDs keep silhouettes. Source availability is not proof of reuse permission; no conclusion about rights was made.
+- Frontend published as version `a691e497-abd3-4606-95a1-06ad4234af25`, from implementation commit `2512934`. Prior version: `d584f922-6fe3-477e-bee0-b9420a301b2e`.
+- Production verification: all 23 image responses were `image/webp` with exact local SHA-256 hashes after deployment propagation. Chrome squad list loaded 23 photos and 7 silhouettes with zero external avatar URLs and zero broken images; the detail page loaded its local photo. The current notification inbox was empty; all three live notification types were verified through rendered-component regression tests rather than synthetic production updates.
+- No backend/database changes, no R2 activation. Branch remains local; no shared-branch merge or push was performed.
