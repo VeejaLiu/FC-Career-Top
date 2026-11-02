@@ -37,6 +37,25 @@ The generated script contains your personal API secret key and the upload URL.
 Keep it private. If you refresh your API key in Settings, copy the newly generated
 script and run that version in Live Editor.
 
+Script version **2026.11.02.2** saves unacknowledged snapshots locally and includes
+them in the next normal upload. It makes one upload request per normal trigger,
+with a **2-second network timeout**, and does not schedule extra retry requests.
+Each request carries up to four snapshots within 1 MB. Confirmed entries are
+removed; temporary failures and missing confirmations stay queued across restarts.
+Each snapshot retains its original game date. No retry or recovery popup is shown.
+Permanent rejections such as an older-save conflict (409) are retained locally but
+excluded from automatic uploads. Copy and execute the updated script from Get
+Started after the API and dashboard have both been upgraded.
+
+The cache uses two alternating `fc_career_top_outbox_*.json` files in Windows
+`LOCALAPPDATA` (or `TEMP`/`TMP` when unavailable). It contains squad snapshots,
+never the API key, and is separated by server, key, game and career. It keeps up
+to 256 snapshots / 16 MB without evicting older unconfirmed data. If full, it stops
+adding snapshots until space is available. If local writes fail, pending data can
+only remain in memory for that session. Changing the API key uses a new cache
+partition; previous cache files are retained. Avoid manually deleting cache files
+while pending data is needed.
+
 When upgrading from the older tracking script, restart the game before running
 the new script once. Older listeners cannot be identified safely. Later executions
 of the new script replace only its own listener.
@@ -70,6 +89,7 @@ guide](PLAYER_DATA_SUPPORT.md) for game differences and API limitations.
 | A black command window appears | Editors without native HTTP use Windows `curl`. The window can briefly take focus; let the upload finish. Temporary files are removed after the request. |
 | File creation reports `Permission denied` | The curl fallback needs write permission in the Windows temporary directory. Native HTTP does not need upload files. |
 | An upload is skipped | Check the Live Editor log. Empty or incomplete rosters are not uploaded, and unsuccessful requests are not reported as saved. |
+| A temporary connection failure | Unconfirmed data stays in the local queue and is bundled with a later normal upload. The script makes no extra retry or diagnostic request after a network failure. |
 | Dates look wrong in FC 24 | The FC 24 script retains a day-event date workaround. Run it after loading the career and check the recorded dates. |
 | Get Started is unavailable | Sign in again and check API connectivity. Email verification is not required. |
 | Players do not appear | Check the selected game version, load Manager Career Mode, check Live Editor's logs, and confirm the upload URL is reachable. |

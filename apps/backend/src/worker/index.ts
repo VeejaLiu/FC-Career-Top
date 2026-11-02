@@ -49,6 +49,8 @@ const settingsNames: Record<string, string> = {
     PlayerUpdate_PlayStyles: notificationKinds[3],
 };
 
+type SnapshotReceipt = { id: string; hash: string; archived: boolean };
+
 export class Backend extends DurableObject<Env> {
     private queue: Promise<unknown> = Promise.resolve();
 
@@ -61,7 +63,6 @@ export class Backend extends DurableObject<Env> {
         if (reconcile.meta.changes) await reconcilePhotoRosters(this.env.DB);
         return processPhotoJobs({ DB: this.env.DB, PHOTO_STORE: store }, 6);
     }
-
 
     constructor(ctx: DurableObjectState, env: Env) {
         super(ctx, env);
@@ -429,7 +430,18 @@ export class Backend extends DurableObject<Env> {
             this.rate(request, `upload:${owner.user_id}`, 120, 600);
             const input = await this.body(request);
             const version = game(url.searchParams.get('gameVersion'));
-            if (!Array.isArray(input) || input.length < 1 || input.length > 200)
+            const snapshots = !Array.isArray(input) && input?.snapshots;
+            if (snapshots) {
+                if (!Array.isArray(snapshots) || snapshots.length < 1 || snapshots.length > 4 ||
+                    snapshots.some(s => !s || typeof s.id !== 'string' || !/^[a-zA-Z0-9_-]{8,80}$/.test(s.id)) ||
+                    new Set(snapshots.map(s => s.id)).size !== snapshots.length)
+                    throw new HttpError(400, 'Upload must contain 1-4 uniquely identified snapshots');
+                const snapshotDate = (snapshot: Row) => {
+                    try { return date(snapshot.players?.[0]?.currentDate); }
+                    catch { return ''; } // Invalid items receive their own result; valid siblings still run.
+                };
+                snapshots.sort((a, b) => snapshotDate(a).localeCompare(snapshotDate(b)));
+            } else if (!Array.isArray(input) || input.length < 1 || input.length > 200)
                 throw new HttpError(400, 'Upload must contain 1-200 players');
             const career = await resolveCareer(this.env.DB, owner.user_id, version, url.searchParams.get('careerId'));
             const scriptVersion = (url.searchParams.get('scriptVersion') || 'legacy')
@@ -438,31 +450,53 @@ export class Backend extends DurableObject<Env> {
             const editorVersion = (url.searchParams.get('editorVersion') || '')
                 .slice(0, 80)
                 .replace(/[^a-zA-Z0-9._ -]/g, '');
-            try {
-                if (career.is_archived)
-                    throw new HttpError(
-                        409,
-                        'This career is archived. Restore it before uploading.',
-                        'CAREER_ARCHIVED',
-                    );
-                await this.upload(owner.user_id, version, input, career.id, scriptVersion, editorVersion);
-            } catch (error) {
-                const message = error instanceof HttpError ? error.message : 'Upload failed. Please try again.';
-                await this.env.DB.batch([
-                    this.statement(
-                        'UPDATE career SET last_attempt=CURRENT_TIMESTAMP,last_error=? WHERE user_id=? AND id=?',
-                        message,
-                        owner.user_id,
-                        career.id,
-                    ),
-                    this.statement(
-                        "INSERT INTO career_upload_daily(user_id,day,script_version,failures) VALUES (?,date('now'),?,1) ON CONFLICT(user_id,day,script_version) DO UPDATE SET failures=failures+1",
-                        owner.user_id,
-                        scriptVersion,
-                    ),
-                ]);
-                throw error;
+            const ingest = async (players: Row[], receipt?: SnapshotReceipt) => {
+                try {
+                    if (career.is_archived && !receipt)
+                        throw new HttpError(
+                            409,
+                            'This career is archived. Restore it before uploading.',
+                            'CAREER_ARCHIVED',
+                        );
+                    await this.upload(owner.user_id, version, players, career.id, scriptVersion, editorVersion, receipt);
+                } catch (error) {
+                    const message = error instanceof HttpError ? error.message : 'Upload failed. Please try again.';
+                    await this.env.DB.batch([
+                        this.statement(
+                            'UPDATE career SET last_attempt=CURRENT_TIMESTAMP,last_error=? WHERE user_id=? AND id=?',
+                            message,
+                            owner.user_id,
+                            career.id,
+                        ),
+                        this.statement(
+                            "INSERT INTO career_upload_daily(user_id,day,script_version,failures) VALUES (?,date('now'),?,1) ON CONFLICT(user_id,day,script_version) DO UPDATE SET failures=failures+1",
+                            owner.user_id,
+                            scriptVersion,
+                        ),
+                    ]);
+                    throw error;
+                }
+            };
+            if (snapshots) {
+                const results: { id: string; success: boolean; status?: number; code?: string; message?: string }[] = [];
+                for (const snapshot of snapshots) {
+                    try {
+                        if (!Array.isArray(snapshot.players) || snapshot.players.length < 1 || snapshot.players.length > 200)
+                            throw new HttpError(400, 'Snapshot must contain 1-200 players');
+                        await ingest(snapshot.players, { id: snapshot.id,
+                            hash: await this.hash(JSON.stringify(snapshot.players)), archived: Boolean(career.is_archived) });
+                        results.push({ id: snapshot.id, success: true });
+                    } catch (error) {
+                        const status = error instanceof HttpError ? error.status : 500;
+                        results.push({ id: snapshot.id, success: false, status,
+                            ...(error instanceof HttpError ? { code: error.code, message: error.message } : {}) });
+                        // Do not let a later date overtake an earlier transient failure.
+                        if ([408, 429].includes(status) || status >= 500) break;
+                    }
+                }
+                return json({ success: true, results });
             }
+            await ingest(input);
             return json({ success: true, message: 'Snapshot saved' });
         }
 
@@ -719,7 +753,26 @@ export class Backend extends DurableObject<Env> {
         careerId: number,
         scriptVersion: string,
         editorVersion: string,
+        receipt?: SnapshotReceipt,
     ) {
+        if (receipt) {
+            const saved = await this.first(
+                'SELECT payload_hash FROM career_snapshot_receipt WHERE user_id=? AND save_id=? AND snapshot_id=?',
+                userId, careerId, receipt.id,
+            );
+            if (saved) {
+                if (saved.payload_hash !== receipt.hash)
+                    throw new HttpError(409, 'Snapshot ID belongs to different data.', 'SNAPSHOT_ID_CONFLICT');
+                // Receipt acknowledgment is a successful sync attempt, but must
+                // not rewrite newer player/history data or increment uploads.
+                await this.run(
+                    'UPDATE career SET last_attempt=CURRENT_TIMESTAMP,last_error=NULL WHERE user_id=? AND id=?',
+                    userId, careerId,
+                );
+                return;
+            }
+            if (receipt.archived) throw new HttpError(409, 'This career is archived. Restore it before uploading.', 'CAREER_ARCHIVED');
+        }
         let players: Row[];
         try {
             players = input.map((p) => {
@@ -896,6 +949,10 @@ export class Backend extends DurableObject<Env> {
                 scriptVersion,
             ),
         );
+        if (receipt) batch.push(this.statement(
+            'INSERT INTO career_snapshot_receipt(user_id,save_id,snapshot_id,payload_hash) VALUES (?,?,?,?)',
+            userId, careerId, receipt.id, receipt.hash,
+        ));
         await this.env.DB.batch(batch);
         if (createCosPhotoStore(this.env)) {
             this.ctx.waitUntil(
