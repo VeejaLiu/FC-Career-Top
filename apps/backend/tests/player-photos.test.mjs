@@ -105,3 +105,14 @@ test('an exhausted daily budget defers acquisition without downloading more sour
   assert.equal(calls,0);
   assert.notEqual((await env.DB.prepare('SELECT status FROM player_photo WHERE player_id=239085').first()).status,'ready');
 });
+
+test('catalog reads stay bounded by the user roster as the shared photo library grows',async()=>{
+  await env.DB.exec('CREATE TABLE player(user_id INTEGER,game_version INTEGER,player_id INTEGER,is_deleted INTEGER); CREATE INDEX photo_test_player_owner ON player(user_id,game_version,player_id);');
+  await env.DB.prepare('INSERT INTO player VALUES (1,25,158023,0)').run();
+  await env.DB.prepare("WITH RECURSIVE ids(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM ids WHERE n<5000) INSERT INTO player_photo(game_version,player_id,status,revision) SELECT 25,1000000+n,'ready',? FROM ids").bind('d'.repeat(64)).run();
+  let reads=0;
+  const observed={prepare(sql){return {bind(...args){const stmt=env.DB.prepare(sql).bind(...args);return {async all(){const result=await stmt.all();reads=result.meta.rows_read;return result;}};}};}};
+  const result=await photos.userPhotoCatalog(observed,1,25);
+  assert.equal(result.photos.length,1);assert.equal(result.photos[0].playerID,158023);
+  assert.ok(reads<100,`Read ${reads} rows for one player while unrelated photos exist`);
+});

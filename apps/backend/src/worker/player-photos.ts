@@ -176,9 +176,9 @@ export async function servePlayerPhoto(request: Request, env: PhotoEnv, version:
 }
 
 export async function userPhotoCatalog(db: D1Database, userId: number, version: number) {
-    const result = await db.prepare(`SELECT f.player_id AS playerID,f.revision FROM player_photo f
-        WHERE f.game_version=? AND f.status='ready' AND EXISTS
-        (SELECT 1 FROM player p WHERE p.user_id=? AND p.game_version=f.game_version AND p.player_id=f.player_id AND p.is_deleted=0)`)
-        .bind(version, userId).all<{ playerID: number; revision: string }>();
+    const result = await db.prepare(`SELECT player_id AS playerID,revision FROM player_photo
+        WHERE game_version=? AND status='ready' AND player_id IN
+        (SELECT player_id FROM player WHERE user_id=? AND game_version=? AND is_deleted=0)`)
+        .bind(version, userId, version).all<{ playerID: number; revision: string }>();
     return { photos: result.results };
 }
