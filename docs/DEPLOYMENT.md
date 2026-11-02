@@ -206,3 +206,16 @@ regressions. Live verification covered exact-hash new-photo delivery, private CO
 access, same-session automatic avatar updates, and the existing API health check.
 Keep the private D1 backup in the Codex backup cache outside Git. No website or
 Admin release is needed for this change.
+
+
+## WebP-only avatar update — 2026-11-03
+
+API098291ee-881d-491c-a555-c2f91ae5e814 (source8d193ed) retains combined
+snapshot/receipt support and stores avatar imports as compressed WebP only.
+The frontend remains3ddb61ab-5b36-4c52-b310-4aec97ef299f. No schema or access
+policy change was needed. Bundled WASM encodes max256px, quality82 with alpha
+before COS PUT; originals are not retained. All35 legacy PNG objects were
+replaced in place in the unversioned private bucket. Total58 images now occupy
+619,978 bytes instead of11,556,943. All58 live files passed actual WebP decoding,
+hash/size/MIME and dimension checks. Seventeen photo/codec/Worker tests plus
+authentication and batched receipt/career regressions passed.
