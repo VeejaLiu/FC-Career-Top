@@ -3,6 +3,7 @@ import { before, after, test } from 'node:test';
 import { readFile, readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { nodePhotoEncoder } from './helpers/photo-codecs.mjs';
 const require=createRequire(import.meta.url);
 const runtimeRequire=createRequire(require.resolve('wrangler'));
 const {Miniflare,convertV4MiniflareOptions}=runtimeRequire('miniflare');
@@ -32,14 +33,20 @@ before(async()=>{
     if(new URL(request.url).pathname==='/__test_photo_maintenance') return Response.json(await env.BACKEND.getByName('fc-career-top').photoMaintenance());
     return application.fetch(request,env,ctx);
   }};`;
-  const bundled=await build({stdin:{contents:source,resolveDir:resolve('src/worker'),loader:'ts'},bundle:true,write:false,format:'esm',platform:'browser',conditions:['workerd','worker','browser'],external:['cloudflare:workers','node:*'],alias:{crypto:'node:crypto'}});
-  mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:bundled.outputFiles[0].text,compatibilityDate:'2026-10-09',compatibilityFlags:['nodejs_compat'],d1Databases:['DB'],durableObjects:{BACKEND:{className:'Backend',useSQLite:true}},bindings:{SECRET_JWT:'local-photo-test-signing-secret-123456789',ALLOWED_ORIGINS:origin,CUSTOMER_ALLOWED_ORIGINS:origin,ADMIN_ALLOWED_ORIGINS:origin,GOOGLE_CLIENT_ID:'test',COS_PHOTO_BUCKET:'testbucket-1250000000',COS_PHOTO_REGION:'ap-hongkong',COS_PHOTO_SECRET_ID:'test-id',COS_PHOTO_SECRET_KEY:'test-key'},outboundService:async request=>{
+  const bundled=await build({stdin:{contents:source,resolveDir:resolve('src/worker'),loader:'ts'},bundle:true,write:false,format:'esm',platform:'browser',conditions:['workerd','worker','browser'],external:['cloudflare:workers','node:*'],alias:{crypto:'node:crypto'},plugins:[{name:'test-wasm-modules',setup(build){build.onResolve({filter:/\.wasm$/},args=>({path:args.path.includes('@jsquash/png')?'./photo-png.wasm':'./photo-webp.wasm',external:true}));}}]});
+  const modules=[
+    {type:'ESModule',path:resolve('tests/photo-worker.mjs'),contents:bundled.outputFiles[0].text},
+    {type:'CompiledWasm',path:resolve('tests/photo-png.wasm'),contents:await readFile(new URL(import.meta.resolve('@jsquash/png/codec/pkg/squoosh_png_bg.wasm')))},
+    {type:'CompiledWasm',path:resolve('tests/photo-webp.wasm'),contents:await readFile(new URL(import.meta.resolve('@jsquash/webp/codec/enc/webp_enc.wasm')))},
+  ];
+  mf=new Miniflare(convertV4MiniflareOptions({modules,modulesRoot:resolve('tests'),compatibilityDate:'2026-10-09',compatibilityFlags:['nodejs_compat'],d1Databases:['DB'],durableObjects:{BACKEND:{className:'Backend',useSQLite:true}},bindings:{SECRET_JWT:'local-photo-test-signing-secret-123456789',ALLOWED_ORIGINS:origin,CUSTOMER_ALLOWED_ORIGINS:origin,ADMIN_ALLOWED_ORIGINS:origin,GOOGLE_CLIENT_ID:'test',COS_PHOTO_BUCKET:'testbucket-1250000000',COS_PHOTO_REGION:'ap-hongkong',COS_PHOTO_SECRET_ID:'test-id',COS_PHOTO_SECRET_KEY:'test-key'},outboundService:async request=>{
     const url=new URL(request.url);
     if(url.host==='ratings-images-prod.pulse.ea.com'){downloads++;return new Response(png,{headers:{'Content-Type':'image/png'}});}
     assert.equal(url.host,'testbucket-1250000000.cos.ap-hongkong.myqcloud.com');
     assert.match(url.pathname,/^\/fc-career-top\/player-photos\/players\/(24|25|26|27)\//);
     assert.equal(url.search,'');assert.match(request.headers.get('Authorization'),/q-ak=test-id&/);
     if(request.method==='PUT'){
+      assert.equal(request.headers.get('Content-Type'),'image/webp');
       objects.set(url.pathname,{body:await request.arrayBuffer(),type:request.headers.get('Content-Type'),revision:request.headers.get('x-cos-meta-sha256')});return new Response(null);
     }
     const o=objects.get(url.pathname);
@@ -65,7 +72,7 @@ test('a successful squad upload automatically discovers, imports, stores and ser
   const catalog=await(await call('/api/v1/player/photos?gameVersion=25')).json();
   assert.equal(catalog.photos.length,1);assert.equal(catalog.photos[0].playerID,231747);assert.match(catalog.photos[0].revision,/^[a-f0-9]{64}$/);
   const image=await call('/api/v1/player/photo/25/231747',{auth:null});
-  assert.equal(image.headers.get('Content-Type'),'image/png');assert.deepEqual(new Uint8Array(await image.arrayBuffer()),new Uint8Array(png));
+  assert.equal(image.headers.get('Content-Type'),'image/webp');assert.deepEqual(new Uint8Array(await image.arrayBuffer()),await(await nodePhotoEncoder())(png));
   assert.equal(downloads,1);
   assert.equal((await(await call('/api/v1/player/photos?gameVersion=26')).json()).photos.length,0);
 });
@@ -82,4 +89,18 @@ test('arbitrary image requests cannot enqueue imports; maintenance finds roster 
   assert.equal((await(await call('/api/v1/player/photos?gameVersion=25')).json()).photos.length,2);
   assert.equal(downloads,2);
   await call('/api/v1/player/photo/26/231747',{auth:null,status:404});
+});
+
+test('real Worker migrates legacy objects atomically and does not cache old PNG responses',async()=>{
+  const path='/fc-career-top/player-photos/players/25/263064';const old='e'.repeat(64);
+  objects.set(path,{body:new Uint8Array(png).buffer,type:'image/png',revision:old});
+  await db.prepare("INSERT INTO player_photo(game_version,player_id,status,content_type,revision,byte_size) VALUES (25,263064,'ready','image/png',?,?)").bind(old,png.length).run();
+  const url='/api/v1/player/photo/25/263064?v='+old;
+  const before=await call(url,{auth:null});assert.equal(before.headers.get('Content-Type'),'image/png');await before.arrayBuffer();
+  const count=objects.size;const fetched=downloads;
+  await call('/__test_photo_maintenance',{auth:null});
+  const after=await call(url,{auth:null});assert.equal(after.headers.get('Content-Type'),'image/webp');
+  assert.deepEqual(new Uint8Array(await after.arrayBuffer()),await(await nodePhotoEncoder())(png));
+  assert.equal(objects.size,count);assert.equal(downloads,fetched);
+  assert.equal((await db.prepare('SELECT content_type FROM player_photo WHERE player_id=263064').first()).content_type,'image/webp');
 });

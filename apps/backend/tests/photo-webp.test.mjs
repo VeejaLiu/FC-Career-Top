@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {before,test} from 'node:test';
+import {readFile} from 'node:fs/promises';
+import decode,{init} from '@jsquash/webp/decode.js';
+import {nodePhotoEncoder} from './helpers/photo-codecs.mjs';
+let encode;
+before(async()=>{try{encode=await nodePhotoEncoder();}catch{encode=undefined;}});
+test('source PNG becomes genuinely decoded WebP within 256px, never the original file',async()=>{
+  assert.equal(typeof encode,'function');
+  const png=await readFile('../frontend/public/fc25-logo.png');
+  const bytes=await encode(png);
+  assert.equal(Buffer.from(bytes.slice(0,4)).toString(),'RIFF');
+  assert.equal(Buffer.from(bytes.slice(8,12)).toString(),'WEBP');
+  await init(await WebAssembly.compile(await readFile(new URL(import.meta.resolve('@jsquash/webp/codec/dec/webp_dec.wasm')))));
+  const image=await decode(bytes.buffer);
+  assert.equal(image.width,256);assert.equal(image.height,60);
+  assert.ok(bytes.length<png.length/2);
+  assert.ok(image.data.some((v,i)=>i%4===3&&v===0),'transparent background must survive');
+  assert.ok(image.data.some((v,i)=>i%4===3&&v===255),'opaque content must survive');
+  await assert.rejects(()=>encode(new Uint8Array([1,2,3])));
+});

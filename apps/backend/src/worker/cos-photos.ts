@@ -61,6 +61,8 @@ export function createCosPhotoStore(env: CosPhotoEnv, fetcher: typeof fetch = fe
             return { value, metadata: { contentType, revision, bytes: size } };
         },
         async put(key, bytes, metadata) {
+            if (metadata.contentType !== 'image/webp' || bytes.length < 16 || String.fromCharCode(...bytes.slice(0,4)) !== 'RIFF' || String.fromCharCode(...bytes.slice(8,12)) !== 'WEBP')
+                throw new Error('Only compressed WebP photographs may be stored');
             const headers = new Headers({ 'Content-Type': metadata.contentType, 'x-cos-meta-sha256': metadata.revision, 'Cache-Control': 'private, no-store' });
             const response = await request('PUT', key, headers, bytes);
             await response.body?.cancel();

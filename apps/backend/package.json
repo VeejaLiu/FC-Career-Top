@@ -26,7 +26,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply fc-career-top --remote",
     "deploy": "wrangler deploy",
     "test:integration": "node tests/worker.integration.mjs",
-    "test:photos": "node --test tests/cos-photos.test.mjs tests/player-photos.test.mjs tests/player-photos.integration.mjs",
+    "test:photos": "node --test tests/photo-webp.test.mjs tests/cos-photos.test.mjs tests/player-photos.test.mjs tests/player-photos.integration.mjs",
     "test:admin": "node tests/admin.integration.mjs",
     "admin:create": "node scripts/admin-create.mjs",
     "test:google": "ts-node --project tsconfig.worker.json --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"Node\"}' tests/google-auth.test.ts",
@@ -45,6 +45,8 @@
   },
   "homepage": "https://github.com/VeejaLiu/FC-Career-Top#readme",
   "dependencies": {
+    "@jsquash/png": "3.1.1",
+    "@jsquash/webp": "1.5.0",
     "@sequelize/sqlite3": "7.0.0-alpha.45",
     "async-lock": "^1.4.1",
     "bcryptjs": "^3.0.2",

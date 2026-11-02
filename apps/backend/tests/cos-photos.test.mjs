@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { createCosPhotoStore, cosAuthorization } from '../src/worker/cos-photos.ts';
 
 test('COS signing matches the official Node SDK golden fixture', async()=>{
@@ -11,7 +12,7 @@ test('COS signing matches the official Node SDK golden fixture', async()=>{
 
 test('COS adapter signs only the project namespace, preserves metadata and rejects unsafe keys', async()=>{
   const config={COS_PHOTO_BUCKET:'testbucket-1250000000',COS_PHOTO_REGION:'ap-hongkong',COS_PHOTO_SECRET_ID:'test-id',COS_PHOTO_SECRET_KEY:'test-key'};
-  const bytes=new Uint8Array([1,2,3]);const revision='b'.repeat(64);let calls=0;
+  const bytes=new Uint8Array(await readFile('../frontend/public/player-photos/25/158023.webp'));const revision='b'.repeat(64);let calls=0;
   const store=createCosPhotoStore(config,async(url,options)=>{
     calls++;
     assert.equal(String(url),'https://testbucket-1250000000.cos.ap-hongkong.myqcloud.com/fc-career-top/player-photos/players/25/158023');
@@ -21,10 +22,11 @@ test('COS adapter signs only the project namespace, preserves metadata and rejec
       assert.deepEqual(options.body,bytes);assert.equal(options.headers.get('x-cos-meta-sha256'),revision);
       return new Response(null,{status:200});
     }
-    return new Response(bytes,{headers:{'Content-Type':'image/png','Content-Length':'3','x-cos-meta-sha256':revision}});
+    return new Response(bytes,{headers:{'Content-Type':'image/webp','Content-Length':String(bytes.length),'x-cos-meta-sha256':revision}});
   });
-  await store.put('players/25/158023',bytes,{contentType:'image/png',revision,bytes:3});
-  assert.deepEqual(await store.get('players/25/158023'),{value:bytes.buffer,metadata:{contentType:'image/png',revision,bytes:3}});
+  await store.put('players/25/158023',bytes,{contentType:'image/webp',revision,bytes:bytes.length});
+  assert.deepEqual(await store.get('players/25/158023'),{value:bytes.buffer,metadata:{contentType:'image/webp',revision,bytes:bytes.length}});
+  await assert.rejects(()=>store.put('players/25/158023',new Uint8Array([1,2,3]),{contentType:'image/png',revision,bytes:3}));
   for(const key of ['../other-project','players/99/158023','/players/25/158023','players/25/158023?x=1']) await assert.rejects(()=>store.get(key));
   assert.equal(calls,2);
   assert.equal(createCosPhotoStore({}),undefined);

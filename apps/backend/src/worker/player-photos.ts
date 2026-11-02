@@ -3,12 +3,15 @@ import type { PhotoStore } from './cos-photos';
 export interface PhotoEnv {
     DB: D1Database;
     PHOTO_STORE?: PhotoStore;
+    PHOTO_ENCODER?: (bytes: Uint8Array) => Promise<Uint8Array>;
 }
 
 interface PhotoJob {
     game_version: number;
     player_id: number;
     attempts: number;
+    status: string;
+    byte_size: number;
 }
 interface PhotoMetadata {
     contentType: string;
@@ -108,35 +111,45 @@ export async function processPhotoJobs(env: PhotoEnv, limit = 6, fetcher: typeof
     try {
         const control = await env.DB.prepare('SELECT writes_day,daily_writes FROM player_photo_control WHERE id=1').first<{ writes_day: number; daily_writes: number }>();
         if (control?.writes_day === Math.floor(now / 86400) && control.daily_writes >= DAILY_WRITES) return 0;
-        const jobs = (await env.DB.prepare(`SELECT game_version,player_id,attempts FROM player_photo
-            WHERE ((status IN ('pending','retry','missing') AND next_attempt<=?) OR (status='processing' AND lease_until<=?))
-            ORDER BY attempts,next_attempt,game_version,player_id LIMIT ?`).bind(now, now, Math.max(1, Math.min(limit, 6))).all<PhotoJob>()).results;
+        const jobs = (await env.DB.prepare(`SELECT game_version,player_id,attempts,status,byte_size FROM player_photo
+            WHERE ((status IN ('pending','retry','missing') AND next_attempt<=?) OR (status='processing' AND lease_until<=?)
+            OR (status='ready' AND content_type='image/png' AND next_attempt<=?))
+            ORDER BY CASE WHEN content_type='image/png' THEN 0 ELSE 1 END,attempts,next_attempt,game_version,player_id LIMIT ?`)
+            .bind(now, now, now, Math.max(1, Math.min(limit, 6))).all<PhotoJob>()).results;
         for (const job of jobs) {
             const key = keyFor(job.game_version, job.player_id);
             // EA's current ratings website still uses the FC25 photo collection.
             // The game's namespace isolates rosters; this is not a dated-photo claim.
             const source = `https://ratings-images-prod.pulse.ea.com/FC25/full/player-portraits/p${job.player_id}.png?padding=0.7`;
-            await env.DB.prepare("UPDATE player_photo SET status='processing',lease_until=?,attempts=attempts+1,updated_at=? WHERE game_version=? AND player_id=?")
+            await env.DB.prepare("UPDATE player_photo SET status=CASE WHEN status='ready' THEN 'ready' ELSE 'processing' END,lease_until=?,attempts=attempts+1,updated_at=? WHERE game_version=? AND player_id=?")
                 .bind(now + 300, now, job.game_version, job.player_id).run();
             try {
                 // Recover a successful COS write if the subsequent D1 update failed.
                 const stored = await env.PHOTO_STORE.get(key);
-                if (stored.value && stored.metadata?.revision && stored.metadata.contentType) {
+                if (stored.value && stored.metadata?.revision && stored.metadata.contentType === 'image/webp') {
                     await markReady(env.DB, job, key, stored.metadata, now, source);
                     completed++;
                     continue;
                 }
-                const response = await fetcher(source, { redirect: 'manual', signal: AbortSignal.timeout(10_000) });
-                const bytes = await readPngPhoto(response);
+                const response = stored.value && stored.metadata?.contentType === 'image/png'
+                    ? new Response(stored.value, { headers: { 'Content-Type': 'image/png' } })
+                    : await fetcher(source, { redirect: 'manual', signal: AbortSignal.timeout(10_000) });
+                const input = await readPngPhoto(response);
+                if (!env.PHOTO_ENCODER) throw new Error('Photo encoder unavailable');
+                const bytes = await env.PHOTO_ENCODER(input);
+                if (bytes.byteLength < 16 || bytes.byteLength > 128 * 1024 || String.fromCharCode(...bytes.slice(0,4)) !== 'RIFF' || String.fromCharCode(...bytes.slice(8,12)) !== 'WEBP')
+                    throw new Error('Photo encoder did not return bounded WebP');
                 const used = await env.DB.prepare("SELECT COALESCE(sum(byte_size),0) AS n FROM player_photo WHERE status='ready'").first<{ n: number }>();
-                if ((used?.n || 0) + bytes.byteLength > STORAGE_BUDGET) throw new Error('Photo storage budget reached');
+                const previousBytes = job.status === 'ready' ? Math.max(0, job.byte_size) : 0;
+                if (bytes.byteLength > previousBytes && (used?.n || 0) + bytes.byteLength - previousBytes > STORAGE_BUDGET)
+                    throw new Error('Photo storage budget reached');
                 const day = Math.floor(now / 86400);
                 const budget = await env.DB.prepare(`UPDATE player_photo_control SET writes_day=?,
                     daily_writes=CASE WHEN writes_day=? THEN daily_writes+1 ELSE 1 END
                     WHERE id=1 AND (writes_day<>? OR daily_writes<?)`).bind(day, day, day, DAILY_WRITES).run();
                 if (!budget.meta.changes) throw new Error('Photo daily write budget reached');
                 const revision = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
-                const metadata = { contentType: 'image/png', revision, bytes: bytes.byteLength };
+                const metadata = { contentType: 'image/webp', revision, bytes: bytes.byteLength };
                 await env.PHOTO_STORE.put(key, bytes, metadata);
                 await markReady(env.DB, job, key, metadata, now, source);
                 completed++;
@@ -145,7 +158,7 @@ export async function processPhotoJobs(env: PhotoEnv, limit = 6, fetcher: typeof
                 const missing = /HTTP (404|410)/.test(message);
                 const delay = missing ? 7 * 86400 : /budget/.test(message) ? 86400 : Math.min(86400, 300 * 2 ** Math.min(job.attempts, 8));
                 await env.DB.prepare('UPDATE player_photo SET status=?,next_attempt=?,lease_until=0,last_error=?,updated_at=? WHERE game_version=? AND player_id=?')
-                    .bind(missing ? 'missing' : 'retry', now + delay, message, now, job.game_version, job.player_id).run();
+                    .bind(job.status === 'ready' ? 'ready' : missing ? 'missing' : 'retry', now + delay, message, now, job.game_version, job.player_id).run();
                 console.warn('player_photo_import', { version: job.game_version, playerId: job.player_id, error: message });
             }
         }

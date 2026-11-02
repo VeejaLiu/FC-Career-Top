@@ -46,7 +46,10 @@ Successful squad uploads discover game-version/player-ID pairs in a shared D1
 catalog. A Durable Object performs bounded asynchronous imports, with a
 one-minute Cron Trigger and fifteen-minute roster reconciliation as recovery.
 Global and per-job leases prevent duplicate work, and failed imports back off.
-Valid photographs are stored privately in Tencent COS under the dedicated
+Validated source PNGs are decoded in memory, resized without upscaling to a
+maximum 256px edge, and encoded as quality82 WebP with transparency. Only the
+compressed WebP is stored; no original PNG copy is retained. Photographs are
+stored privately in Tencent COS under the dedicated
 `fc-career-photos-prod-1308248386` bucket and `fc-career-top/player-photos/` prefix.
 The runtime identity has only `GetObject` and `PutObject` for that prefix.
 
@@ -65,7 +68,10 @@ COS credentials are server-only Cloudflare Secrets `COS_PHOTO_SECRET_ID` and
 
 EA's current public photo collection still uses an FC25 URL namespace. The app's
 version key separates rosters, and does not assert the photograph's historical
-year. Source HTTP failures, invalid/truncated PNGs and oversized content are not
+year. Bundled PNG/WebP WASM codecs run in the existing Durable Object; no paid image
+processing service is required. Existing legacy PNG objects are converted in place
+at the same keys; versioning is disabled so the overwrite removes the original.
+Source HTTP failures, invalid/truncated PNGs and oversized content are not
 imported. Import records in `player_photo` retain source, status, hash and errors.
 The [COS policy](../data/fc-career-photos-cos-policy.json) is versioned without
 credentials. Default cost guards pause imports at 1,000 writes/day or 50 GiB;
