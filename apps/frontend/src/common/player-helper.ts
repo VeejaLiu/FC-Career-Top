@@ -1,4 +1,5 @@
 import { getDefaultGameVersionFromLocalStorage } from './common.ts';
+import playerPhotos from '../data/player-photos.json';
 
 export function getColorByPositionType(positionType: string) {
   switch (positionType) {
@@ -80,19 +81,15 @@ export function getRankingColor(ranking: number): string {
 export function getAvatarUrl(playerID: number | null | undefined): string {
   const gameVersion = getDefaultGameVersionFromLocalStorage();
 
-  if (!playerID || !gameVersion) {
+  if (!playerID || !Number.isSafeInteger(playerID) || playerID <= 0 || !gameVersion) {
     return '';
   }
-  // playerID example: 158023
-  // src example: https://cdn.sofifa.net/players/158/023/24_120.png for FIFA 24
-  // src example: https://cdn.sofifa.net/players/158/023/25_120.png for FIFA 25
-
-  const a = playerID.toString().slice(0, 3);
-  const b = playerID.toString().slice(3, 6);
-
-  const imageUrl = `https://cdn.sofifa.net/players/${a}/${b}/${gameVersion}_120.png`;
-
-  return imageUrl;
+  const catalog: Record<string, number[]> = playerPhotos;
+  // Only request imported photos for this exact game version. Missing players
+  // use the local silhouette without broken requests or third-party tracking.
+  return catalog[String(gameVersion)]?.includes(playerID)
+    ? `/player-photos/${gameVersion}/${playerID}.webp`
+    : '';
 }
 
 export function getWorkRateText(value: number | string | undefined) {

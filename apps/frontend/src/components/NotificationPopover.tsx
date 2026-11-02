@@ -112,7 +112,7 @@ export const NotificationItem = ({
       <div className="notification-item-layout">
         <div className="notification-avatar">
           <img
-            src={getAvatarUrl(notification.player_id)}
+            src={getAvatarUrl(notification.player_id) || player_avatar_placeholder}
             alt=""
             loading="lazy"
             onError={(event) => {

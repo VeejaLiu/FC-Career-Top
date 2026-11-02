@@ -4,7 +4,8 @@ import {
   getDefaultGameVersionFromLocalStorage,
   removeToken,
 } from '../common/common.ts';
-import { getAvatarUrl, getColorByDiff } from '../common/player-helper.ts';
+import { getColorByDiff } from '../common/player-helper.ts';
+import { PlayerAvatar } from './PlayerAvatar';
 import { Notification } from '@douyinfe/semi-ui';
 import { StarIcon } from '../common/icons.tsx';
 
@@ -34,7 +35,7 @@ function overratingChangeNotification(payload: any) {
       <div className="flex">
         {/* Avatar */}
         <div>
-          <img className="h-20 w-20" src={getAvatarUrl(playerID)} alt="" />
+          <PlayerAvatar playerID={playerID} name="" size={80} />
         </div>
 
         {/* Notification */}
@@ -89,7 +90,7 @@ function skillMoveChangeNotification(payload: any) {
       <div className="flex">
         {/* Avatar */}
         <div>
-          <img className="h-20 w-20" src={getAvatarUrl(playerID)} alt="" />
+          <PlayerAvatar playerID={playerID} name="" size={80} />
         </div>
 
         {/* Notification */}
@@ -140,7 +141,7 @@ function weakFootChangeNotification(payload: any) {
       <div className="flex">
         {/* Avatar */}
         <div>
-          <img className="h-20 w-20" src={getAvatarUrl(playerID)} alt="" />
+          <PlayerAvatar playerID={playerID} name="" size={80} />
         </div>
 
         {/* Notification */}

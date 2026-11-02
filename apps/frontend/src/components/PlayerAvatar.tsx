@@ -14,7 +14,7 @@ export function PlayerAvatar({
   const remote = getAvatarUrl(playerID);
   const [loaded, setLoaded] = useState('');
   const [failed, setFailed] = useState('');
-  const source = failed === remote ? placeholder : remote;
+  const source = !remote || failed === remote ? placeholder : remote;
   return (
     <img
       className="player-avatar"

@@ -40,6 +40,24 @@ From the workspace root, run `pnpm dev:frontend` or `pnpm build:frontend`.
 The production output is `apps/frontend/dist`. Configure the three `VITE_*` URLs
 using the shared [environment guide](../DEVELOPMENT.md#dashboard-and-website).
 
+## Shared player photos pilot
+
+`src/data/player-photos.json` lists the imported IDs for each game version.
+`getAvatarUrl` resolves only catalogued same-origin files under
+`public/player-photos/{version}/{playerID}.webp`. Missing players use the existing
+silhouette across list/detail views, the inbox, and live notifications; the browser
+does not fetch photographs from SoFIFA or EA.
+
+The initial FC 25 pilot contains 23 real-player photos from the current 30-player
+squad. Seven unavailable IDs remain silhouettes. This is a shared, manually
+imported catalog, not an automatic downloader or a complete player database.
+Images use existing Workers static assets because the Cloudflare account has not
+enabled R2. To add photos, add the WebP assets and their exact-year catalog IDs,
+update the internal [import record](../data/player-photos-fc25-2026-11-02.json),
+then build/deploy the frontend. Verify identity, source terms and format before
+importing new photographs; never substitute a failed request's HTML or a different
+year's picture. No game scripts or database migrations are needed.
+
 ## Frontend assessment and extension rules
 
 The existing page/service/locale separation is suitable for this application's
