@@ -1,0 +1,10 @@
+{
+  "version": "2.0",
+  "statement": [
+    {
+      "effect": "allow",
+      "action": ["name/cos:GetObject", "name/cos:PutObject"],
+      "resource": ["qcs::cos:ap-hongkong:uid/1308248386:fc-career-photos-prod-1308248386/fc-career-top/player-photos/*"]
+    }
+  ]
+}

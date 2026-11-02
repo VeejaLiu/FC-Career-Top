@@ -40,23 +40,42 @@ From the workspace root, run `pnpm dev:frontend` or `pnpm build:frontend`.
 The production output is `apps/frontend/dist`. Configure the three `VITE_*` URLs
 using the shared [environment guide](../DEVELOPMENT.md#dashboard-and-website).
 
-## Shared player photos pilot
+## Automatic shared player photos
 
-`src/data/player-photos.json` lists the imported IDs for each game version.
-`getAvatarUrl` resolves only catalogued same-origin files under
-`public/player-photos/{version}/{playerID}.webp`. Missing players use the existing
-silhouette across list/detail views, the inbox, and live notifications; the browser
-does not fetch photographs from SoFIFA or EA.
+Successful squad uploads discover game-version/player-ID pairs in a shared D1
+catalog. A Durable Object performs bounded asynchronous imports, with a
+one-minute Cron Trigger and fifteen-minute roster reconciliation as recovery.
+Global and per-job leases prevent duplicate work, and failed imports back off.
+Valid photographs are stored privately in Tencent COS under the dedicated
+`fc-career-photos-prod-1308248386` bucket and `fc-career-top/player-photos/` prefix.
+The runtime identity has only `GetObject` and `PutObject` for that prefix.
 
-The initial FC 25 pilot contains 23 real-player photos from the current 30-player
-squad. Seven unavailable IDs remain silhouettes. This is a shared, manually
-imported catalog, not an automatic downloader or a complete player database.
-Images use existing Workers static assets because the Cloudflare account has not
-enabled R2. To add photos, add the WebP assets and their exact-year catalog IDs,
-update the internal [import record](../data/player-photos-fc25-2026-11-02.json),
-then build/deploy the frontend. Verify identity, source terms and format before
-importing new photographs; never substitute a failed request's HTML or a different
-year's picture. No game scripts or database migrations are needed.
+The authenticated `/api/v1/player/photos?gameVersion=...` endpoint returns ready
+revisions for the user's known players. `PlayerPhotoSync` refreshes it while the
+app is visible, on focus and after snapshots; shared avatars update in the same
+session. The public `/api/v1/player/photo/{version}/{playerID}` endpoint serves
+only ready, stored objects and caches successful responses. Unknown IDs do not
+cause COS reads or import jobs. Missing/error responses are not browser-cached.
+
+The 23 initial FC25 WebPs remain local fallbacks. Dynamic failures retain these
+photos and retry after one minute; players without any image use the silhouette.
+Adding new real players requires no frontend rebuild or manual photo import.
+COS credentials are server-only Cloudflare Secrets `COS_PHOTO_SECRET_ID` and
+`COS_PHOTO_SECRET_KEY`; bucket and region are non-secret Worker variables.
+
+EA's current public photo collection still uses an FC25 URL namespace. The app's
+version key separates rosters, and does not assert the photograph's historical
+year. Source HTTP failures, invalid/truncated PNGs and oversized content are not
+imported. Import records in `player_photo` retain source, status, hash and errors.
+The [COS policy](../data/fc-career-photos-cos-policy.json) is versioned without
+credentials. Default cost guards pause imports at 1,000 writes/day or 50 GiB;
+these are application guards, not COS capacity limits. Existing photos survive
+source outages or exhausted import budgets.
+
+Migration `0014_player_photos.sql` is additive. Roll out the API before the
+frontend and retain the static pilot fallbacks during deployment. Verify with
+`pnpm --filter @fc-career-top/backend test:photos`, frontend `test:ui`, and a real
+new photo import. No game script changes are required.
 
 ## Frontend assessment and extension rules
 

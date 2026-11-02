@@ -1,5 +1,5 @@
 import { getDefaultGameVersionFromLocalStorage } from './common.ts';
-import playerPhotos from '../data/player-photos.json';
+import { playerPhotoUrl } from './photo-catalog';
 
 export function getColorByPositionType(positionType: string) {
   switch (positionType) {
@@ -84,12 +84,7 @@ export function getAvatarUrl(playerID: number | null | undefined): string {
   if (!playerID || !Number.isSafeInteger(playerID) || playerID <= 0 || !gameVersion) {
     return '';
   }
-  const catalog: Record<string, number[]> = playerPhotos;
-  // Only request imported photos for this exact game version. Missing players
-  // use the local silhouette without broken requests or third-party tracking.
-  return catalog[String(gameVersion)]?.includes(playerID)
-    ? `/player-photos/${gameVersion}/${playerID}.webp`
-    : '';
+  return playerPhotoUrl(gameVersion, playerID);
 }
 
 export function getWorkRateText(value: number | string | undefined) {

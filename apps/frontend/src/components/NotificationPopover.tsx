@@ -16,12 +16,11 @@ import {
   NotificationBody,
 } from '../service/NotificationApis.ts';
 import {
-  getAvatarUrl,
   getColorByDiff,
   getColorByPosition,
 } from '../common/player-helper.ts';
 import './NotificationPopover.css';
-import player_avatar_placeholder from '../assets/image/player_avatar_placeholder.svg';
+import { PlayerAvatar } from './PlayerAvatar';
 
 function NotificationChange({
   label,
@@ -111,18 +110,7 @@ export const NotificationItem = ({
     {(locale: any) => (
       <div className="notification-item-layout">
         <div className="notification-avatar">
-          <img
-            src={getAvatarUrl(notification.player_id) || player_avatar_placeholder}
-            alt=""
-            loading="lazy"
-            onError={(event) => {
-              if (
-                event.currentTarget.getAttribute('src') !==
-                player_avatar_placeholder
-              )
-                event.currentTarget.src = player_avatar_placeholder;
-            }}
-          />
+          <PlayerAvatar playerID={notification.player_id} name="" size={36} />
         </div>
         <div className="notification-item-body">
           <div className="notification-item-heading">

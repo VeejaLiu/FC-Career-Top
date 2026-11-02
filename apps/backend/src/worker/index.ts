@@ -10,8 +10,10 @@ import { handleAdmin } from './admin';
 import { administrator, adminLogin, requireAdminOrigin } from './admin-auth';
 import { careerRoutes, resolveCareer, historyDetails } from './careers';
 import { luaErrorBody, saveLuaError } from './lua-errors';
+import { createCosPhotoStore, type CosPhotoEnv } from './cos-photos';
+import { discoverPhotos, processPhotoJobs, reconcilePhotoRosters, servePlayerPhoto, userPhotoCatalog } from './player-photos';
 
-interface Env {
+interface Env extends CosPhotoEnv {
     DB: D1Database;
     BACKEND: DurableObjectNamespace<Backend>;
     SECRET_JWT: string;
@@ -49,6 +51,17 @@ const settingsNames: Record<string, string> = {
 
 export class Backend extends DurableObject<Env> {
     private queue: Promise<unknown> = Promise.resolve();
+
+    async photoMaintenance() {
+        const store = createCosPhotoStore(this.env);
+        if (!store) return 0;
+        const now = Math.floor(Date.now() / 1000);
+        const reconcile = await this.env.DB.prepare('UPDATE player_photo_control SET last_reconcile=? WHERE id=1 AND last_reconcile<?')
+            .bind(now, now - 900).run();
+        if (reconcile.meta.changes) await reconcilePhotoRosters(this.env.DB);
+        return processPhotoJobs({ DB: this.env.DB, PHOTO_STORE: store }, 6);
+    }
+
 
     constructor(ctx: DurableObjectState, env: Env) {
         super(ctx, env);
@@ -454,6 +467,8 @@ export class Backend extends DurableObject<Env> {
         }
 
         const user = await this.user(request);
+        if (path === '/api/v1/player/photos' && method === 'GET')
+            return json(await userPhotoCatalog(this.env.DB, user.id, game(url.searchParams.get('gameVersion'))));
         if (path === '/api/v1/user/session/migrate' && method === 'POST') {
             if (user.session_id) return json(ok());
             const token = request.headers.get('token');
@@ -882,6 +897,13 @@ export class Backend extends DurableObject<Env> {
             ),
         );
         await this.env.DB.batch(batch);
+        if (createCosPhotoStore(this.env)) {
+            this.ctx.waitUntil(
+                discoverPhotos(this.env.DB, version, players.map(p => Number(p.player_id)))
+                    .then(() => processPhotoJobs({ DB: this.env.DB, PHOTO_STORE: createCosPhotoStore(this.env) }, 3))
+                    .catch(error => console.error('player_photo_discovery', String(error))),
+            );
+        }
         messages.push({ type: 'Snapshot.Saved', payload: { gameVersion: version, careerId } });
         await this.validateSockets(userId);
         for (const socket of this.ctx.getWebSockets(String(userId)))
@@ -906,7 +928,22 @@ export class Backend extends DurableObject<Env> {
 }
 
 export default {
-    async fetch(request: Request, env: Env): Promise<Response> {
+    async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+        if (!createCosPhotoStore(env)) return;
+        ctx.waitUntil(env.BACKEND.getByName('fc-career-top').photoMaintenance()
+            .catch(error => console.error('player_photo_scheduled', String(error))));
+    },
+    async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+        const photo = /^\/api\/v1\/player\/photo\/(24|25|26|27)\/([1-9]\d{0,8})$/.exec(new URL(request.url).pathname);
+        if (photo) {
+            if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { 'Cache-Control': 'no-store' } });
+            const cacheKey = new Request(new URL(request.url).origin + new URL(request.url).pathname);
+            const cached = await caches.default.match(cacheKey);
+            const response = cached || await servePlayerPhoto(cacheKey, { DB: env.DB, PHOTO_STORE: createCosPhotoStore(env) }, Number(photo[1]), Number(photo[2]));
+            if (!cached && response.status === 200) ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
+            if (request.headers.get('If-None-Match') === response.headers.get('ETag') && response.headers.has('ETag')) return new Response(null, { status: 304, headers: response.headers });
+            return request.method === 'HEAD' ? new Response(null, response) : response;
+        }
         // Buffer a bounded upload before forwarding it. This also lets the actor
         // reject authentication without leaving the caller's stream unread.
         if (request.body) {

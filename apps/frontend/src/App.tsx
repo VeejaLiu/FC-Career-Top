@@ -5,6 +5,7 @@ import { careerCopy } from './pages/CareerPage/copy';
 import { AppHeader } from './components/layout/AppHeader';
 import { LoadingComponent } from './components/Other';
 import { WebsocketNotification } from './components/WebsocketNotification';
+import { PlayerPhotoSync } from './components/PlayerPhotoSync';
 import './App.css';
 
 const CareerPage = lazy(() => import('./pages/CareerPage/CareerPage'));
@@ -31,6 +32,7 @@ export default function App() {
   return (
     <>
       <WebsocketNotification />
+      <PlayerPhotoSync />
       <Routes>
         <Route
           path="/"
