@@ -111,11 +111,7 @@ export async function processPhotoJobs(env: PhotoEnv, limit = 6, fetcher: typeof
     try {
         const control = await env.DB.prepare('SELECT writes_day,daily_writes FROM player_photo_control WHERE id=1').first<{ writes_day: number; daily_writes: number }>();
         if (control?.writes_day === Math.floor(now / 86400) && control.daily_writes >= DAILY_WRITES) return 0;
-        const jobs = (await env.DB.prepare(`SELECT game_version,player_id,attempts,status,byte_size FROM player_photo
-            WHERE ((status IN ('pending','retry','missing') AND next_attempt<=?) OR (status='processing' AND lease_until<=?)
-            OR (status='ready' AND content_type='image/png' AND next_attempt<=?))
-            ORDER BY CASE WHEN content_type='image/png' THEN 0 ELSE 1 END,attempts,next_attempt,game_version,player_id LIMIT ?`)
-            .bind(now, now, now, Math.max(1, Math.min(limit, 6))).all<PhotoJob>()).results;
+        const jobs = (await selectDuePhotoJobs(env.DB,limit,now)).results;
         for (const job of jobs) {
             const key = keyFor(job.game_version, job.player_id);
             // EA's current ratings website still uses the FC25 photo collection.
@@ -166,6 +162,14 @@ export async function processPhotoJobs(env: PhotoEnv, limit = 6, fetcher: typeof
         await env.DB.prepare('UPDATE player_photo_control SET lease_until=0,lease_owner=NULL WHERE id=1 AND lease_owner=?').bind(owner).run();
     }
     return completed;
+}
+
+export function selectDuePhotoJobs(db: D1Database, limit: number, now: number) {
+    return db.prepare(`SELECT game_version,player_id,attempts,status,byte_size FROM player_photo
+        WHERE ((status IN ('pending','retry','missing') AND next_attempt<=?) OR (status='processing' AND lease_until<=?)
+        OR (status='ready' AND content_type='image/png' AND next_attempt<=?))
+        ORDER BY CASE WHEN content_type='image/png' THEN 0 ELSE 1 END,attempts,next_attempt,game_version,player_id LIMIT ?`)
+        .bind(now,now,now,Math.max(1,Math.min(limit,6))).all<PhotoJob>();
 }
 
 export async function servePlayerPhoto(request: Request, env: PhotoEnv, version: number, id: number) {

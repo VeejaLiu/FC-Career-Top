@@ -12,6 +12,7 @@ import { careerRoutes, resolveCareer, historyDetails } from './careers';
 import { luaErrorBody, saveLuaError } from './lua-errors';
 import { createCosPhotoStore, type CosPhotoEnv } from './cos-photos';
 import { encodePlayerPhoto } from './photo-codecs';
+import { preloadFc27Photos, type Fc27PhotoInput } from './photo-preload';
 import { discoverPhotos, processPhotoJobs, reconcilePhotoRosters, servePlayerPhoto, userPhotoCatalog } from './player-photos';
 
 interface Env extends CosPhotoEnv {
@@ -54,6 +55,17 @@ type SnapshotReceipt = { id: string; hash: string; archived: boolean };
 
 export class Backend extends DurableObject<Env> {
     private queue: Promise<unknown> = Promise.resolve();
+
+    async preloadFc27(entries: Fc27PhotoInput[]) {
+        return preloadFc27Photos({DB:this.env.DB,PHOTO_STORE:createCosPhotoStore(this.env)},entries);
+    }
+
+    async prepareFc27Preload(total: number) {
+        if (!Number.isSafeInteger(total) || total < 1 || total > 30_000) throw new Error('Invalid official roster size');
+        const used = await this.env.DB.prepare("SELECT COALESCE(sum(byte_size),0) AS bytes FROM player_photo WHERE status='ready'").first<{bytes:number}>();
+        if ((used?.bytes || 0) + total*128*1024 > 50*1024*1024*1024) throw new Error('Preload exceeds photo storage guard');
+        return (await this.env.DB.prepare("SELECT player_id AS id FROM player_photo WHERE game_version=27 AND status='ready' AND content_type='image/webp'").all<{id:number}>()).results.map(p=>p.id);
+    }
 
     async photoMaintenance() {
         const store = createCosPhotoStore(this.env);
