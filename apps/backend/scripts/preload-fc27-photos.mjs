@@ -65,4 +65,4 @@ async function upload(){while(!finished||queue.length){if(queue.length<32&&!fini
  await save();if(Object.values(records).filter(x=>x.state==='ready'||x.state==='unavailable').length%256<32)console.log(JSON.stringify({time:new Date().toISOString(),...counts()}));
 }}
 let timer=setInterval(()=>console.log(JSON.stringify({time:new Date().toISOString(),...counts()})),30000);
-try{await Promise.all([Promise.all(Array.from({length:8},download)).then(()=>{finished=true;}),upload()]);await save();console.log(JSON.stringify({finished:true,...counts(),halted:halted?String(halted):null}));if(halted||counts().errors)process.exitCode=2;}catch(error){halted=error;finished=true;throw error;}finally{clearInterval(timer);await save();}
+try{await Promise.all([Promise.all(Array.from({length:Math.max(1,Math.min(24,Number(process.env.PHOTO_DOWNLOAD_CONCURRENCY)||8))},download)).then(()=>{finished=true;}),upload()]);await save();console.log(JSON.stringify({finished:true,...counts(),halted:halted?String(halted):null}));if(halted||counts().errors)process.exitCode=2;}catch(error){halted=error;finished=true;throw error;}finally{clearInterval(timer);await save();}

@@ -219,3 +219,16 @@ replaced in place in the unversioned private bucket. Total58 images now occupy
 619,978 bytes instead of11,556,943. All58 live files passed actual WebP decoding,
 hash/size/MIME and dimension checks. Seventeen photo/codec/Worker tests plus
 authentication and batched receipt/career regressions passed.
+
+
+## FC27 official-roster photo preload — 2026-11-03
+
+API3b3ad8bb-e848-4a64-8140-9e3c76982bfe adds internal-only bounded FC27
+preload RPC and migration0016's partial legacy-PNG index, preserving combined
+snapshot/receipt and WebP-only behavior. Frontend is unchanged. The explicit
+preload attempted all19,789 unique IDs from EA's FC27 webpage snapshot:11,436
+WebP photographs saved,8,353 published photo URLs unavailable (HTTP403), and0
+transport failures. Actual storage is126,823,478 bytes. Missing portraits are
+recorded for later retry. The protected temporary helper and local image cache
+were removed after64 live image hash/size/decode checks passed. See the
+[internal result record](data/fc27-photo-preload-2026-11-03.json).
