@@ -5,10 +5,7 @@ import type {
   PlayerProfile,
 } from '../../service/PlayerApis';
 import { featureLabel, roleLabel } from '../../constant/player-features';
-import {
-  LANGUAGE_LOCAL_STORAGE_KEY,
-  normalizeLanguage,
-} from '../../common/language';
+import { currentLanguage, languages } from '../../common/language';
 import { DateUtils } from './profile-date';
 
 interface Props {
@@ -52,13 +49,13 @@ export default function PlayerProfileComponent({
   profile,
   locale,
 }: Props) {
-  const language = normalizeLanguage(
-    localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY) || navigator.language,
-  );
+  const language = currentLanguage();
   const format = (value: unknown) => {
     if (value == null || value === '') return '—';
     if (typeof value === 'boolean') return value ? locale.Yes : locale.No;
-    return typeof value === 'number' ? value.toLocaleString() : String(value);
+    return typeof value === 'number'
+      ? value.toLocaleString(languages[language].tag)
+      : String(value);
   };
   const row = (label: string, value: unknown) => (
     <div className="player-stat" key={label}>
@@ -325,12 +322,6 @@ export default function PlayerProfileComponent({
         )}
         <p className="profile-help">{locale.SeasonNote}</p>
       </section>
-      <Collapse className="attribute-section profile-details profile-raw">
-        <Collapse.Panel header={locale.AllCapturedData} itemKey="raw">
-          <p className="profile-help">{locale.RawNote}</p>
-          <pre>{JSON.stringify(profile, null, 2)}</pre>
-        </Collapse.Panel>
-      </Collapse>
     </div>
   );
 }

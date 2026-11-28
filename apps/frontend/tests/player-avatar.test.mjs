@@ -83,7 +83,7 @@ test('live player-change notifications display local photos or silhouettes', asy
         build.onLoad({ filter: /.*/, namespace: 'notification-test' }, ({ path }) => ({
           contents: path === 'settings'
             ? 'export const getDefaultGameVersionFromLocalStorage=()=>globalThis.__avatarGameVersion(); export const getDefaultGameVersion=async()=>globalThis.__avatarGameVersion(); export const getToken=()=>null; export const removeToken=()=>{};'
-            : 'export const Notification={open:options=>globalThis.__avatarNotification(options.content)};',
+            : 'export const LocaleConsumer=()=>null; export const Notification={open:options=>globalThis.__avatarNotification(options.content)};',
         }));
       },
     }],
@@ -92,12 +92,19 @@ test('live player-change notifications display local photos or silhouettes', asy
   new Function('require', 'module', 'exports', bundle.outputFiles[0].text)(require, module, module.exports);
   let content;
   globalThis.__avatarNotification = value => { content = value; };
-  for (const notify of [module.exports.overratingChangeNotification, module.exports.skillMoveChangeNotification, module.exports.weakFootChangeNotification]) {
+  const labels = { Overall: 'Media', Potential: 'Potencial', SkillMove: 'Filigranas', WeakFoot: 'Pierna mala' };
+  const callbacks = [
+    [module.exports.overratingChangeNotification, [labels.Overall, labels.Potential]],
+    [module.exports.skillMoveChangeNotification, [labels.SkillMove]],
+    [module.exports.weakFootChangeNotification, [labels.WeakFoot]],
+  ];
+  for (const [notify, expectedLabels] of callbacks) {
     for (const selected of [25, 26]) {
       version = selected;
       for (const id of [158023, 460005]) {
-        notify({ playerID: id, playerName: 'Player', oldOverallrating: 70, overallrating: 71, oldPotential: 80, potential: 81, oldSkillMoves: 2, skillMoves: 3, oldWeakFootAbilityTypeCode: 2, weakFootAbilityTypeCode: 3 });
+        notify({ playerID: id, playerName: 'Player', oldOverallrating: 70, overallrating: 71, oldPotential: 80, potential: 81, oldSkillMoves: 2, skillMoves: 3, oldWeakFootAbilityTypeCode: 2, weakFootAbilityTypeCode: 3 }, labels);
         const html = renderToStaticMarkup(content);
+        for (const label of expectedLabels) assert.ok(html.includes(label));
         if (selected === 25 && id === 158023) assert.match(html, /src="\/player-photos\/25\/158023\.webp"/);
         else assert.match(html, /src="data:image\/svg\+xml/);
         assert.doesNotMatch(html, /src=""|https:\/\/cdn\.sofifa/);

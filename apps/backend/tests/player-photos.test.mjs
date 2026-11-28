@@ -31,6 +31,7 @@ test('a validated photo downloader exists before enabling automatic ingestion', 
 test('catalog migration and discovery deduplicate versions without queuing arbitrary input', async () => {
   assert.equal(typeof photos.discoverPhotos, 'function');
   await env.DB.exec((await readFile('db/d1-migrations/0014_player_photos.sql','utf8')).replace(/^--.*$/gm,'').split(';').map(s=>s.replaceAll('\n',' ').trim()).filter(Boolean).join(';\n')+';');
+  await env.DB.exec((await readFile('db/d1-migrations/0017_photo_due_queue.sql','utf8')).replace(/^--.*$/gm,'').replaceAll('\n',' '));
   await photos.discoverPhotos(env.DB, 25, [158023,158023,263063,460005,NaN,-1,1.5]);
   await photos.discoverPhotos(env.DB, 26, [158023]);
   assert.equal((await env.DB.prepare('SELECT count(*) AS n FROM player_photo').first()).n,4);
@@ -50,7 +51,7 @@ test('only real bounded PNG data is accepted; HTML, truncation, errors and overs
   ]) await assert.rejects(()=>photos.readPngPhoto(response));
 });
 
-test('leased jobs persist photographs, back off missing images and exclude concurrent duplicates', async () => {
+test('leased jobs persist photographs, park forbidden sources and exclude concurrent duplicates', async () => {
   assert.equal(typeof photos.processPhotoJobs, 'function');
   let calls=0;
   const fetcher = async url => {
@@ -64,11 +65,9 @@ test('leased jobs persist photographs, back off missing images and exclude concu
   assert.equal(ready.results.length,3);
   assert.equal(new Set(ready.results.map(p=>p.object_key)).size,3);
   const missing=await env.DB.prepare('SELECT * FROM player_photo WHERE player_id=460005').first();
-  assert.equal(missing.status,'retry'); assert.ok(missing.next_attempt>now);
-  await photos.processPhotoJobs(env,4,fetcher,now+1); assert.equal(calls,4);
-  const later=missing.next_attempt+1;
-  await photos.processPhotoJobs(env,4,async()=>new Response(fixture,{headers:{'Content-Type':'image/png'}}),later);
-  assert.equal((await env.DB.prepare('SELECT status FROM player_photo WHERE player_id=460005').first()).status,'ready');
+  assert.equal(missing.status,'missing');
+  await photos.processPhotoJobs(env,4,fetcher,now+8*86400);
+  assert.equal(calls,4);
 });
 
 test('image reads use storage only, return cacheable success and never cache absent photos', async () => {

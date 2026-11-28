@@ -121,8 +121,7 @@
   color: var(--semi-color-text-1);
   font-size: 12px;
 }
-.profile-season,
-.profile-raw {
+.profile-season {
   grid-column: 1 / -1;
 }
 .profile-stat-table-wrapper {
@@ -145,13 +144,6 @@
   min-height: 32px;
   font-size: 13px;
   font-weight: 600;
-}
-.profile-raw pre {
-  max-height: 420px;
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 11px;
 }
 .playstyle-chip {
   display: inline-flex;

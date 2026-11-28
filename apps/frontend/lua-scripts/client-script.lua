@@ -5,13 +5,13 @@ local GAME_VERSION = {{game-version}}
 local SECRET_KEY = {{user-secret-key-lua}}
 local API_URL = {{post-player-url-lua}}
 local CAREER_ID = {{career-id}}
-local SCRIPT_VERSION = '2026.11.02.2'
+local SCRIPT_VERSION = '2026.11.28.1'
 local UPLOAD_URL = API_URL .. '/api/v1/player/bulk?gameVersion=' .. GAME_VERSION .. '&scriptVersion=' .. SCRIPT_VERSION
     .. (CAREER_ID and ('&careerId=' .. CAREER_ID) or '')
 local ERROR_URL = API_URL .. '/api/v1/lua/errors'
 local EVENT_NAME = 'post__CareerModeEvent'
 local STATE_KEY = 'FC_CAREER_TOP_TRACKER'
-local HTTP_TIMEOUT_MS = 2000
+local HTTP_TIMEOUT_MS = 20000
 local ERROR_TIMEOUT_MS = 2000
 local MAX_REQUEST_BYTES = 1024 * 1024
 local MAX_QUEUE_BYTES = 16 * 1024 * 1024
@@ -261,12 +261,15 @@ if editorYear and editorYear >= 24 and editorYear <= 27 and editorYear ~= GAME_V
     return
 end
 
-if not IsInCM() then
-    log('Load your Manager Career Mode save, then execute this script again.')
+local inCareer = IsInCM()
+if not inCareer and not CAREER_ID then
+    log('Automatic sync requires a personalized script from Get Started for a specific career.')
     return
 end
 
-local previous = rawget(_G, STATE_KEY)
+local namespace = fingerprint(API_URL .. '\0' .. SECRET_KEY .. '\0' .. GAME_VERSION .. '\0' .. tostring(CAREER_ID))
+local stateKey = CAREER_ID and (STATE_KEY .. '_' .. namespace) or STATE_KEY
+local previous = rawget(_G, stateKey)
 if type(previous) == 'table' then
     previous.active = false
     previous.pending = nil
@@ -275,12 +278,54 @@ if type(previous) == 'table' then
     end
 end
 
-local state = { active = true, handlerIDs = {}, uploading = false, epoch = 0 }
+local state = { active = true, handlerIDs = {}, uploading = false, epoch = 0, pendingLoad = not inCareer }
 trackerState = state
-rawset(_G, STATE_KEY, state)
+rawset(_G, stateKey, state)
 
-local namespace = fingerprint(API_URL .. '\0' .. SECRET_KEY .. '\0' .. GAME_VERSION .. '\0' .. tostring(CAREER_ID))
 local directory = os.getenv('LOCALAPPDATA') or os.getenv('TEMP') or os.getenv('TMP') or '.'
+local bindingPath = directory .. '/fc_career_top_save_' .. namespace .. '.txt'
+local function validSaveUID(uid)
+    return type(uid) == 'string' and #uid == 31 and uid:match('^%x+$') ~= nil
+end
+
+local function currentSaveUID()
+    local ok, uid = pcall(GetSaveUID)
+    if ok and validSaveUID(uid) then return uid end
+end
+
+local boundSaveUID
+if CAREER_ID then
+    local file = io.open(bindingPath, 'rb')
+    if file then
+        local uid = file:read(32)
+        file:close()
+        if not validSaveUID(uid) then
+            log('The local save binding could not be read. Automatic sync is paused for career ' .. CAREER_ID .. '.')
+            return
+        end
+        boundSaveUID = uid
+    elseif inCareer then
+        -- Only a deliberate first execution inside a loaded career may bind it.
+        boundSaveUID = type(previous) == 'table' and previous.boundSaveUID or currentSaveUID()
+        if boundSaveUID then
+            local output = io.open(bindingPath, 'wb')
+            local written, closed
+            if output then
+                written = output:write(boundSaveUID)
+                closed = output:close()
+            end
+            if not written or not closed then
+                log('The save binding could not be saved. Automatic sync will need setup again.')
+            end
+        end
+    end
+    state.boundSaveUID = boundSaveUID
+end
+
+local function matchesBoundSave()
+    return not CAREER_ID or (boundSaveUID ~= nil and currentSaveUID() == boundSaveUID)
+end
+
 local cacheBase = directory .. '/fc_career_top_outbox_' .. namespace
 local queue = { entries = {}, generation = 0, notBefore = 0 }
 local queueBytes, dirty = 0, false
@@ -810,7 +855,8 @@ local function collectPlayers()
 end
 
 local function sendSnapshot()
-    if not state.active or rawget(_G, STATE_KEY) ~= state or state.uploading or state.pendingLoad then return end
+    if not state.active or rawget(_G, stateKey) ~= state or state.uploading or state.pendingLoad then return end
+    if not IsInCM() or not matchesBoundSave() then return end
     state.uploading = true
     local stage, context = 'snapshot.collect', {}
     local epoch = state.epoch
@@ -828,7 +874,7 @@ local function sendSnapshot()
         stage = 'snapshot.upload'
         local editor = tostring(LE_VERSION or 'unknown'):sub(1,80):gsub('[^%w._-]', '')
         local status, response, headers = post(UPLOAD_URL .. '&editorVersion=' .. editor, payload, HTTP_TIMEOUT_MS)
-        if epoch ~= state.epoch or not state.active or rawget(_G, STATE_KEY) ~= state then return end
+        if epoch ~= state.epoch or not state.active or rawget(_G, stateKey) ~= state then return end
         local hold = retryAfterSeconds(headers)
         if hold > 0 then queue.notBefore = os.time() + hold; dirty = true end
         if status >= 200 and status < 300 then
@@ -852,7 +898,7 @@ local function sendSnapshot()
 end
 
 local function onEvent(eventsManager, eventID, event)
-    if not state.active or rawget(_G, STATE_KEY) ~= state then return end
+    if not state.active or rawget(_G, stateKey) ~= state then return end
     local ok, failure = xpcall(function()
         if eventID == ENUM_CM_EVENT_MSG_POST_LOAD_PREPARE then
             state.epoch = state.epoch + 1
@@ -865,10 +911,11 @@ local function onEvent(eventsManager, eventID, event)
         if not IsInCM() then return end
         if eventID == ENUM_CM_EVENT_MSG_ENTERED_HUB_FIRST_TIME
             or (state.pendingLoad and eventID == ENUM_CM_EVENT_MSG_SCREEN_HAS_DONE_LOADING) then
+            if not matchesBoundSave() then return end
             resetDate()
             state.pendingLoad = false
             sendSnapshot()
-        elseif eventID == ENUM_CM_EVENT_MSG_DAY_PASSED then
+        elseif eventID == ENUM_CM_EVENT_MSG_DAY_PASSED and not state.pendingLoad then
             advanceDate()
         elseif eventID == ENUM_CM_EVENT_MSG_WEEK_PASSED then
             sendSnapshot()
@@ -887,6 +934,19 @@ for _, handler in ipairs(GetEventHandlers(EVENT_NAME)) do before[handler.id] = t
 AddEventHandler(EVENT_NAME, onEvent)
 for _, handler in ipairs(GetEventHandlers(EVENT_NAME)) do
     if not before[handler.id] then state.handlerIDs[#state.handlerIDs + 1] = handler.id end
+end
+if not boundSaveUID and CAREER_ID then
+    log('Open the matching Manager Career save and run this script once to enable automatic sync.')
+    return
+end
+if not inCareer then
+    log('FC ' .. GAME_VERSION .. ' tracker waiting for the bound Manager Career save.')
+    return
+end
+if not matchesBoundSave() then
+    state.pendingLoad = true
+    log('This script is bound to a different Manager Career save.')
+    return
 end
 local ok, failure = xpcall(resetDate, captureError)
 if not ok then

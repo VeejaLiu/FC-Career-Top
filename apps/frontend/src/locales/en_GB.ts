@@ -1,5 +1,7 @@
 export default {
   LoginComponent: {
+    language: 'Language',
+    videoPlayer: 'YouTube video player',
     uploadKeyAsPassword:
       'This looks like an upload key. Use your account password or sign in with Google.',
     capsLockWarning: 'Caps Lock is on',
@@ -20,6 +22,12 @@ export default {
     registerPrompt: "Don't have an account? Register",
   },
   RegisterComponent: {
+    successTitle: 'Account created',
+    errorTitle: 'Registration failed',
+    registerFailed: 'Unable to create your account. Please try again.',
+    emailExists: 'This email already has an account. Sign in instead.',
+    accountExists: 'This email or username is already in use.',
+    rateLimited: 'Too many attempts. Please try again later.',
     title: 'Start your great journey',
     text: 'Free to use, forever',
     username: 'Username',
@@ -51,12 +59,17 @@ export default {
       'Register success! Will redirect to login page in 3 seconds',
   },
   WebsiteLogoComponent: {
+    errorTitle: 'Error',
+    switchError: 'Unable to switch game versions. Please try again.',
     title: 'FCT',
     switchVersion: 'Switch Game Version',
     current: 'Current',
   },
   Navbar: {
-    CareerHub: 'Career hub',
+    ErrorTitle: 'Error',
+    Guest: 'Guest',
+    LogoutFailed: 'Unable to sign out. Please try again.',
+    CareerHub: 'Save management',
     Language: 'Language',
     MyAccount: 'My account',
     PlayersList: 'Players',
@@ -72,10 +85,12 @@ export default {
     Logout: 'Sign out',
   },
   AsyncState: {
+    loading: 'Loading…',
     error: 'Could not load data. Check your connection and try again.',
     retry: 'Retry',
   },
   NoDataComponent: {
+    message: 'Nothing to display yet. Visit {guide} to get started.',
     prefix: 'Nothing to display yet. Visit our',
     getStartedPage: 'Get Started',
     suffix: 'to begin your journey.',
@@ -172,9 +187,6 @@ export default {
       MOTM: 'MOTM',
       SeasonNote:
         'Statistics come from Live Editor’s current-season API. Some fields and competitions may be incomplete; values are not estimated.',
-      AllCapturedData: 'All recorded game data',
-      RawNote:
-        'New or unfamiliar fields are preserved here with their original game IDs. Availability flags show which sources the editor supplied.',
       GameCode: 'Game ID',
       Lean: 'Lean',
       Normal: 'Normal',

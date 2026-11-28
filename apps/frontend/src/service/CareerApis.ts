@@ -1,6 +1,6 @@
 import { BACKEND_URL } from '../constant';
 import { getDefaultGameVersion, getToken } from '../common/common';
-import type { PlayerOverall, PlayerTrend } from './PlayerApis';
+import type { PlayerTrend } from './PlayerApis';
 
 export interface Career {
   id: number;
@@ -15,22 +15,6 @@ export interface Career {
   editor_version: string | null;
   last_attempt: string | null;
   last_error: string | null;
-}
-export interface CareerPlayer extends PlayerOverall {
-  archived: boolean;
-  watched: boolean;
-  baselineDate: string | null;
-  observedOn: string;
-  overallChange: number | null;
-  potentialChange: number | null;
-  attributes: Record<string, number | string | null>;
-}
-export interface Summary {
-  career: Career;
-  period: string;
-  start: string | null;
-  end: string | null;
-  players: CareerPlayer[];
 }
 export interface HistoryPoint extends PlayerTrend {
   attributes: Record<string, number | string | null> | null;
@@ -61,13 +45,26 @@ export async function careerRequest<T>(path = '', body?: unknown): Promise<T> {
   if (!response.ok) throw new Error(result.message || 'Please try again');
   return result;
 }
+export async function createCareer(name: string): Promise<void> {
+  const career = await careerRequest<Career>('', { name });
+  selectCareer(career.game_version, career.id);
+  window.dispatchEvent(new Event('fct-careers-updated'));
+}
+export function chooseCareer(list: Career[], version?: number) {
+  const active = list.filter((career) => !career.is_archived);
+  const selected = version === undefined ? null : selectedCareer(version);
+  return (
+    active.find((career) => String(career.id) === selected) ||
+    active.find((career) => career.is_legacy) ||
+    active[0]
+  );
+}
 export async function activeCareer(): Promise<Career> {
   const version = await getDefaultGameVersion();
   const list = await careerRequest<Career[]>();
   const current =
-    list.find((c) => String(c.id) === selectedCareer(version)) ||
-    list.find((c) => c.is_legacy) ||
-    list[0];
+    chooseCareer(list, version) || list.find((c) => c.is_legacy) || list[0];
+  if (!current) throw new Error('No career found');
   selectCareer(version, current.id);
   return current;
 }

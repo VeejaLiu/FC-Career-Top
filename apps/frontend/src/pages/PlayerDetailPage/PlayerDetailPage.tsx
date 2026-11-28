@@ -150,7 +150,6 @@ export default function PlayerDetailPage() {
                 <div className="player-history-view career-page">
                   <History
                     key={playerID}
-                    playerID={playerID}
                     playerHistory={
                       detail.history ||
                       detail.trends.map((point) => ({

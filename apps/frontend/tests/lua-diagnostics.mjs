@@ -31,4 +31,4 @@ for (const line of output.trim().split('\n')) {
   assert.ok(!line.includes('fct-' + 'a'.repeat(64)));
   assert.ok(!('players' in report || 'headers' in report || 'secretKey' in report));
 }
-console.log('PASS: FC 24–27 snapshots; persistent outbox, two-second uploads, normal-trigger-only batching, restart/corruption recovery, partial acknowledgments, isolation, Retry-After, cache failures; diagnostics, redaction, dedupe and curl cleanup.');
+console.log('PASS: FC 24–27 snapshots; persistent outbox, 20-second upload timeout, normal-trigger-only batching, restart/corruption recovery, partial acknowledgments, isolation, Retry-After, cache failures; diagnostics, redaction, dedupe and curl cleanup.');

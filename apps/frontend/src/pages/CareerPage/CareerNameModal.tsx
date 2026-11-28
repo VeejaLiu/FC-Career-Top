@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Input, Modal } from '@douyinfe/semi-ui';
 import { careerCopy } from './copy';
-import { careerUiCopy } from './ui-copy';
+import { careerMutationError, careerUiCopy } from './ui-copy';
 
 export function CareerNameModal({
   kind,
@@ -33,7 +33,7 @@ export function CareerNameModal({
     try {
       await onSave(name.trim());
     } catch (e) {
-      setError(e instanceof Error ? e.message : t.failed);
+      setError(careerMutationError(e));
       pending.current = false;
       setBusy(false);
     }

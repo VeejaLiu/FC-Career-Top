@@ -1,6 +1,5 @@
-import { Link, NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { LocaleConsumer } from '@douyinfe/semi-ui';
-import { careerCopy } from '../../pages/CareerPage/copy';
 export function SquadNavigation() {
   return (
     <LocaleConsumer componentName="Navbar">
@@ -10,7 +9,6 @@ export function SquadNavigation() {
             {locale.PlayersList}
           </NavLink>
           <NavLink to="/players-trends">{locale.PlayersTrends}</NavLink>
-          <Link to="/career#career-compare">{careerCopy().compareNav}</Link>
         </nav>
       )}
     </LocaleConsumer>

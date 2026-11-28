@@ -14,8 +14,10 @@ import { createCosPhotoStore, type CosPhotoEnv } from './cos-photos';
 import { encodePlayerPhoto } from './photo-codecs';
 import { preloadFc27Photos, type Fc27PhotoInput } from './photo-preload';
 import { discoverPhotos, processPhotoJobs, reconcilePhotoRosters, servePlayerPhoto, userPhotoCatalog } from './player-photos';
+import { logD1Error, logD1Usage } from './d1-observability';
 
 interface Env extends CosPhotoEnv {
+    PHOTO_MAINTENANCE_PAUSE_UNTIL?: string;
     DB: D1Database;
     BACKEND: DurableObjectNamespace<Backend>;
     SECRET_JWT: string;
@@ -247,7 +249,10 @@ export class Backend extends DurableObject<Env> {
                     { success: false, message: error.message, ...(error.code ? { code: error.code } : {}) },
                     error.status,
                 );
-            console.error('Backend request failed', error instanceof Error ? error.message : 'Unknown error');
+            const [, , , resource] = new URL(request.url).pathname.split('/');
+            const operation = ['admin', 'user', 'player', 'career', 'notification', 'lua'].includes(resource) ? resource : 'other';
+            if (!logD1Error(`api.${operation}`, error))
+                console.error('Backend request failed', error instanceof Error ? error.message : 'Unknown error');
             return json({ success: false, message: 'Request failed. Please try again.' }, 500);
         }
     }
@@ -500,6 +505,7 @@ export class Backend extends DurableObject<Env> {
                             hash: await this.hash(JSON.stringify(snapshot.players)), archived: Boolean(career.is_archived) });
                         results.push({ id: snapshot.id, success: true });
                     } catch (error) {
+                        logD1Error('career.snapshot_upload', error);
                         const status = error instanceof HttpError ? error.status : 500;
                         results.push({ id: snapshot.id, success: false, status,
                             ...(error instanceof HttpError ? { code: error.code, message: error.message } : {}) });
@@ -966,12 +972,14 @@ export class Backend extends DurableObject<Env> {
             'INSERT INTO career_snapshot_receipt(user_id,save_id,snapshot_id,payload_hash) VALUES (?,?,?,?)',
             userId, careerId, receipt.id, receipt.hash,
         ));
-        await this.env.DB.batch(batch);
+        logD1Usage('career.snapshot_upload', ...await this.env.DB.batch(batch));
         if (createCosPhotoStore(this.env)) {
             this.ctx.waitUntil(
                 discoverPhotos(this.env.DB, version, players.map(p => Number(p.player_id)))
                     .then(() => processPhotoJobs({ DB: this.env.DB, PHOTO_STORE: createCosPhotoStore(this.env), PHOTO_ENCODER: encodePlayerPhoto }, 3))
-                    .catch(error => console.error('player_photo_discovery', String(error))),
+                    .catch(error => {
+                        if (!logD1Error('photo.discovery', error)) console.error('player_photo_discovery', String(error));
+                    }),
             );
         }
         messages.push({ type: 'Snapshot.Saved', payload: { gameVersion: version, careerId } });
@@ -999,9 +1007,12 @@ export class Backend extends DurableObject<Env> {
 
 export default {
     async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+        if (Date.now() < Date.parse(env.PHOTO_MAINTENANCE_PAUSE_UNTIL ?? '')) return;
         if (!createCosPhotoStore(env)) return;
         ctx.waitUntil(env.BACKEND.getByName('fc-career-top').photoMaintenance()
-            .catch(error => console.error('player_photo_scheduled', String(error))));
+            .catch(error => {
+                if (!logD1Error('photo.scheduled', error)) console.error('player_photo_scheduled', String(error));
+            }));
     },
     async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
         const photo = /^\/api\/v1\/player\/photo\/(24|25|26|27)\/([1-9]\d{0,8})$/.exec(new URL(request.url).pathname);

@@ -1,5 +1,7 @@
 export default {
   LoginComponent: {
+    language: '言語',
+    videoPlayer: 'YouTube 動画プレーヤー',
     uploadKeyAsPassword:
       'これはアップロードキーのようです。アカウントのパスワードまたは Google でログインしてください。',
     capsLockWarning: 'Caps Lock が有効です',
@@ -20,6 +22,12 @@ export default {
     registerPrompt: 'アカウントをお持ちでない方は登録してください',
   },
   RegisterComponent: {
+    successTitle: 'アカウントを作成しました',
+    errorTitle: '登録できませんでした',
+    registerFailed: 'アカウントを作成できませんでした。もう一度お試しください。',
+    emailExists: 'このメールアドレスは登録済みです。ログインしてください。',
+    accountExists: 'このメールアドレスかユーザー名はすでに使われています。',
+    rateLimited: '試行回数が多すぎます。しばらくしてからお試しください。',
     title: '素晴らしい旅の始まり',
     text: '永久に無料でご利用いただけます',
     username: 'ユーザー名',
@@ -50,12 +58,17 @@ export default {
     registerSuccess: '登録成功！3秒後にログインページにリダイレクトします',
   },
   WebsiteLogoComponent: {
+    errorTitle: 'エラー',
+    switchError: 'ゲームのバージョンを切り替えられませんでした。もう一度お試しください。',
     title: 'FCT',
     switchVersion: 'ゲームバージョンを切り替える',
     current: '現在',
   },
   Navbar: {
-    CareerHub: 'キャリア',
+    ErrorTitle: 'エラー',
+    Guest: 'ゲスト',
+    LogoutFailed: 'ログアウトできませんでした。もう一度お試しください。',
+    CareerHub: 'セーブ管理',
     Language: '言語',
     MyAccount: 'マイアカウント',
     PlayersList: '選手',
@@ -71,10 +84,12 @@ export default {
     Logout: 'ログアウト',
   },
   AsyncState: {
+    loading: '読み込み中…',
     error: 'データを読み込めませんでした。接続を確認して再試行してください。',
     retry: '再試行',
   },
   NoDataComponent: {
+    message: 'データがありません。「{guide}」で設定してください。',
     prefix: 'まだ表示するものがありません。',
     getStartedPage: '始める',
     suffix: 'ページを訪れて旅を始めましょう。',
@@ -170,9 +185,6 @@ export default {
       MOTM: '最優秀選手',
       SeasonNote:
         '統計はLive EditorのシーズンAPIから取得します。一部の項目や大会は不完全な場合があり、推定値で補いません。',
-      AllCapturedData: '取得したゲームデータの全項目',
-      RawNote:
-        '新しい項目や不明な項目は元のゲームIDとともに保存されます。利用可能なデータの表示で取得元を確認できます。',
       GameCode: 'ゲームID',
       Lean: '細身',
       Normal: '標準',

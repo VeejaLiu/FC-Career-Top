@@ -22,12 +22,14 @@ const contactLinks = [
   },
 ];
 
-export function ContactUsComponent() {
+export function ContactUsComponent({ emailLabel }: { emailLabel: string }) {
   return (
     <div className="auth-contact">
       {contactLinks.map((link, index) => (
         <div key={index} className="auth-contact-row">
-          <span className="font-bold">{link.label}</span>
+          <span className="font-bold">
+            {link.label === 'Email' ? emailLabel : link.label}
+          </span>
           <div className="flex items-center gap-2">
             {link.icon && (
               <span className="w-6 h-6 flex items-center justify-center">

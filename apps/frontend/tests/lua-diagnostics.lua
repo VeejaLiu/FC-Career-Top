@@ -55,6 +55,10 @@ local function fixture(version, options)
     env.ENUM_CM_EVENT_MSG_DAY_PASSED = 4
     env.ENUM_CM_EVENT_MSG_WEEK_PASSED = 5
     env.IsInCM = function() return not options.outsideCareer end
+    env.GetSaveUID = function()
+        assert(not options.outsideCareer, 'The save UID is only available in career mode')
+        return options.saveUID or string.rep('a', 31)
+    end
     env.GetUserTeamID = function()
         if options.collectFailure then error(options.collectFailure) end
         return 10
@@ -65,7 +69,11 @@ local function fixture(version, options)
     end
     env.GetPlayerName = function() return 'Fixture Player' end
     env.GetEventHandlers = function() return handlers end
-    env.AddEventHandler = function(_, fn) handlers[#handlers + 1] = { id = #handlers + 1, fn = fn } end
+    local nextHandlerId = 0
+    env.AddEventHandler = function(_, fn)
+        nextHandlerId = nextHandlerId + 1
+        handlers[#handlers + 1] = { id = nextHandlerId, fn = fn }
+    end
     env.RemoveEventHandler = function(_, id)
         for i, handler in ipairs(handlers) do if handler.id == id then table.remove(handlers, i); break end end
     end
@@ -118,7 +126,7 @@ local function fixture(version, options)
             if options.reportThrows then error('Reporter offline') end
             return { status_code = options.reportStatus or 200, text = 'saved' }
         end
-        assert(req.timeout == 2000, 'Upload timeout stays short')
+        assert(req.timeout == 20000, 'Upload timeout is 20 seconds')
         uploadCount = uploadCount + 1
         if options.onUpload then options.onUpload(req, uploadCount) end
         if options.uploadThrows then error('Snapshot network failure') end
@@ -159,31 +167,93 @@ local function fixture(version, options)
                 return { read = function() return tostring(response.status_code) end, close = function() return true end }
             end
     end
-    local script = template:gsub('{{career%-id}}',options.careerId and tostring(options.careerId) or 'nil'):gsub('{{game%-version}}', tostring(version))
-        :gsub('{{user%-secret%-key%-lua}}', function() return string.format('%q', secret) end)
-        :gsub('{{post%-player%-url%-lua}}', function() return string.format('%q', options.apiURL or 'https://api.example.test') end)
-        :gsub('{{playstyle%-catalog%-lua}}', '{}')
-    local run = assert(load(script, '@fc-career-top.lua', 't', env))
+    local function run(careerId)
+        careerId = careerId or options.careerId
+        local script = template:gsub('{{career%-id}}', careerId and tostring(careerId) or 'nil')
+            :gsub('{{game%-version}}', tostring(version))
+            :gsub('{{user%-secret%-key%-lua}}', function() return string.format('%q', secret) end)
+            :gsub('{{post%-player%-url%-lua}}', function() return string.format('%q', options.apiURL or 'https://api.example.test') end)
+            :gsub('{{playstyle%-catalog%-lua}}', '{}')
+        assert(load(script, '@fc-career-top.lua', 't', env))()
+    end
     local function reports()
         local result = {}
         for _, req in ipairs(sent) do if req.url:find('/lua/errors', 1, true) then result[#result + 1] = req end end
         return result
     end
-    local function event(id) assert(handlers[1]); handlers[1].fn(nil, id, nil) end
+    local function event(id)
+        assert(handlers[1])
+        for _, handler in ipairs(handlers) do handler.fn(nil, id, nil) end
+    end
     local function uploads()
         local result = {}
         for _, req in ipairs(sent) do if not req.url:find('/lua/errors', 1, true) then result[#result + 1] = req end end
         return result
     end
-    return { env = env, run = run, reports = reports, event = event, logs = logs, sent = sent,
+    local function tracker()
+        for key, value in pairs(env) do
+            if key:match('^FC_CAREER_TOP_TRACKER') then return value end
+        end
+    end
+    return { env = env, run = run, tracker = tracker, reports = reports, event = event, logs = logs, sent = sent,
         files = files, storage = storage, uploads = uploads, handlers = handlers, tick = function(seconds) now = now + seconds end }
 end
+
+-- Boot in the main menu, then load the bound save or a different career.
+for _, version in ipairs({24, 25, 26, 27}) do
+    local manual = fixture(version, { careerId = 171 })
+    manual.run()
+    assert(#manual.uploads() == 1, 'Manual execution binds and uploads the open career')
+
+    local options = { careerId = 171, outsideCareer = true, storage = manual.storage, body = '[new session]' }
+    local automatic = fixture(version, options)
+    automatic.run()
+    assert(#automatic.handlers == 1 and #automatic.sent == 0, 'Autorun listens without reading the career in the main menu')
+    automatic.event(1)
+    options.outsideCareer, options.saveUID = false, string.rep('b', 31)
+    automatic.event(3); automatic.event(5); automatic.run()
+    assert(#automatic.sent == 0, 'An unrelated save cannot upload to the bound website career')
+    automatic.event(1)
+    options.saveUID = nil
+    automatic.event(2)
+    assert(#automatic.uploads() == 1, 'The bound save uploads on first entering the hub')
+    automatic.event(3); automatic.event(5)
+    assert(#automatic.uploads() == 1, 'The same snapshot is not sent twice')
+
+    local unboundOptions = { careerId = 172, outsideCareer = true, storage = manual.storage }
+    local unbound = fixture(version, unboundOptions)
+    unbound.run()
+    unboundOptions.outsideCareer = false
+    unbound.event(2); unbound.event(5)
+    assert(#unbound.sent == 0, 'An unbound autorun cannot claim the first save the user loads')
+    unbound.run()
+    assert(#unbound.handlers == 1 and #unbound.uploads() == 1, 'Manual execution can bind after autorun')
+end
+
+-- Two installed files in one Live Editor session listen independently.
+local twoOptions = { careerId = 171 }
+local two = fixture(27, twoOptions)
+two.run()
+twoOptions.saveUID = string.rep('b', 31)
+two.run(172)
+assert(#two.uploads() == 2 and #two.handlers == 2)
+local bootOptions = { careerId = 171, outsideCareer = true, storage = two.storage }
+local boot = fixture(27, bootOptions)
+boot.run(); boot.run(172); boot.run(172)
+assert(#boot.handlers == 2)
+bootOptions.outsideCareer = false
+boot.event(3)
+assert(#boot.uploads() == 1 and boot.uploads()[1].url:find('&careerId=171', 1, true))
+boot.event(1)
+bootOptions.saveUID = string.rep('b', 31)
+boot.event(2)
+assert(#boot.uploads() == 2 and boot.uploads()[2].url:find('&careerId=172', 1, true))
 
 -- Network failures persist until the next regular upload; no timed requests.
 local offlineOptions = { uploadThrows = true, careerId = 171 }
 local queued = fixture(25, offlineOptions); queued.run()
 assert(#queued.reports() == 0 and #queued.logs == 1)
-assert(#queued.uploads() == 1 and not queued.env.FC_CAREER_TOP_TRACKER.uploading)
+assert(#queued.uploads() == 1 and not queued.tracker().uploading)
 queued.tick(10000); queued.event(99); queued.event(4)
 assert(#queued.uploads() == 1, 'No timed retries on unrelated/day events')
 local persisted = false
@@ -318,7 +388,7 @@ assert(ids==4, 'A single upload batch contains at most four snapshots')
 for _, value in pairs(capped.files) do assert(not value:find(secret,1,true)) end
 local queueLimitOptions={uploadStatus=503}; local queueLimit=fixture(25,queueLimitOptions); queueLimit.run()
 for i=2,257 do queueLimitOptions.body='[queued '..i..']'; queueLimit.event(5) end
-assert(#queueLimit.env.FC_CAREER_TOP_TRACKER.outbox.entries==256 and queueLimit.env.FC_CAREER_TOP_TRACKER.cacheError,
+assert(#queueLimit.tracker().outbox.entries==256 and queueLimit.tracker().cacheError,
     'A full queue preserves existing entries and reports its local capacity state')
 assert(queueLimit.uploads()[257].body:find('[snapshot]',1,true), 'Capacity limits never evict the oldest unacknowledged entry')
 local byteSeed=fixture(25,{uploadStatus=503,careerId=201}); byteSeed.run()
@@ -328,7 +398,7 @@ seed.entries={}
 for i=1,16 do seed.entries[i]={id='seed-entry-'..i,date='2026-10-13',body=string.rep('x',1024*1024-256)} end
 local seedText=encodeJSON(seed); byteSeed.storage.decoded[seedText]=copy(seed); byteSeed.files[seedPath]=seedText
 local bytes=fixture(25,{storage=byteSeed.storage,careerId=201,uploadStatus=503,body=string.rep('y',6000)}); bytes.run()
-assert(#bytes.env.FC_CAREER_TOP_TRACKER.outbox.entries==16 and bytes.env.FC_CAREER_TOP_TRACKER.cacheError,
+assert(#bytes.tracker().outbox.entries==16 and bytes.tracker().cacheError,
     'The byte budget is enforced independently of the entry count')
 assert(#bytes.uploads()[1].body<=1024*1024, 'The envelope stays below the backend 1 MB request limit')
 
@@ -337,11 +407,11 @@ for _, version in ipairs({24,25,26,27}) do
     local f = fixture(version); f.run()
     assert(#f.reports() == 0 and #f.sent == 1)
     f.event(5); assert(#f.sent == 1, 'Successful snapshot still deduplicates')
-    f.run(); assert(#f.env.FC_CAREER_TOP_TRACKER.handlerIDs == 1)
+    f.run(); assert(#f.tracker().handlerIDs == 1)
 end
 local bound = fixture(27, { careerId = 171 }); bound.run()
 assert(bound.sent[1].url:find('&careerId=171', 1, true), 'Script uploads stay bound to the chosen career')
-assert(bound.sent[1].url:find('&scriptVersion=2026.11.02.2', 1, true))
+assert(bound.sent[1].url:find('&scriptVersion=2026.11.28.1', 1, true))
 assert(bound.sent[1].url:find('&editorVersion=v27.1.0', 1, true))
 local boundError=fixture(27, {careerId=171,collectFailure='Bound diagnostic'});boundError.run()
 assert(boundError.reports()[1].body:find('"careerId":171',1,true))
@@ -356,7 +426,7 @@ assert(not f.reports()[1].body:find('private-query', 1, true))
 f.event(5); f.run(); assert(#f.reports() == 1, 'Dedupe survives re-executing the script')
 f.tick(301); f.event(5); assert(#f.reports() == 2)
 options.collectFailure = nil; f.event(5)
-assert(f.env.FC_CAREER_TOP_TRACKER.lastBody == '[snapshot]' and not f.env.FC_CAREER_TOP_TRACKER.uploading)
+assert(f.tracker().lastBody == '[snapshot]' and not f.tracker().uploading)
 options.dateFailure = true; f.event(4)
 assert(f.reports()[3].body:find('"eventId":4', 1, true))
 
@@ -372,9 +442,9 @@ assert(#network.reports()==0)
 local offlineOptions = { collectFailure = 'Collect error', reportThrows = true }
 local offline = fixture(25, offlineOptions); offline.run()
 offlineOptions.collectFailure = 'Different error'; offline.event(5)
-assert(#offline.reports() == 1 and not offline.env.FC_CAREER_TOP_TRACKER.uploading, 'No recursive reporting')
+assert(#offline.reports() == 1 and not offline.tracker().uploading, 'No recursive reporting')
 offlineOptions.collectFailure = nil; offline.event(5)
-assert(offline.env.FC_CAREER_TOP_TRACKER.lastBody == '[snapshot]', 'Upload recovers despite diagnostic failure')
+assert(offline.tracker().lastBody == '[snapshot]', 'Upload recovers despite diagnostic failure')
 local cappedOptions = { collectFailure = 'Error 1' }
 local capped = fixture(25, cappedOptions); capped.run()
 for i = 2, 30 do cappedOptions.collectFailure = 'Error ' .. i; capped.event(5) end
@@ -388,10 +458,10 @@ local curl = fixture(24, { curl = true, uploadStatus = 503 }); curl.run()
 assert(#curl.reports()==0)
 for path in pairs(curl.files) do assert(path:find('outbox',1,true), 'curl cleans transport temporary files') end
 local curlOK = fixture(25, { curl = true }); curlOK.run()
-assert(#curlOK.reports() == 0 and curlOK.env.FC_CAREER_TOP_TRACKER.lastBody == '[snapshot]')
+assert(#curlOK.reports() == 0 and curlOK.tracker().lastBody == '[snapshot]')
 for path in pairs(curlOK.files) do assert(path:find('outbox',1,true)) end
 local curlWrite = fixture(25, { curl = true, curlWriteFailure = true }); curlWrite.run()
-assert(not curlWrite.env.FC_CAREER_TOP_TRACKER.uploading)
+assert(not curlWrite.tracker().uploading)
 for _, payload in ipairs(emitted) do io.write(payload, '\n') end
 -- Independently parse real request/cache JSON in Node instead of accepting only
 -- the fixture decoder's object mapping.
@@ -400,5 +470,8 @@ local protocol=fixture(25,protocolOptions); protocol.run()
 protocolOptions.date={year=2026,month=10,day=20}; protocol.event(5)
 local reboot=fixture(25,{realJSON=true,uploadStatus=503,careerId=301,storage=protocol.storage,date={year=2026,month=10,day=27}})
 reboot.run()
-local cacheFiles={}; for path,body in pairs(reboot.files) do cacheFiles[#cacheFiles+1]={path=path,body=body} end
+local cacheFiles={}
+for path, body in pairs(reboot.files) do
+    if path:find('outbox', 1, true) then cacheFiles[#cacheFiles+1]={path=path,body=body} end
+end
 io.write(encodeJSON({kind='snapshot-protocol',packet=reboot.uploads()[1].body,files=cacheFiles}), '\n')

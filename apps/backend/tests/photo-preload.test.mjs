@@ -37,9 +37,24 @@ test('storage errors leave no ready metadata and an active regular importer leas
 test('scheduled job discovery does not scan thousands of ready WebP photos',async()=>{
  const {selectDuePhotoJobs}=await import('../src/worker/player-photos.ts');
  await env.DB.prepare("WITH RECURSIVE ids(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM ids WHERE n<5000) INSERT INTO player_photo(game_version,player_id,status,content_type) SELECT 27,1000000+n,'ready','image/webp' FROM ids").run();
- const before=await selectDuePhotoJobs(env.DB,6,0);
- assert.ok(before.meta.rows_read>1000,'fixture must expose the unindexed full-ready scan');
- await env.DB.exec((await readFile('db/d1-migrations/0016_photo_png_due_index.sql','utf8')).replace(/^--.*$/gm,'').replaceAll('\n',' '));
+ await env.DB.exec((await readFile('db/d1-migrations/0017_photo_due_queue.sql','utf8')).replace(/^--.*$/gm,'').replaceAll('\n',' '));
  const after=await selectDuePhotoJobs(env.DB,6,0);
  assert.equal(after.results.length,0);assert.ok(after.meta.rows_read<100,`Scanned ${after.meta.rows_read} ready photos`);
+});
+
+test('due-job lookup skips old 403s and reads a bounded number of rows under backlog', async () => {
+ const {selectDuePhotoJobs} = await import('../src/worker/player-photos.ts');
+ await env.DB.prepare(`WITH RECURSIVE ids(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM ids WHERE n<5000)
+   INSERT INTO player_photo(game_version,player_id,status,next_attempt,last_error)
+   SELECT 27,2000000+n,'retry',10,NULL FROM ids`).run();
+ await env.DB.prepare(`INSERT INTO player_photo(game_version,player_id,status,next_attempt,lease_until,last_error,content_type)
+   VALUES (27,41,'missing',1,0,'Official portrait unavailable HTTP403',NULL),
+          (27,42,'retry',1,0,'Photo source HTTP 403',NULL),
+          (27,43,'processing',0,2,NULL,NULL),
+          (27,44,'processing',0,20,NULL,NULL),
+          (27,45,'ready',1,0,NULL,'image/png'),
+          (27,46,'missing',3,0,'Photo source HTTP 404',NULL)`).run();
+ const result = await selectDuePhotoJobs(env.DB,6,10);
+ assert.deepEqual(result.results.map(row => row.player_id), [45,43,46,2000001,2000002,2000003]);
+ assert.ok(result.meta.rows_read < 30, `Read ${result.meta.rows_read} rows to claim 6 jobs`);
 });

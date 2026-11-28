@@ -1,4 +1,5 @@
 import type { PhotoStore } from './cos-photos';
+import { logD1Error, logD1Usage } from './d1-observability.ts';
 
 export interface PhotoEnv {
     DB: D1Database;
@@ -40,13 +41,14 @@ export async function discoverPhotos(db: D1Database, version: number, ids: numbe
 
 // Also repairs discovery if a Worker ended immediately after committing a squad.
 export async function reconcilePhotoRosters(db: D1Database) {
-    await db.prepare(`INSERT INTO player_photo(game_version,player_id)
+    const result = await db.prepare(`INSERT INTO player_photo(game_version,player_id)
         SELECT DISTINCT p.game_version,p.player_id FROM player p
         JOIN career c ON c.id=p.save_id JOIN user u ON u.id=p.user_id
         WHERE p.is_archived=0 AND p.is_deleted=0 AND c.is_archived=0
         AND u.is_deleted=0 AND u.is_disabled=0
         AND p.game_version IN (24,25,26,27) AND p.player_id BETWEEN 1 AND 100000000
         ON CONFLICT(game_version,player_id) DO NOTHING`).run();
+    logD1Usage('photo.reconcile_rosters', result);
 }
 
 export async function readPngPhoto(response: Response): Promise<Uint8Array> {
@@ -111,7 +113,9 @@ export async function processPhotoJobs(env: PhotoEnv, limit = 6, fetcher: typeof
     try {
         const control = await env.DB.prepare('SELECT writes_day,daily_writes FROM player_photo_control WHERE id=1').first<{ writes_day: number; daily_writes: number }>();
         if (control?.writes_day === Math.floor(now / 86400) && control.daily_writes >= DAILY_WRITES) return 0;
-        const jobs = (await selectDuePhotoJobs(env.DB,limit,now)).results;
+        const queue = await selectDuePhotoJobs(env.DB,limit,now);
+        logD1Usage('photo.select_due_jobs', queue);
+        const jobs = queue.results;
         for (const job of jobs) {
             const key = keyFor(job.game_version, job.player_id);
             // EA's current ratings website still uses the FC25 photo collection.
@@ -151,7 +155,7 @@ export async function processPhotoJobs(env: PhotoEnv, limit = 6, fetcher: typeof
                 completed++;
             } catch (error) {
                 const message = (error instanceof Error ? error.message : 'Photo import failed').slice(0, 200);
-                const missing = /HTTP (404|410)/.test(message);
+                const missing = message === 'Photo source HTTP 403' || /HTTP (404|410)/.test(message);
                 const delay = missing ? 7 * 86400 : /budget/.test(message) ? 86400 : Math.min(86400, 300 * 2 ** Math.min(job.attempts, 8));
                 await env.DB.prepare('UPDATE player_photo SET status=?,next_attempt=?,lease_until=0,last_error=?,updated_at=? WHERE game_version=? AND player_id=?')
                     .bind(job.status === 'ready' ? 'ready' : missing ? 'missing' : 'retry', now + delay, message, now, job.game_version, job.player_id).run();
@@ -165,11 +169,21 @@ export async function processPhotoJobs(env: PhotoEnv, limit = 6, fetcher: typeof
 }
 
 export function selectDuePhotoJobs(db: D1Database, limit: number, now: number) {
-    return db.prepare(`SELECT game_version,player_id,attempts,status,byte_size FROM player_photo
-        WHERE ((status IN ('pending','retry','missing') AND next_attempt<=?) OR (status='processing' AND lease_until<=?)
-        OR (status='ready' AND content_type='image/png' AND next_attempt<=?))
-        ORDER BY CASE WHEN content_type='image/png' THEN 0 ELSE 1 END,attempts,next_attempt,game_version,player_id LIMIT ?`)
-        .bind(now,now,now,Math.max(1,Math.min(limit,6))).all<PhotoJob>();
+    // Look up each priority in index order, then merge at most two small batches.
+    const batchSize = Math.max(1, Math.min(limit, 6));
+    const select = `SELECT game_version,player_id,attempts,status,byte_size,
+        CASE WHEN status='ready' THEN 0 ELSE 1 END AS priority,
+        CASE WHEN status='processing' THEN lease_until ELSE next_attempt END AS due
+        FROM player_photo INDEXED BY idx_photo_due_queue
+        WHERE (status IN ('pending','retry','missing','processing') OR (status='ready' AND content_type='image/png'))
+        AND COALESCE(last_error,'') NOT IN ('Photo source HTTP 403','Official portrait unavailable HTTP403')
+        AND (CASE WHEN status='ready' THEN 0 ELSE 1 END)=?
+        AND (CASE WHEN status='processing' THEN lease_until ELSE next_attempt END)<=?
+        ORDER BY due,attempts,game_version,player_id LIMIT ?`;
+    return db.prepare(`WITH legacy AS (${select}), roster AS (${select})
+        SELECT * FROM legacy UNION ALL SELECT * FROM roster
+        ORDER BY priority,due,attempts,game_version,player_id LIMIT ?`)
+        .bind(0, now, batchSize, 1, now, batchSize, batchSize).all<PhotoJob>();
 }
 
 export async function servePlayerPhoto(request: Request, env: PhotoEnv, version: number, id: number) {
@@ -187,7 +201,8 @@ export async function servePlayerPhoto(request: Request, env: PhotoEnv, version:
         const headers = new Headers({ 'Content-Type': result.metadata.contentType, 'Cache-Control': 'public, max-age=86400', ETag: etag, 'X-Content-Type-Options': 'nosniff' });
         if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers });
         return new Response(request.method === 'HEAD' ? null : result.value, { headers });
-    } catch {
+    } catch (error) {
+        logD1Error('photo.serve', error);
         return noStore('Photo temporarily unavailable', 503);
     }
 }

@@ -1,6 +1,7 @@
 import { generateUploadKey } from '../utils/UploadKey';
 import { HttpError } from './http';
 import { Administrator, adminAudit, adminAccountRoute } from './admin-auth';
+import { logD1Usage } from './d1-observability';
 
 type RecordRow = Record<string, string | number | null>;
 const userColumns = 'u.id,u.username,u.email,u.is_disabled,u.create_time,u.update_time';
@@ -33,14 +34,16 @@ export async function handleAdmin(
     const accountResponse = await adminAccountRoute(request, db, actor, body);
     if (accountResponse) return accountResponse;
     if (path === '/api/v1/admin/overview' && request.method === 'GET') {
-        const counts = await first(`SELECT
+        const overview = await sql(`SELECT
             (SELECT count(*) FROM user WHERE is_deleted=0) AS users,
             (SELECT count(*) FROM user WHERE is_deleted=0 AND is_disabled=1) AS disabledUsers,
             (SELECT count(*) FROM user WHERE is_deleted=0 AND create_time>=datetime('now','-7 days')) AS newUsers,
             (SELECT count(DISTINCT user_id) FROM player WHERE is_deleted=0 AND update_time>=datetime('now','-7 days')) AS uploadingUsers,
             (SELECT count(*) FROM player WHERE is_deleted=0) AS players,
             (SELECT count(*) FROM player_status_history WHERE is_deleted=0) AS snapshots,
-            (SELECT max(update_time) FROM player WHERE is_deleted=0) AS latestUpload`);
+            (SELECT max(update_time) FROM player WHERE is_deleted=0) AS latestUpload`).all<RecordRow>();
+        logD1Usage('admin.overview', overview);
+        const [counts] = overview.results;
         const versions = await rows(
             'SELECT game_version,count(*) AS players,count(DISTINCT user_id) AS users FROM player WHERE is_deleted=0 GROUP BY game_version ORDER BY game_version',
         );
@@ -54,13 +57,15 @@ export async function handleAdmin(
         return response({ ...counts, versions, daily });
     }
     if (path === '/api/v1/admin/growth' && request.method === 'GET') {
-        const funnel =
-            await first(`WITH cohort AS (SELECT id,create_time FROM user WHERE is_deleted=0 AND create_time>=datetime('now','-30 days')),
+        const growth =
+            await sql(`WITH cohort AS (SELECT id,create_time FROM user WHERE is_deleted=0 AND create_time>=datetime('now','-30 days')),
           uploads AS (SELECT user_id,min(first_seen) AS first_upload,count(*) AS snapshots,count(DISTINCT in_game_date) AS dates FROM career_upload GROUP BY user_id)
           SELECT count(*) AS registrations,sum(CASE WHEN first_upload IS NOT NULL THEN 1 ELSE 0 END) AS activated,
           sum(CASE WHEN dates>=2 THEN 1 ELSE 0 END) AS repeatUsers,
           avg(CASE WHEN first_upload IS NOT NULL THEN max(0,(julianday(first_upload)-julianday(cohort.create_time))*86400) END) AS averageSeconds
-          FROM cohort LEFT JOIN uploads ON uploads.user_id=cohort.id`);
+          FROM cohort LEFT JOIN uploads ON uploads.user_id=cohort.id`).all<RecordRow>();
+        logD1Usage('admin.growth', growth);
+        const [funnel] = growth.results;
         const versions = await rows(
             "SELECT script_version,sum(successes) AS successes,sum(failures) AS failures FROM career_upload_daily WHERE day>=date('now','-29 days') GROUP BY script_version ORDER BY successes+failures DESC",
         );

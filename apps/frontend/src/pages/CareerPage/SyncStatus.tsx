@@ -1,10 +1,7 @@
 import { Button, Popover } from '@douyinfe/semi-ui';
 import { IconInfoCircle } from '@douyinfe/semi-icons';
 import { careerUiCopy } from './ui-copy';
-import {
-  normalizeLanguage,
-  LANGUAGE_LOCAL_STORAGE_KEY,
-} from '../../common/language';
+import { currentLanguage, languages } from '../../common/language';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { activeCareer, Career } from '../../service/CareerApis';
@@ -12,13 +9,11 @@ import { careerCopy } from './copy';
 import './career.css';
 export function SyncStatus({
   career,
-  demo = false,
   onUpdate,
   onRestore,
   restoring = false,
 }: {
   career?: Career;
-  demo?: boolean;
   onUpdate?: (career: Career) => void;
   onRestore?: () => void;
   restoring?: boolean;
@@ -61,9 +56,7 @@ export function SyncStatus({
   useEffect(() => {
     if (data) onUpdate?.(data);
   }, [data, onUpdate]);
-  const language = normalizeLanguage(
-    localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY) || navigator.language,
-  );
+  const language = languages[currentLanguage()].tag;
   const problem = data?.last_error;
   const hint =
     problem && /older snapshot|earlier save/i.test(problem)
@@ -148,9 +141,7 @@ export function SyncStatus({
             aria-label={t.connectionHelp}
           />
         </Popover>
-        {demo ? (
-          <a href="#career-compare">{t.compareNav} →</a>
-        ) : data?.is_archived ? (
+        {data?.is_archived ? (
           onRestore ? (
             <Button theme="solid" loading={restoring} onClick={onRestore}>
               {t.restore}
@@ -166,8 +157,7 @@ export function SyncStatus({
           </Link>
         ) : null}
       </div>
-      {!demo &&
-        !data?.is_archived &&
+      {!data?.is_archived &&
         data?.last_upload &&
         data.script_version !== '2026.10.17.1' && (
           <Link className="career-script-update" to="/get-started">

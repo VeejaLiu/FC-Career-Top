@@ -90,7 +90,7 @@ export const LoginComponent = ({ setIsLogin }: { setIsLogin: any }) => {
           {/* Header */}
           <div className={styles.header}>
             <div className={styles.logo}>
-              <img width={100} height={100} src={logo} alt={'FCT logo'} />
+              <img width={100} height={100} src={logo} alt="FC Career Top" />
             </div>
             <div className={styles.titles}>
               <div className={styles.title}>{localeData.welcome}</div>

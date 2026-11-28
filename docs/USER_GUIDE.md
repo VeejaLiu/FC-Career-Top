@@ -33,13 +33,26 @@ Follow the Live Editor project's own installation and compatibility instructions
 7. Keep **Get Started** open to see the initial upload confirmation, game date and squad size. Check **Players** for the initial snapshot. Further snapshots are
    uploaded after in-game weeks pass while the script's event handler is registered.
 
-The generated script contains your personal API secret key and the upload URL.
-Keep it private. If you refresh your API key in Settings, copy the newly generated
-script and run that version in Live Editor.
+### Enable automatic sync after restarting FC
 
-Script version **2026.11.02.2** saves unacknowledged snapshots locally and includes
+1. Complete the manual run above once with the matching Manager Career save open.
+   Then save your career in FC so Live Editor's save identifier is retained.
+2. In **Get Started**, choose **Download .lua**. Put the downloaded file in your
+   Live Editor version's `mods\lua_autorun` directory.
+3. Restart FC through Live Editor and open the same save. Check **Get Started**
+   for the latest sync. The script waits for its bound save to load before uploading.
+
+On FC 27, use Live Editor v27.1.6 or later for the autorun fix for career events.
+For a second save, select its own website career and repeat setup with its own
+download. A save copied after its identifier was assigned shares that identifier.
+
+The generated file contains your personal API key and upload URL. Keep it private.
+If you change your API key, replace the downloaded file and complete the one-time
+binding again. The binding is stored on the Windows PC used for setup.
+
+Script version **2026.11.28.1** saves unacknowledged snapshots locally and includes
 them in the next normal upload. It makes one upload request per normal trigger,
-with a **2-second network timeout**, and does not schedule extra retry requests.
+with a **20-second network timeout**, and does not schedule extra retry requests.
 Each request carries up to four snapshots within 1 MB. Confirmed entries are
 removed; temporary failures and missing confirmations stay queued across restarts.
 Each snapshot retains its original game date. No retry or recovery popup is shown.
@@ -95,18 +108,18 @@ guide](PLAYER_DATA_SUPPORT.md) for game differences and API limitations.
 | Players do not appear | Check the selected game version, load Manager Career Mode, check Live Editor's logs, and confirm the upload URL is reachable. |
 | A refreshed API key no longer works in-game | Copy the current script from Get Started and replace the older script. |
 | Tracking different saves | Create a named career per save in Career hub and run its dedicated script. Old scripts continue targeting the default career. Switching the website view never retargets a running script. |
-| Full historical attributes | Career hub compares recorded attributes, positions and PlayStyles across dates. Detailed history starts with the October 17 update; earlier unavailable values stay blank. |
+| Full historical attributes | The player detail page compares recorded attributes, positions and PlayStyles across dates. Detailed history starts with the October 17 update; earlier unavailable values stay blank. |
 | Using other career-mode Lua scripts | The tracking script manages only its own listener; other career-mode listeners are preserved. |
 
 If you need help, open a [GitHub issue](https://github.com/VeejaLiu/FC-Career-Top/issues)
 with the game version, the page or step involved, and relevant logs with API keys removed.
 
-## Career hub
+## Save management
 
 Create, rename, switch, archive or restore careers for each game version. Archiving preserves all history and stops uploads. Load the corresponding save before running its script; careers are selected manually, not detected from save filenames. If you return to an older game date, the API protects newer records. Create a new career and run its script to keep a separate timeline. This does not copy the previous timeline.
 
-The sync card shows the last received upload and any latest script error, not a live connection heartbeat. Successful uploads clear earlier errors. Keep Get Started open while connecting for automatic confirmation.
+In Get Started, the sync card shows the last received upload and any latest script error, not a live connection heartbeat. Successful uploads clear earlier errors. Keep Get Started open while connecting for automatic confirmation.
 
-Growth leaders compare the first and last observed values inside the selected period: the last 30 in-game days, the season starting July 1, or all history. Each row shows the recorded rating before and after; hover the rating pair for its observation dates. Charts use actual calendar spacing and distinct overall/potential legends. Sparse records only cover the observed part of the period; one date is insufficient to measure growth. Watchlists are private to each career. Select up to three current players in Compare, then choose View comparison (three selections show results automatically). Change players reopens the picker. Highlighted cells mark the highest available value, and dashes mean not recorded. Open a player’s Growth history to inspect attributes on two recorded dates. Departed players remain available there.
+## Player growth and history
 
-Preview and download a PNG growth card. The card contains the career name and displayed player growth, with no email, account identifiers or upload keys. Downloading does not publish it. [Try the fictional demo](https://app.fccareer.top/demo) without signing in; demo watch preferences stay in the browser tab session.
+Open Players to view the current squad or select Growth to chart ratings and potential across recorded game dates. Open a player’s Growth history to inspect their attributes, positions and PlayStyles between two recorded dates.

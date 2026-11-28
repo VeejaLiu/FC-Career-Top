@@ -469,3 +469,52 @@
   align-items: center;
   gap: 8px;
 }
+
+.settings-section.settings-language {
+  padding-block: 0;
+}
+.settings-language-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  list-style: none;
+}
+.settings-language-summary::-webkit-details-marker {
+  display: none;
+}
+.settings-language-current {
+  margin-inline-start: auto;
+  color: var(--semi-color-text-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+.settings-language[open] .settings-language-summary > .semi-icon {
+  transform: rotate(180deg);
+}
+.settings-language-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 4px 12px;
+  padding: 8px 0 16px;
+  border-top: 1px solid var(--semi-color-border);
+}
+.settings-language-option.semi-button {
+  min-height: 44px;
+  justify-content: flex-start;
+}
+.settings-language-option > .semi-button-content {
+  gap: 8px;
+}
+.settings-language-option[aria-pressed='true'] {
+  color: var(--app-accent);
+  background: var(--semi-color-fill-0);
+}
+.settings-language-flag {
+  width: 20px;
+  height: 16px;
+  object-fit: contain;
+}

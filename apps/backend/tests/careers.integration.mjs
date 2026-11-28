@@ -76,15 +76,12 @@ assert.equal(
     3,
     'Old clients stay on the legacy career',
 );
-const summary = await call(`/api/v1/careers/${a.id}/summary?gameVersion=27&period=month`, { token });
-assert.equal(summary.start, '2026-09-17');
-assert.equal(summary.players[0].overallChange, 3, 'Baseline is the first observation within the period');
-assert.ok(summary.players.find((p) => p.playerID === 2).archived);
-assert.equal(
-    (await call(`/api/v1/careers/${a.id}/summary?gameVersion=27&period=season`, { token })).players[0].overallChange,
-    6,
-);
-await call(`/api/v1/careers/${a.id}/summary?gameVersion=27&period=bad`, { token, status: 400 });
+await call(`/api/v1/careers/${a.id}/summary?gameVersion=27`, { token, status: 404 });
+await call(`/api/v1/careers/${a.id}/watch?gameVersion=27`, {
+    token,
+    body: { playerId: 1, watched: true },
+    status: 404,
+});
 let detail = await call(`/api/v1/player/detail/1?gameVersion=27&careerId=${a.id}`, { token });
 assert.equal(detail.history.length, 3);
 assert.equal(detail.history[0].attributes.acceleration, 70);
@@ -213,14 +210,6 @@ state = (await call('/api/v1/careers?gameVersion=27', { token })).find((c) => c.
 assert.equal(state.name, 'Renamed Academy');
 assert.equal(state.last_error, null);
 assert.equal(state.script_version, '2026.10.17.1');
-await call(`/api/v1/careers/${a.id}/watch?gameVersion=27`, { token, body: { playerId: 1, watched: true } });
-assert.equal((await call(`/api/v1/careers/${a.id}/summary?gameVersion=27`, { token })).players[0].watched, true);
-assert.equal((await call(`/api/v1/careers/${b.id}/summary?gameVersion=27`, { token })).players[0].watched, false);
-await call(`/api/v1/careers/${a.id}/watch?gameVersion=27`, {
-    token,
-    body: { playerId: 999, watched: true },
-    status: 404,
-});
 await call(`/api/v1/careers/${a.id}?gameVersion=26`, { token, body: { name: 'Cross version' }, status: 404 });
 await call('/api/v1/careers?gameVersion=27', { token, body: { name: ' ' }, status: 400 });
 await call('/api/v1/careers?gameVersion=27', { status: 401 });
@@ -228,7 +217,6 @@ const otherEmail = `other_career_${suffix}@example.test`;
 await call('/api/v1/user/register', { body: { email: otherEmail, password, confirmPassword: password } });
 const otherToken = (await call('/api/v1/user/login', { body: { email: otherEmail, password } })).data.token;
 for (const path of [
-    `/api/v1/careers/${a.id}/summary?gameVersion=27`,
     `/api/v1/player?gameVersion=27&careerId=${a.id}`,
     `/api/v1/notification?gameVersion=27&careerId=${a.id}`,
 ])
@@ -253,9 +241,7 @@ assert.match(
 assert.equal((await call('/api/v1/careers?gameVersion=27', { token })).find((c) => c.id === b.id).last_error, null);
 await upload(a.id, [player(1, '2026-10-24', 72)]);
 await call('/api/v1/careers?gameVersion=27', { token, body: null, status: 400 });
-await call(`/api/v1/careers/${a.id}/watch?gameVersion=27`, { token, body: [], status: 400 });
 await upload(b.id, [player(1, '2025-01-08', 38, { playerStyles: null })]);
-assert.equal((await call(`/api/v1/careers/${b.id}/summary?gameVersion=27`, { token })).players[0].overallChange, -2);
 const unknownStyle = await call(`/api/v1/player/detail/1?gameVersion=27&careerId=${b.id}`, { token });
 assert.equal(unknownStyle.history.at(-1).attributes.play_styles, null, 'Missing styles remain unobserved in history');
 assert.deepEqual(unknownStyle.thisPlayer.playStylesList, ['Technical'], 'Current last-known styles remain compatible');
@@ -267,5 +253,5 @@ if (process.env.TEST_SESSION_FILE)
         { mode: 0o600 },
     );
 console.log(
-    'PASS: durable batched snapshots, original dates, per-item failure isolation, receipt replay/digest conflicts/atomic rollback, duplicate alert prevention; legacy compatibility, career/account/version boundaries, date protection, archive/restore, history, watchlists and sync state.',
+    'PASS: durable batched snapshots, original dates, per-item failure isolation, receipt replay/digest conflicts/atomic rollback, duplicate alert prevention; legacy compatibility, career/account/version boundaries, date protection, archive/restore, history and sync state.',
 );

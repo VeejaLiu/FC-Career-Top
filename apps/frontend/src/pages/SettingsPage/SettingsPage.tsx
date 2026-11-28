@@ -1,10 +1,65 @@
-import { Button } from '@douyinfe/semi-ui';
+import { IconChevronDown, IconTick } from '@douyinfe/semi-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LocaleConsumer, Notification, Switch } from '@douyinfe/semi-ui';
+import {
+  Button,
+  LocaleConsumer,
+  Notification,
+  Switch,
+} from '@douyinfe/semi-ui';
 import { UserApis } from '../../service/UserApis';
+import {
+  currentLanguage,
+  LANGUAGE_LOCAL_STORAGE_KEY,
+} from '../../common/language';
+import { languageOptions } from '../../common/language-options';
 import ApiSecretKeyComponent from './ApiSecretKeyComponent';
 import AccountSettingComponent from './AccountSettingComponent';
 import './SettingsPage.css';
+
+function LanguageSettings() {
+  const selected = currentLanguage();
+  const current = languageOptions.find((option) => option.key === selected);
+  return (
+    <LocaleConsumer componentName="Navbar">
+      {(copy: { Language: string }) => (
+        <details className="settings-section settings-language">
+          <summary className="settings-language-summary">
+            <span>{copy.Language}</span>
+            <span className="settings-language-current" lang={current?.tag}>
+              {current?.label}
+            </span>
+            <IconChevronDown aria-hidden="true" />
+          </summary>
+          <div className="settings-language-options">
+            {languageOptions.map((option) => (
+              <Button
+                key={option.key}
+                htmlType="button"
+                className="settings-language-option"
+                theme="borderless"
+                type="tertiary"
+                aria-pressed={option.key === selected}
+                onClick={() => {
+                  if (option.key === selected) return;
+                  localStorage.setItem(LANGUAGE_LOCAL_STORAGE_KEY, option.key);
+                  window.location.reload();
+                }}
+              >
+                <img
+                  className="settings-language-flag"
+                  src={option.icon}
+                  alt=""
+                />
+                <span lang={option.tag}>{option.label}</span>
+                {option.key === selected && <IconTick aria-hidden="true" />}
+              </Button>
+            ))}
+          </div>
+        </details>
+      )}
+    </LocaleConsumer>
+  );
+}
 
 function SettingsContent({ copy }: { copy: any }) {
   const [settings, setSettings] =
@@ -67,6 +122,7 @@ function SettingsContent({ copy }: { copy: any }) {
         <p>{copy.SettingsDescription}</p>
       </header>
       <AccountSettingComponent localeData={copy} />
+      <LanguageSettings />
       <section
         className="settings-section"
         aria-labelledby="notifications-heading"

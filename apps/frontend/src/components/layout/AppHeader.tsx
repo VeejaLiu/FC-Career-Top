@@ -12,17 +12,11 @@ import {
   IconBell,
   IconExit,
   IconSetting,
-  IconTick,
 } from '@douyinfe/semi-icons';
 import {
   getDefaultGameVersion,
   removeDefaultGameVersion,
 } from '../../common/common';
-import {
-  LANGUAGE_LOCAL_STORAGE_KEY,
-  normalizeLanguage,
-} from '../../common/language';
-import { languageOptions } from '../../common/language-options';
 import { PlayerApis } from '../../service/PlayerApis';
 import { UserApis } from '../../service/UserApis';
 import { NotificationApis } from '../../service/NotificationApis';
@@ -67,8 +61,8 @@ function GameVersionSwitcher() {
             } else {
               setSwitching(false);
               Notification.error({
-                title: 'Error',
-                content: updated?.message || 'Please try again',
+                title: locale.errorTitle,
+                content: locale.switchError,
               });
             }
           }}
@@ -85,9 +79,6 @@ export function AppHeader() {
   const [username, setUsername] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const currentLanguage = normalizeLanguage(
-    localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY) || navigator.language,
-  );
   const refreshUnread = useCallback(
     async () =>
       setUnreadCount(await NotificationApis.getUnreadNotificationsCount()),
@@ -111,9 +102,11 @@ export function AppHeader() {
       if (active) setUsername(user?.username || '');
     });
     window.addEventListener('fct-notifications-updated', refresh);
+    window.addEventListener('fct-careers-updated', refresh);
     return () => {
       active = false;
       window.removeEventListener('fct-notifications-updated', refresh);
+      window.removeEventListener('fct-careers-updated', refresh);
     };
   }, []);
 
@@ -185,8 +178,8 @@ export function AppHeader() {
                   if (await UserApis.doLogout()) window.location.assign('/');
                   else
                     Notification.error({
-                      title: 'Error',
-                      content: 'Failed to logout, please try again',
+                      title: locale.ErrorTitle,
+                      content: locale.LogoutFailed,
                     });
                 }}
               >
@@ -200,7 +193,7 @@ export function AppHeader() {
                 <Avatar color="light-blue">
                   {username.charAt(0).toUpperCase()}
                 </Avatar>
-                <strong>{username || 'Guest'}</strong>
+                <strong>{username || locale.Guest}</strong>
               </div>
               <Button
                 htmlType="button"
@@ -215,40 +208,6 @@ export function AppHeader() {
                 <IconSetting />
                 {locale.Settings}
               </Button>
-              <section
-                className="account-sheet-languages"
-                aria-label={locale.Language}
-              >
-                <h2>{locale.Language}</h2>
-                {languageOptions.map((option) => (
-                  <Button
-                    key={option.key}
-                    htmlType="button"
-                    className="account-sheet-language"
-                    theme="borderless"
-                    type="tertiary"
-                    aria-pressed={option.key === currentLanguage}
-                    onClick={() => {
-                      if (option.key === currentLanguage) return;
-                      localStorage.setItem(
-                        LANGUAGE_LOCAL_STORAGE_KEY,
-                        option.key,
-                      );
-                      window.location.reload();
-                    }}
-                  >
-                    <img
-                      className="account-language-flag"
-                      src={option.icon}
-                      alt=""
-                    />
-                    <span>{option.label}</span>
-                    {option.key === currentLanguage && (
-                      <IconTick size="small" />
-                    )}
-                  </Button>
-                ))}
-              </section>
             </div>
           </SideSheet>
           <nav className="app-navigation" aria-label="FC Career Top">

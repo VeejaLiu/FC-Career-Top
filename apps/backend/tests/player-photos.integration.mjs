@@ -53,7 +53,7 @@ before(async()=>{
     return o?new Response(o.body,{headers:{'Content-Type':o.type,'Content-Length':String(o.body.byteLength),'x-cos-meta-sha256':o.revision}}):new Response(null,{status:404});
   }}));
   db=await mf.getD1Database('DB');
-  for(const name of (await readdir('db/d1-migrations')).filter(n=>n.endsWith('.sql')&&Number(n.slice(0,4))<=14).sort()){
+  for(const name of (await readdir('db/d1-migrations')).filter(n=>n.endsWith('.sql')).sort()){
     const sql=(await readFile('db/d1-migrations/'+name,'utf8')).replace(/^--.*$/gm,'').split(';').map(s=>s.replaceAll('\n',' ').trim()).filter(Boolean).join(';\n')+';';
     await db.exec(sql);
   }

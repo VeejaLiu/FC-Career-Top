@@ -1,5 +1,7 @@
 export default {
   LoginComponent: {
+    language: '语言',
+    videoPlayer: 'YouTube 视频播放器',
     uploadKeyAsPassword:
       '这看起来是上传密钥。请使用账号密码，或选择 Google 登录。',
     capsLockWarning: '大写锁定已开启',
@@ -20,6 +22,12 @@ export default {
     registerPrompt: '没有账号？注册',
   },
   RegisterComponent: {
+    successTitle: '注册成功',
+    errorTitle: '注册失败',
+    registerFailed: '无法创建账号，请重试。',
+    emailExists: '此邮箱已有账号，请直接登录。',
+    accountExists: '此邮箱或用户名已被占用。',
+    rateLimited: '尝试次数过多，请稍后重试。',
     title: '开始您的伟大旅程',
     text: '永久免费使用',
     username: '用户名',
@@ -48,12 +56,17 @@ export default {
     registerSuccess: '注册成功！将在3秒后重定向到登录页面',
   },
   WebsiteLogoComponent: {
+    errorTitle: '错误',
+    switchError: '无法切换游戏版本，请重试。',
     title: 'FCT',
     switchVersion: '切换游戏版本',
     current: '当前版本',
   },
   Navbar: {
-    CareerHub: '生涯中心',
+    ErrorTitle: '错误',
+    Guest: '访客',
+    LogoutFailed: '无法退出登录，请重试。',
+    CareerHub: '存档管理',
     Language: '语言',
     MyAccount: '我的',
     PlayersList: '球员',
@@ -68,8 +81,13 @@ export default {
     Hello: '你好， ',
     Logout: '退出登录',
   },
-  AsyncState: { error: '无法加载数据，请检查网络连接后重试。', retry: '重试' },
+  AsyncState: {
+    loading: '正在加载…',
+    error: '无法加载数据，请检查网络连接后重试。',
+    retry: '重试',
+  },
   NoDataComponent: {
+    message: '暂无数据，请前往「{guide}」完成设置。',
     prefix: '暂无数据哦。请前往',
     getStartedPage: '快速开始',
     suffix: '开启您的精彩旅程',
@@ -156,9 +174,6 @@ export default {
       MOTM: '全场最佳',
       SeasonNote:
         '统计来自 Live Editor 的当前赛季接口；部分字段和赛事可能不完整，不会用估算值补齐。',
-      AllCapturedData: '完整游戏采集资料',
-      RawNote:
-        '新字段与尚未确认含义的字段以原始游戏编号保留。可用状态标明编辑器实际返回了哪些数据。',
       GameCode: '游戏编号',
       Lean: '偏瘦',
       Normal: '标准',
@@ -178,6 +193,9 @@ export default {
       Weight: '体重',
       AttackingWorkRate: '进攻效率',
       DefensiveWorkRate: '防守效率',
+      PlayerName: '姓名',
+      OverallRating: '总评',
+      Potential: '潜力',
     },
     Attributes: {
       Pace: '速度',

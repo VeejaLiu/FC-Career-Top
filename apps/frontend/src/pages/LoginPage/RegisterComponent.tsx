@@ -12,6 +12,28 @@ import { useState } from 'react';
 import styles from './LoginOrRegisterPage.module.scss';
 import logo from '../../assets/image/logo.svg';
 import { IconHelpCircleStroked } from '@douyinfe/semi-icons';
+import type english from '../../locales/en_GB';
+
+type RegisterCopy = (typeof english)['RegisterComponent'];
+
+function registrationError(message: unknown, copy: RegisterCopy): string {
+  if (typeof message !== 'string') return copy.registerFailed;
+  if (message === 'Email already exists') return copy.emailExists;
+  if (message === 'Username or email already exists') return copy.accountExists;
+  if (message === 'Too many attempts. Please try again later.') {
+    return copy.rateLimited;
+  }
+  if (
+    /^A valid email address is required|^Invalid email address|^Email must be a valid email/i.test(
+      message,
+    )
+  ) {
+    return copy.invalidEmail;
+  }
+  if (message.startsWith('Password must')) return copy.passwordError;
+  if (message.startsWith('Invalid username')) return copy.invalidUsername;
+  return copy.registerFailed;
+}
 
 export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
   const [registerEmail, setRegisterEmail] = useState('');
@@ -20,7 +42,7 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
   const [errorMessage, setErrorMessage] = useState(' ');
   const [submitting, setSubmitting] = useState(false);
 
-  async function doRegister(localeData: any) {
+  async function doRegister(localeData: RegisterCopy) {
     if (submitting) return;
     const element = document.getElementById(
       'sign-up-form',
@@ -69,7 +91,7 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
     if (response.success) {
       Notification.success({
         position: 'top',
-        title: 'Welcome!!!',
+        title: localeData.successTitle,
         content: localeData.registerSuccess,
         duration: 3,
       });
@@ -79,8 +101,8 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
     } else {
       Notification.error({
         position: 'top',
-        title: 'Error',
-        content: response.message,
+        title: localeData.errorTitle,
+        content: registrationError(response.message, localeData),
         duration: 10,
       });
     }
@@ -88,11 +110,11 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
 
   return (
     <LocaleConsumer componentName={'RegisterComponent'}>
-      {(localeData: any, localeCode: string, dateFnsLocale: any) => (
+      {(localeData: RegisterCopy) => (
         <Space vertical className={styles.loginOrRegister}>
           <div className={styles.header}>
             <div className={styles.logo}>
-              <img width={100} height={100} src={logo} alt={'FCT logo'} />
+              <img width={100} height={100} src={logo} alt="FC Career Top" />
             </div>
             <div className={styles.titles}>
               <div className={styles.title}>{localeData.title}</div>

@@ -1,5 +1,7 @@
 export default {
   LoginComponent: {
+    language: 'Langue',
+    videoPlayer: 'Lecteur vidéo YouTube',
     uploadKeyAsPassword:
       'Cela ressemble à une clé d’envoi. Utilisez votre mot de passe ou Google.',
     capsLockWarning: 'Verr. Maj est activé',
@@ -21,6 +23,12 @@ export default {
     registerPrompt: 'Pas encore de compte ? Inscrivez-vous',
   },
   RegisterComponent: {
+    successTitle: 'Compte créé',
+    errorTitle: 'Échec de l’inscription',
+    registerFailed: 'Impossible de créer votre compte. Réessayez.',
+    emailExists: 'Cette adresse est déjà associée à un compte. Connectez-vous pour continuer.',
+    accountExists: 'Cette adresse e-mail ou ce nom d’utilisateur est déjà utilisé.',
+    rateLimited: 'Trop de tentatives. Réessayez plus tard.',
     title: 'Commencez votre formidable aventure',
     text: 'Gratuit à vie',
     username: "Nom d'utilisateur",
@@ -52,12 +60,17 @@ export default {
       'Inscription réussie ! Vous serez redirigé vers la page de connexion dans 3 secondes',
   },
   WebsiteLogoComponent: {
+    errorTitle: 'Erreur',
+    switchError: 'Impossible de changer de version du jeu. Réessayez.',
     title: 'FCT',
     switchVersion: 'Changer de version du jeu',
     current: 'Actuel',
   },
   Navbar: {
-    CareerHub: 'Carrière',
+    ErrorTitle: 'Erreur',
+    Guest: 'Invité',
+    LogoutFailed: 'Impossible de vous déconnecter. Réessayez.',
+    CareerHub: 'Gestion des sauvegardes',
     Language: 'Langue',
     MyAccount: 'Mon compte',
     PlayersList: 'Joueurs',
@@ -73,11 +86,13 @@ export default {
     Logout: 'Déconnexion',
   },
   AsyncState: {
+    loading: 'Chargement…',
     error:
       'Impossible de charger les données. Vérifiez votre connexion et réessayez.',
     retry: 'Réessayer',
   },
   NoDataComponent: {
+    message: 'Aucune donnée pour le moment. Consultez le {guide} pour commencer.',
     prefix: 'Rien à afficher pour le moment. Visitez notre page',
     getStartedPage: 'Commencer',
     suffix: 'pour débuter votre aventure.',
@@ -175,9 +190,6 @@ export default {
       MOTM: 'Joueur du match',
       SeasonNote:
         'Les statistiques proviennent de l’API de saison de Live Editor. Certains champs ou compétitions peuvent être incomplets ; aucune valeur n’est estimée.',
-      AllCapturedData: 'Toutes les données enregistrées',
-      RawNote:
-        'Les champs nouveaux ou inconnus sont conservés avec leurs identifiants du jeu. Les indicateurs précisent les sources disponibles.',
       GameCode: 'ID du jeu',
       Lean: 'Mince',
       Normal: 'Normale',

@@ -44,7 +44,8 @@ nav a:hover {
   color: inherit;
 }
 
-.breadcrumb a {
+.breadcrumb a,
+.language-menu a {
   margin: 0;
   color: inherit;
 }

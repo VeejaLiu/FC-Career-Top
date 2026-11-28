@@ -57,12 +57,6 @@
   width: 100%;
   min-height: 40px;
 }
-.account-language-flag {
-  display: block;
-  width: 20px;
-  height: 16px;
-  object-fit: contain;
-}
 .app-header-actions {
   grid-area: actions;
   margin: max(8px, env(safe-area-inset-top))
@@ -325,8 +319,7 @@ a:focus-visible {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.account-sheet-action,
-.account-sheet-language {
+.account-sheet-action {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -341,36 +334,10 @@ a:focus-visible {
   text-align: left;
   cursor: pointer;
 }
-.account-sheet-action:hover,
-.account-sheet-language:hover {
+.account-sheet-action:hover {
   background: var(--semi-color-fill-0);
 }
-.account-sheet-languages {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--semi-color-border);
-}
-.account-sheet-languages h2 {
-  margin: 0 12px 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--semi-color-text-2);
-}
-.account-sheet-language span {
-  flex: 1;
-  min-width: 0;
-}
-.account-sheet-language[aria-pressed='true'] {
-  background: var(--semi-color-fill-0);
-  font-weight: 600;
-}
-.account-sheet-language .semi-icon {
-  flex: none;
-  color: var(--app-accent);
-}
-
-.account-sheet-action > .semi-button-content,
-.account-sheet-language > .semi-button-content {
+.account-sheet-action > .semi-button-content {
   display: flex;
   align-items: center;
   justify-content: flex-start;

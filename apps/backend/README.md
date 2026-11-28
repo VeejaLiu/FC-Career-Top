@@ -32,7 +32,8 @@ per 5 minutes; at most 20 attempts per hour survive re-execution in the same Lua
 Reporting failures suppress all further attempts for 5 minutes and never recurse.
 Since script `2026.11.02.2`, uploads use a local persistent outbox instead of timed
 retries. The initial/load/weekly trigger collects and persists data, then sends
-one batch of at most four snapshots / 1 MB with a **2000 ms** network timeout.
+one batch of at most four snapshots / 1 MB. As of script `2026.11.07.1`, each
+upload has a **20-second** network timeout.
 No extra upload or diagnostic request follows a transport/acknowledgment failure.
 Native HTTP remains synchronous; legacy curl can still show its existing command
 window. Retry-After seconds/HTTP dates postpone eligible future normal uploads.

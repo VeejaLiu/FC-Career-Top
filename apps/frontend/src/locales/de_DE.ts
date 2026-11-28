@@ -1,5 +1,7 @@
 export default {
   LoginComponent: {
+    language: 'Sprache',
+    videoPlayer: 'YouTube-Videoplayer',
     uploadKeyAsPassword:
       'Dies scheint ein Upload-Schlüssel zu sein. Verwende dein Passwort oder Google.',
     capsLockWarning: 'Feststelltaste ist aktiv',
@@ -21,6 +23,12 @@ export default {
     registerPrompt: 'Noch kein Konto? Registrieren',
   },
   RegisterComponent: {
+    successTitle: 'Konto erstellt',
+    errorTitle: 'Registrierung fehlgeschlagen',
+    registerFailed: 'Dein Konto konnte nicht erstellt werden. Bitte versuche es erneut.',
+    emailExists: 'Zu dieser E-Mail-Adresse gibt es bereits ein Konto. Melde dich an, um fortzufahren.',
+    accountExists: 'Diese E-Mail-Adresse oder dieser Benutzername wird bereits verwendet.',
+    rateLimited: 'Zu viele Versuche. Bitte versuche es später erneut.',
     title: 'Beginne deine große Reise',
     text: 'Für immer kostenlos',
     username: 'Benutzername',
@@ -52,12 +60,17 @@ export default {
       'Registrierung erfolgreich! Du wirst in 3 Sekunden zur Anmeldeseite weitergeleitet',
   },
   WebsiteLogoComponent: {
+    errorTitle: 'Fehler',
+    switchError: 'Die Spielversion konnte nicht geändert werden. Versuche es erneut.',
     title: 'FCT',
     switchVersion: 'Spielversion wechseln',
     current: 'Aktuell',
   },
   Navbar: {
-    CareerHub: 'Karriere',
+    ErrorTitle: 'Fehler',
+    Guest: 'Gast',
+    LogoutFailed: 'Abmeldung fehlgeschlagen. Versuche es erneut.',
+    CareerHub: 'Spielstände verwalten',
     Language: 'Sprache',
     MyAccount: 'Mein Konto',
     PlayersList: 'Spieler',
@@ -73,11 +86,13 @@ export default {
     Logout: 'Abmelden',
   },
   AsyncState: {
+    loading: 'Wird geladen…',
     error:
       'Daten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.',
     retry: 'Erneut versuchen',
   },
   NoDataComponent: {
+    message: 'Noch keine Daten. Öffne {guide}, um loszulegen.',
     prefix: 'Noch nichts anzuzeigen. Besuche unsere',
     getStartedPage: 'Loslegen',
     suffix: 'Seite, um deine Reise zu beginnen.',
@@ -175,9 +190,6 @@ export default {
       MOTM: 'Spieler des Spiels',
       SeasonNote:
         'Die Statistiken stammen aus der Saison-API von Live Editor. Einige Felder oder Wettbewerbe können unvollständig sein; Werte werden nicht geschätzt.',
-      AllCapturedData: 'Alle erfassten Spieldaten',
-      RawNote:
-        'Neue oder unbekannte Felder bleiben mit ihren Spiel-IDs erhalten. Verfügbarkeitsangaben zeigen die vom Editor gelieferten Quellen.',
       GameCode: 'Spiel-ID',
       Lean: 'Schlank',
       Normal: 'Normal',

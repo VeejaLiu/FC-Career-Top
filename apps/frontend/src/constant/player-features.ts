@@ -1,4 +1,5 @@
 import type { GameVersion } from './game-versions';
+import { featureNames, roleNames } from './player-feature-translations';
 
 // Compared against the original SoFIFA player/customize pages on 2026-10-10.
 // The reference combined mask has a 30-item first segment for FC 24/25 and
@@ -217,7 +218,7 @@ export function roleLabel(
   if (!label) return null;
   const [position, ...parts] = label.split(' ');
   const translated =
-    language === 'zh' ? ROLE_NAMES_ZH[parts.join(' ')] : undefined;
+    (language === 'zh' ? ROLE_NAMES_ZH : roleNames[language ?? ''])?.[parts.join(' ')];
   return `${translated ? `${position} ${translated}` : label} ${code > 100 ? '++' : '+'}`;
 }
 
@@ -279,6 +280,6 @@ export function featureLabel(id: string, language?: string): string {
   const label =
     language === 'zh_CN' || language === 'zh'
       ? FEATURE_NAMES_ZH[base]
-      : undefined;
+      : featureNames[language ?? '']?.[base];
   return `${label || base.replace(/_/g, ' ')}${plus ? '+' : ''}`;
 }
