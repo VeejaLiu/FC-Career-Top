@@ -1,3 +1,4 @@
+import { appearanceChangeEvent, isDarkAppearance } from '../../common/appearance';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@douyinfe/semi-ui';
 import axios from 'axios';
@@ -123,6 +124,7 @@ export function GoogleLoginComponent({
     let retryTimer: number | undefined;
     let renderTimer: number | undefined;
     let retries = 0;
+    let removeThemeListener: (() => void) | undefined;
     const controller = new AbortController();
     setReady(false);
     setLoading(true);
@@ -153,15 +155,18 @@ export function GoogleLoginComponent({
         });
         const element = button.current;
         let renderedWidth = 0;
+        let renderedTheme: string | undefined;
         const render = () => {
           if (cancelled) return;
           const width = Math.max(120, Math.min(400, element.clientWidth));
-          if (width === renderedWidth) return;
+          const theme = isDarkAppearance() ? 'outline_dark' : 'outline';
+          if (width === renderedWidth && theme === renderedTheme) return;
           renderedWidth = width;
+          renderedTheme = theme;
           element.replaceChildren();
           google.renderButton(element, {
             type: 'standard',
-            theme: 'outline',
+            theme,
             size: 'large',
             text: 'continue_with',
             width,
@@ -180,6 +185,7 @@ export function GoogleLoginComponent({
         renderTimer = window.setTimeout(() => {
           buttonObserver?.disconnect();
           observer?.disconnect();
+          removeThemeListener?.();
           element.replaceChildren();
           setLoading(false);
           if (linkAccount) setError(copy.unavailable);
@@ -188,6 +194,8 @@ export function GoogleLoginComponent({
         checkButton();
         observer = new ResizeObserver(render);
         observer.observe(element);
+        window.addEventListener(appearanceChangeEvent, render);
+        removeThemeListener = () => window.removeEventListener(appearanceChangeEvent, render);
       } catch (failure) {
         if (cancelled) return;
         window.clearTimeout(renderTimer);
@@ -211,6 +219,7 @@ export function GoogleLoginComponent({
       window.clearTimeout(renderTimer);
       observer?.disconnect();
       buttonObserver?.disconnect();
+      removeThemeListener?.();
     };
   }, [attempt, buttonLocale, copy.unavailable, linkAccount, signIn]);
 
@@ -238,17 +247,20 @@ export function GoogleLoginComponent({
 
 export function AuthPolicyLinks() {
   const copy = googleCopy();
+  const language = currentLanguage();
+  const localePrefix = language === 'en' ? '' : `/${language === 'zh' ? 'zh-cn' : language.toLowerCase()}`;
+  const website = `https://www.fccareer.top${localePrefix}`;
   return (
     <div className="auth-policy-links">
       <a
-        href="https://www.fccareer.top/privacy"
+        href={`${website}/privacy`}
         target="_blank"
         rel="noopener noreferrer"
       >
         {copy.privacy}
       </a>
       <a
-        href="https://www.fccareer.top/terms"
+        href={`${website}/terms`}
         target="_blank"
         rel="noopener noreferrer"
       >

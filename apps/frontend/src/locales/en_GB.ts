@@ -261,6 +261,10 @@ export default {
   },
 
   SettingsPage: {
+    Appearance: 'Appearance',
+    AppearanceSystem: 'System',
+    AppearanceLight: 'Light',
+    AppearanceDark: 'Dark',
     ShowKey: 'Show key',
     HideKey: 'Hide key',
     SettingsDescription:
@@ -271,6 +275,7 @@ export default {
     GoogleConnectedDescription:
       'Google is connected. You can use it to sign in.',
     GoogleConnectDescription: 'Connect Google for a simpler sign-in.',
+    LoginMethods: 'Sign-in methods',
     PasswordLogin: 'Password sign-in',
     PasswordDescription: 'Use your email and password to sign in.',
     GoogleOnlyDescription: 'This account uses Google. No password is needed.',

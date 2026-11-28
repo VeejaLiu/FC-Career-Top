@@ -255,6 +255,10 @@ export default {
     },
   },
   SettingsPage: {
+    Appearance: 'Apariencia',
+    AppearanceSystem: 'Seguir el sistema',
+    AppearanceLight: 'Claro',
+    AppearanceDark: 'Oscuro',
     ShowKey: 'Mostrar clave',
     HideKey: 'Ocultar clave',
     SettingsDescription:
@@ -266,6 +270,7 @@ export default {
       'Google está conectado. Puedes usarlo para iniciar sesión.',
     GoogleConnectDescription:
       'Conecte Google para iniciar sesión más fácilmente.',
+    LoginMethods: 'Métodos de inicio de sesión',
     PasswordLogin: 'Inicio de sesión con contraseña',
     PasswordDescription:
       'Utilice su correo electrónico y contraseña para iniciar sesión.',

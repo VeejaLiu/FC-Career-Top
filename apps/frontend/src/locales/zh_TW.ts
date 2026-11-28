@@ -244,6 +244,10 @@ export default {
     },
   },
   SettingsPage: {
+    Appearance: '外觀',
+    AppearanceSystem: '跟隨系統',
+    AppearanceLight: '淺色',
+    AppearanceDark: '深色',
     ShowKey: '顯示金鑰',
     HideKey: '隱藏金鑰',
     SettingsDescription: '管理帳號、登入方式和通知。',
@@ -252,6 +256,7 @@ export default {
     GoogleNotConnected: '尚未連結',
     GoogleConnectedDescription: 'Google 已連線。您可以使用它來登入。',
     GoogleConnectDescription: '連接 Google 以簡化登入。',
+    LoginMethods: '登入方式',
     PasswordLogin: '密碼登入',
     PasswordDescription: '使用您的電子郵件和密碼登入。',
     GoogleOnlyDescription: '此帳號使用Google。不需要密碼。',

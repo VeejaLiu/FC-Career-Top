@@ -250,6 +250,10 @@ export default {
     },
   },
   SettingsPage: {
+    Appearance: '모양',
+    AppearanceSystem: '시스템 설정 따르기',
+    AppearanceLight: '라이트',
+    AppearanceDark: '다크',
     ShowKey: '키 표시',
     HideKey: '키 숨기기',
     SettingsDescription: '계정, 로그인 방법, 알림을 관리하세요.',
@@ -259,6 +263,7 @@ export default {
     GoogleConnectedDescription:
       'Google가 연결되었습니다. 이를 사용하여 로그인할 수 있습니다.',
     GoogleConnectDescription: '더 간단한 로그인을 위해 Google를 연결하세요.',
+    LoginMethods: '로그인 방법',
     PasswordLogin: '비밀번호 로그인',
     PasswordDescription: '이메일과 비밀번호를 사용하여 로그인하세요.',
     GoogleOnlyDescription:

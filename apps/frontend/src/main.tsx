@@ -6,6 +6,8 @@ import { BrowserRouter } from 'react-router-dom';
 import { Auth } from './components/Auth.tsx';
 import './theme.css';
 
+import './common/appearance';
+
 const generations = new WeakMap<object, string | null>();
 axios.interceptors.request.use((config) => { generations.set(config, localStorage.getItem('fct-session-generation')); return config; });
 axios.interceptors.response.use(undefined, (error) => {

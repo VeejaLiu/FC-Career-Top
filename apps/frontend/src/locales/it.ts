@@ -254,6 +254,10 @@ export default {
     },
   },
   SettingsPage: {
+    Appearance: 'Aspetto',
+    AppearanceSystem: 'Segui il sistema',
+    AppearanceLight: 'Chiaro',
+    AppearanceDark: 'Scuro',
     ShowKey: 'Mostra chiave',
     HideKey: 'Nascondi chiave',
     SettingsDescription: 'Gestisci account, metodi di accesso e notifiche.',
@@ -262,6 +266,7 @@ export default {
     GoogleNotConnected: 'Scollegato',
     GoogleConnectedDescription: 'Google è collegato. Puoi usarlo per accedere.',
     GoogleConnectDescription: 'Connetti Google per un accesso più semplice.',
+    LoginMethods: 'Metodi di accesso',
     PasswordLogin: 'Accesso tramite password',
     PasswordDescription: 'Usa la tua email e la password per accedere.',
     GoogleOnlyDescription:

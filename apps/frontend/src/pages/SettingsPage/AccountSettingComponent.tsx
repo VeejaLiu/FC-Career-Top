@@ -1,3 +1,4 @@
+import { IconChevronDown } from '@douyinfe/semi-icons';
 import { Button } from '@douyinfe/semi-ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -24,7 +25,6 @@ export default function AccountSettingComponent({
     <section className="settings-section" aria-labelledby="account-heading">
       <div className="settings-section-heading">
         <h2 id="account-heading">{copy.AccountInfo}</h2>
-        <p>{copy.AccountDescription}</p>
       </div>
       {loading ? (
         <p className="settings-loading" role="status">
@@ -54,46 +54,52 @@ export default function AccountSettingComponent({
               <dd>{account.email}</dd>
             </div>
           </dl>
-          <div className="settings-method-row">
-            <div className="settings-method-name">
-              <strong>Google</strong>
-              <p>
+          <details className="settings-login-methods">
+            <summary className="settings-language-summary">
+              <span>{copy.LoginMethods}</span>
+              <IconChevronDown aria-hidden="true" />
+            </summary>
+            <div className="settings-method-row settings-google-method">
+              <div className="settings-method-name">
+                <strong>Google</strong>
+                <p>
+                  {account.googleLoginEnabled
+                    ? copy.GoogleConnectedDescription
+                    : copy.GoogleConnectDescription}
+                </p>
+              </div>
+              <span
+                className={`settings-status${account.googleLoginEnabled ? ' settings-status-active' : ''}`}
+              >
+                <span aria-hidden="true" />
                 {account.googleLoginEnabled
-                  ? copy.GoogleConnectedDescription
-                  : copy.GoogleConnectDescription}
-              </p>
+                  ? copy.GoogleConnected
+                  : copy.GoogleNotConnected}
+              </span>
+              {!account.googleLoginEnabled && (
+                <div className="settings-google-connect">
+                  <GoogleLoginComponent linkAccount />
+                </div>
+              )}
             </div>
-            <span
-              className={`settings-status${account.googleLoginEnabled ? ' settings-status-active' : ''}`}
-            >
-              <span aria-hidden="true" />
-              {account.googleLoginEnabled
-                ? copy.GoogleConnected
-                : copy.GoogleNotConnected}
-            </span>
-          </div>
-          {!account.googleLoginEnabled && (
-            <div className="settings-google-connect">
-              <GoogleLoginComponent linkAccount />
+            <div className="settings-method-row">
+              <div className="settings-method-name">
+                <strong>{copy.PasswordLogin}</strong>
+                <p>
+                  {account.emailLoginEnabled
+                    ? copy.PasswordDescription
+                    : copy.GoogleOnlyDescription}
+                </p>
+              </div>
+              {account.emailLoginEnabled ? (
+                <Link className="settings-button" to="/settings/password">
+                  {copy.AccountChangePassword}
+                </Link>
+              ) : (
+                <span className="settings-status">{copy.NotEnabled}</span>
+              )}
             </div>
-          )}
-          <div className="settings-method-row">
-            <div className="settings-method-name">
-              <strong>{copy.PasswordLogin}</strong>
-              <p>
-                {account.emailLoginEnabled
-                  ? copy.PasswordDescription
-                  : copy.GoogleOnlyDescription}
-              </p>
-            </div>
-            {account.emailLoginEnabled ? (
-              <Link className="settings-button" to="/settings/password">
-                {copy.AccountChangePassword}
-              </Link>
-            ) : (
-              <span className="settings-status">{copy.NotEnabled}</span>
-            )}
-          </div>
+          </details>
         </>
       )}
     </section>

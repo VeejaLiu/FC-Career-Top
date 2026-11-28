@@ -4,8 +4,8 @@ import { localizedPath, translator, type SiteLocale } from '@/lib/i18n';
 import { legalPageCopy } from '@/lib/i18n/legal';
 import Breadcrumbs from './Breadcrumbs';
 
-const ownerAddress = 'support@fccareer.top';
 const supportAddress = 'support@fccareer.top';
+const companyWebsite = 'https://hezeyingtao.com/';
 const projectRepository = 'VeejaLiu/FC-Career-Top';
 const discordUrl = 'https://discord.gg/aKfWAtbJ8F';
 
@@ -20,26 +20,51 @@ function interpolate(text: string, marker: string, element: ReactNode) {
   );
 }
 
-const ownerLink = (
-  <a className="underline" href={`mailto:${ownerAddress}`}>
-    {ownerAddress}
+const supportLink = (
+  <a className="underline" href={`mailto:${supportAddress}`}>
+    {supportAddress}
   </a>
 );
 
 function LegalArticle({
   title,
-  updated,
+  locale,
   children,
 }: {
   title: string;
-  updated: string;
+  locale: SiteLocale;
   children: ReactNode;
 }) {
+  const copy = legalPageCopy(locale);
+  const companyName =
+    locale === 'zh-CN' || locale === 'zh-TW'
+      ? '菏泽樱桃软件科技有限公司'
+      : 'Heze Cherry Software Technology Co., Ltd.';
+  const effectiveDate = '2026-11-28';
+  const dateLabel = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(effectiveDate));
   return (
     <article className="container max-w-3xl mx-auto px-2 sm:px-4 py-8 leading-relaxed">
       <h1 className="text-3xl font-bold mb-4">{title}</h1>
-      <p className="mb-6">{updated}</p>
+      <p className="mb-3">
+        {interpolate(
+          copy.legalOperator,
+          '{company}',
+          <a className="underline" href={companyWebsite}>
+            {companyName}
+          </a>,
+        )}
+      </p>
       {children}
+      <p className="mt-6">
+        {interpolate(
+          copy.legalEffective,
+          '{date}',
+          <time dateTime={effectiveDate}>{dateLabel}</time>,
+        )}
+      </p>
     </article>
   );
 }
@@ -62,9 +87,9 @@ function LegalSection({
 export function PrivacyContent({ locale }: { locale: SiteLocale }) {
   const copy = legalPageCopy(locale);
   return (
-    <LegalArticle title={copy.privacyTitle} updated={copy.privacyUpdated}>
+    <LegalArticle title={copy.privacyTitle} locale={locale}>
       <p className="mb-6">
-        {interpolate(copy.privacyIntroduction, '{owner}', ownerLink)}
+        {interpolate(copy.privacyIntroduction, '{support}', supportLink)}
       </p>
       <LegalSection title={copy.privacyCollectedHeading}>
         <p>{copy.privacyAccountData}</p>
@@ -81,7 +106,7 @@ export function PrivacyContent({ locale }: { locale: SiteLocale }) {
         <p>{copy.privacyProviders}</p>
       </LegalSection>
       <LegalSection title={copy.privacyRetentionHeading}>
-        <p>{copy.privacyRetention}</p>
+        <p>{interpolate(copy.privacyRetention, '{support}', supportLink)}</p>
       </LegalSection>
       <LegalSection title={copy.privacySecurityHeading}>
         <p>{copy.privacySecurity}</p>
@@ -93,7 +118,7 @@ export function PrivacyContent({ locale }: { locale: SiteLocale }) {
 export function TermsContent({ locale }: { locale: SiteLocale }) {
   const copy = legalPageCopy(locale);
   return (
-    <LegalArticle title={copy.termsTitle} updated={copy.termsUpdated}>
+    <LegalArticle title={copy.termsTitle} locale={locale}>
       <p>{copy.termsIntroduction}</p>
       <LegalSection title={copy.termsAccountHeading}>
         <p>
@@ -116,7 +141,7 @@ export function TermsContent({ locale }: { locale: SiteLocale }) {
         <p>{copy.termsAvailability}</p>
       </LegalSection>
       <LegalSection title={copy.termsContactHeading}>
-        <p>{interpolate(copy.termsContact, '{owner}', ownerLink)}</p>
+        <p>{interpolate(copy.termsContact, '{support}', supportLink)}</p>
       </LegalSection>
     </LegalArticle>
   );

@@ -264,6 +264,10 @@ export default {
   },
 
   SettingsPage: {
+    Appearance: 'Apparence',
+    AppearanceSystem: 'Suivre le système',
+    AppearanceLight: 'Clair',
+    AppearanceDark: 'Sombre',
     ShowKey: 'Afficher la clé',
     HideKey: 'Masquer la clé',
     SettingsDescription:
@@ -275,6 +279,7 @@ export default {
     GoogleConnectedDescription:
       'Google est associé. Vous pouvez vous connecter avec Google.',
     GoogleConnectDescription: 'Associez Google pour vous connecter facilement.',
+    LoginMethods: 'Modes de connexion',
     PasswordLogin: 'Connexion par mot de passe',
     PasswordDescription:
       'Connectez-vous avec votre e-mail et votre mot de passe.',

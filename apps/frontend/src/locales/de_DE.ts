@@ -264,6 +264,10 @@ export default {
   },
 
   SettingsPage: {
+    Appearance: 'Erscheinungsbild',
+    AppearanceSystem: 'Systemeinstellung',
+    AppearanceLight: 'Hell',
+    AppearanceDark: 'Dunkel',
     ShowKey: 'Schlüssel anzeigen',
     HideKey: 'Schlüssel verbergen',
     SettingsDescription:
@@ -274,6 +278,7 @@ export default {
     GoogleConnectedDescription:
       'Google ist verbunden. Du kannst dich damit anmelden.',
     GoogleConnectDescription: 'Verbinde Google für eine einfache Anmeldung.',
+    LoginMethods: 'Anmeldemethoden',
     PasswordLogin: 'Passwort-Anmeldung',
     PasswordDescription: 'Melde dich mit E-Mail und Passwort an.',
     GoogleOnlyDescription:

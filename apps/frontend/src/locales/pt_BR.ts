@@ -253,6 +253,10 @@ export default {
     },
   },
   SettingsPage: {
+    Appearance: 'Aparência',
+    AppearanceSystem: 'Seguir o sistema',
+    AppearanceLight: 'Claro',
+    AppearanceDark: 'Escuro',
     ShowKey: 'Mostrar chave',
     HideKey: 'Ocultar chave',
     SettingsDescription: 'Gerencie sua conta, métodos de login e notificações.',
@@ -262,6 +266,7 @@ export default {
     GoogleConnectedDescription:
       'Google está conectado. Você pode usá-lo para fazer login.',
     GoogleConnectDescription: 'Conecte Google para um login mais simples.',
+    LoginMethods: 'Métodos de login',
     PasswordLogin: 'Login com senha',
     PasswordDescription: 'Use seu e-mail e senha para fazer login.',
     GoogleOnlyDescription: 'Esta conta usa Google. Nenhuma senha é necessária.',

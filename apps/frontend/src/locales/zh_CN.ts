@@ -247,6 +247,10 @@ export default {
     },
   },
   SettingsPage: {
+    Appearance: '外观',
+    AppearanceSystem: '跟随系统',
+    AppearanceLight: '浅色',
+    AppearanceDark: '深色',
     ShowKey: '显示密钥',
     HideKey: '隐藏密钥',
     SettingsDescription: '管理账号、登录方式与通知偏好。',
@@ -255,6 +259,7 @@ export default {
     GoogleNotConnected: '未绑定',
     GoogleConnectedDescription: '已连接，可使用 Google 登录此账号。',
     GoogleConnectDescription: '连接 Google，之后即可直接登录。',
+    LoginMethods: '登录方式',
     PasswordLogin: '密码登录',
     PasswordDescription: '使用邮箱和密码登录此账号。',
     GoogleOnlyDescription: '此账号通过 Google 登录，无需密码。',

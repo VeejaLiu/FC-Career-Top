@@ -259,6 +259,10 @@ export default {
   },
 
   SettingsPage: {
+    Appearance: '外観',
+    AppearanceSystem: 'システムに従う',
+    AppearanceLight: 'ライト',
+    AppearanceDark: 'ダーク',
     ShowKey: 'キーを表示',
     HideKey: 'キーを非表示',
     SettingsDescription: 'アカウント、ログイン方法、通知を管理します。',
@@ -268,6 +272,7 @@ export default {
     GoogleConnectedDescription:
       'Google と連携済みです。Google でログインできます。',
     GoogleConnectDescription: 'Google と連携すると簡単にログインできます。',
+    LoginMethods: 'ログイン方法',
     PasswordLogin: 'パスワードでログイン',
     PasswordDescription: 'メールアドレスとパスワードでログインします。',
     GoogleOnlyDescription: 'Google でログインするため、パスワードは不要です。',

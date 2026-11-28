@@ -70,7 +70,7 @@
 .career-panel.semi-card {
   border: 1px solid var(--semi-color-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--semi-color-bg-0);
   margin: 18px 0;
   min-width: 0;
   box-shadow: 0 4px 18px #203b2603;
@@ -97,7 +97,7 @@
   min-width: 0;
 }
 .career-data-table .semi-table-thead > tr > th {
-  background: #f1f6f3;
+  background: var(--semi-color-fill-0);
 }
 .career-data-table .semi-table-row-cell {
   overflow-wrap: anywhere;
@@ -144,7 +144,7 @@
   color: var(--app-accent);
 }
 .career-negative {
-  color: #b8463c;
+  color: var(--semi-color-danger);
   font-weight: 650;
 }
 .career-page .career-empty {
@@ -158,7 +158,7 @@
   align-items: center;
   gap: 16px;
   padding: 8px 24px;
-  background: #fff;
+  background: var(--semi-color-bg-0);
   border-bottom: 1px solid var(--semi-color-border);
   font-size: 13px;
 }
@@ -172,7 +172,7 @@
   flex-wrap: wrap;
   gap: 14px 24px;
   padding: 16px 20px;
-  background: #fff;
+  background: var(--semi-color-bg-0);
   border: 1px solid var(--semi-color-border);
   border-radius: 12px;
   margin: 0 0 18px;
@@ -233,11 +233,11 @@
   font-weight: 600;
 }
 .career-sync.is-waiting {
-  background: #f2f8f4;
+  background: var(--semi-color-primary-light-default);
 }
 .career-sync.has-error {
-  border-color: #edcf99;
-  background: #fffbf2;
+  border-color: var(--semi-color-warning-light-active);
+  background: var(--semi-color-warning-light-default);
 }
 .career-sync.has-error .career-status-dot {
   background: #bc8020;
@@ -288,7 +288,7 @@
 }
 .player-section-nav a[aria-current='page'],
 .squad-section-nav a[aria-current='page'] {
-  background: #e6f2e9;
+  background: var(--semi-color-primary-light-default);
   color: var(--app-accent);
   font-weight: 600;
 }

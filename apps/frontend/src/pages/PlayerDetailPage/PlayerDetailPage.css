@@ -24,7 +24,7 @@
   height: 44px;
 }
 .player-detail-content {
-  background: #f4f5f5;
+  background: var(--app-page-bg);
 }
 .player-detail-layout {
   display: grid;

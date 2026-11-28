@@ -16,8 +16,14 @@ body {
   --semi-color-success: #20824d;
   --semi-color-success-light-active: #cce4d5;
   --app-accent: #20824d;
-  background: #f7f9f7;
-  color: #202d26;
+  --app-action-bg: #20824d;
+  --app-action-hover: #196a3e;
+  --app-chart-potential: #7753a7;
+  --app-chart-grid: #e7ede9;
+  color-scheme: light;
+  --app-page-bg: #f7f9f7;
+  background: var(--app-page-bg);
+  color: var(--semi-color-text-0);
 }
 button,
 input,
@@ -35,7 +41,7 @@ a:focus-visible,
 input:not(.semi-input):focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #20824d;
+  outline: 2px solid var(--semi-color-focus-border);
   outline-offset: 3px;
 }
 .app-header {
@@ -43,5 +49,56 @@ summary:focus-visible {
   border-bottom: 1px solid var(--semi-color-border);
 }
 .auth-page {
-  background: #fff;
+  background: var(--semi-color-bg-0);
+}
+
+
+body[theme-mode='dark'] {
+  color-scheme: dark;
+  --semi-color-bg-0: #1b2420;
+  --semi-color-bg-1: #212b26;
+  --semi-color-bg-2: #27342d;
+  --semi-color-bg-3: #303e36;
+  --semi-color-bg-4: #39483f;
+  --semi-color-text-0: #e7eee9;
+  --semi-color-text-1: #c7d5cc;
+  --semi-color-text-2: #a3b6a9;
+  --semi-color-border: #38483e;
+  --semi-color-fill-0: #26332b;
+  --semi-color-fill-1: #2e3e34;
+  --semi-color-fill-2: #35483c;
+  --semi-color-primary: #80cda0;
+  --semi-color-primary-hover: #9eddb6;
+  --semi-color-primary-active: #b5e7c8;
+  --semi-color-primary-disabled: #4b6a56;
+  --semi-color-primary-light-default: #283f32;
+  --semi-color-primary-light-hover: #304f3e;
+  --semi-color-primary-light-active: #385a47;
+  --semi-color-focus-border: #80cda0;
+  --semi-color-success: #28754c;
+  --semi-color-success-light-active: #385a47;
+  --app-accent: #80cda0;
+  --app-action-bg: #25643f;
+  --app-action-hover: #286b44;
+  --app-chart-potential: #be9fe9;
+  --app-chart-grid: var(--semi-color-border);
+  --app-page-bg: #121a16;
+}
+body[theme-mode='dark'] .semi-button-primary:not(:is(.semi-button-light, .semi-button-outline, .semi-button-borderless, :disabled)) {
+  background-color: var(--app-action-bg);
+}
+body[theme-mode='dark'] .semi-button-primary:not(:is(.semi-button-light, .semi-button-outline, .semi-button-borderless, :disabled)):hover {
+  background-color: var(--app-action-hover);
+}
+body[theme-mode='dark'] .semi-button-primary:not(:is(.semi-button-light, .semi-button-outline, .semi-button-borderless, :disabled)):active {
+  background-color: var(--app-action-bg);
+}
+body[theme-mode='dark'] img[alt='FC Career Top'] {
+  filter: invert(1);
+}
+body[theme-mode='dark'] :is(.text-black, .text-gray-700) {
+  color: var(--semi-color-text-0);
+}
+body[theme-mode='dark'] :is(.text-gray-300, .text-gray-400, .text-gray-500) {
+  color: var(--semi-color-text-2);
 }
