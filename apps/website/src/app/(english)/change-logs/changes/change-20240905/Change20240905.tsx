@@ -3,7 +3,7 @@ import Image from 'next/image';
 export default function Change20240905() {
   return (
     <article className="mb-10">
-      <h2 className="text-2xl font-bold">
+      <h2>
         First release: squad lists and player growth charts
       </h2>
       <p className="mt-3">
@@ -13,12 +13,12 @@ export default function Change20240905() {
         The first version introduced squad snapshots and growth tracking for FC
         24 Manager Career Mode with Live Editor and a Lua script.
       </p>
-      <h3 className="text-lg font-semibold mt-4">Squad overview</h3>
+      <h3 className="mt-4">Squad overview</h3>
       <ul className="list-disc pl-6 mt-2 space-y-1">
         <li>View player names, avatars, positions, IDs and ages.</li>
         <li>Compare overall ratings and potential to plan your squad.</li>
       </ul>
-      <h3 className="text-lg font-semibold mt-4">Player development history</h3>
+      <h3 className="mt-4">Player development history</h3>
       <ul className="list-disc pl-6 mt-2 space-y-1">
         <li>Follow overall rating and potential across career dates.</li>
         <li>

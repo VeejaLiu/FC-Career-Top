@@ -9,6 +9,16 @@ import de from './editorial/de.json';
 import it from './editorial/it.json';
 import ja from './editorial/ja.json';
 import ko from './editorial/ko.json';
+import da from './editorial/da.json';
+import hu from './editorial/hu.json';
+import nl from './editorial/nl.json';
+import nn from './editorial/nn.json';
+import pl from './editorial/pl.json';
+import ptPT from './editorial/pt-PT.json';
+import ru from './editorial/ru.json';
+import sr from './editorial/sr.json';
+import sv from './editorial/sv.json';
+import tr from './editorial/tr.json';
 
 const messages = {
   en,
@@ -21,6 +31,16 @@ const messages = {
   it,
   ja,
   ko,
+  da,
+  hu,
+  nl,
+  nn,
+  pl,
+  'pt-PT': ptPT,
+  ru,
+  sr,
+  sv,
+  tr,
 } satisfies Record<SiteLocale, typeof en>;
 
 export function editorialCopy(locale: SiteLocale) {

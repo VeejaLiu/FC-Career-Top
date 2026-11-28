@@ -3,7 +3,7 @@ import Image from 'next/image';
 export function Change20241203() {
   return (
     <article className="mb-10">
-      <h2 className="text-2xl font-bold">
+      <h2>
         New Feature:{' '}
         <span role="img" aria-label="gold medal">
           🏅

@@ -2,8 +2,6 @@
   margin-top: 28px;
 }
 .trends-group h2 {
-  font-size: 20px;
-  font-weight: 700;
   margin-bottom: 12px;
 }
 .trends-grid {
@@ -28,17 +26,18 @@
   min-width: 0;
   padding: 8px;
   border-radius: 8px;
-  background: linear-gradient(45deg, #e3c96b, #f3e89b);
+  background: var(--semi-color-bg-0);
   text-align: center;
   color: var(--semi-color-text-0);
 }
 .trend-player strong {
   display: block;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
 }
 .trend-player small {
-  color: #636951;
+  color: var(--semi-color-text-2);
   font-size: 11px;
 }
 @media (max-width: 767px) {
@@ -56,8 +55,5 @@
   .trend-player .player-avatar {
     width: 64px;
     height: 64px;
-  }
-  .trend-player strong {
-    font-size: 15px;
   }
 }

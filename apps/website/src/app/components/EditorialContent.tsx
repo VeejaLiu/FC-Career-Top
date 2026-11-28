@@ -105,7 +105,7 @@ export function ChangeLogsContent({ locale }: { locale: SiteLocale }) {
         title={copy.changesCrumb}
         route="/change-logs"
       />
-      <h1 className="text-3xl sm:text-4xl font-bold">{copy.changesHeading}</h1>
+      <h1>{copy.changesHeading}</h1>
       <p className="mt-4 mb-8">
         {copy.changesIntro}{' '}
         <Link
@@ -122,7 +122,7 @@ export function ChangeLogsContent({ locale }: { locale: SiteLocale }) {
           className="mb-10 rounded-lg border border-gray-300 p-5"
         >
           <ReleaseDate date={date} locale={locale} />
-          <h2 className="text-2xl font-semibold mt-2">{title}</h2>
+          <h2 className="mt-2">{title}</h2>
           <ul className="mt-4 list-disc pl-6 space-y-2">
             {items.map((item) => (
               <li key={item}>{item}</li>
@@ -131,7 +131,7 @@ export function ChangeLogsContent({ locale }: { locale: SiteLocale }) {
         </article>
       ))}
       <article id="change-20261009" className="mb-10 scroll-mt-20">
-        <h2 className="text-2xl font-bold">{copy.hostingTitle}</h2>
+        <h2>{copy.hostingTitle}</h2>
         <p className="mt-3">
           <ReleaseDate date="2026-10-09" locale={locale} isoEnglish />
         </p>
@@ -144,12 +144,12 @@ export function ChangeLogsContent({ locale }: { locale: SiteLocale }) {
         </ul>
       </article>
       <article id="change-20241211" className="mb-10">
-        <h2 className="text-2xl font-bold">{copy.notificationsTitle}</h2>
+        <h2>{copy.notificationsTitle}</h2>
         <p className="mt-3">
           <ReleaseDate date="2024-12-11" locale={locale} isoEnglish />
         </p>
         <p className="mt-2">{copy.notificationsIntro}</p>
-        <h3 className="text-lg font-semibold mt-4">
+        <h3 className="mt-4">
           {copy.notificationsMetrics}
         </h3>
         <ul className="list-disc list-inside mt-2">
@@ -174,7 +174,7 @@ export function ChangeLogsContent({ locale }: { locale: SiteLocale }) {
         />
       </article>
       <article id="change-20241203" className="mb-10">
-        <h2 className="text-2xl font-bold">
+        <h2>
           <span aria-hidden="true">🏅</span> {copy.medalsTitle}
         </h2>
         <p className="mt-3">
@@ -191,17 +191,17 @@ export function ChangeLogsContent({ locale }: { locale: SiteLocale }) {
         />
       </article>
       <article id="change-20240905" className="mb-10">
-        <h2 className="text-2xl font-bold">{copy.firstTitle}</h2>
+        <h2>{copy.firstTitle}</h2>
         <p className="mt-3">
           <ReleaseDate date="2024-09-05" locale={locale} isoEnglish />
         </p>
         <p className="mt-4">{copy.firstIntro}</p>
-        <h3 className="text-lg font-semibold mt-4">{copy.firstSquad}</h3>
+        <h3 className="mt-4">{copy.firstSquad}</h3>
         <ul className="list-disc pl-6 mt-2 space-y-1">
           <li>{copy.firstNames}</li>
           <li>{copy.firstRatings}</li>
         </ul>
-        <h3 className="text-lg font-semibold mt-4">{copy.firstHistory}</h3>
+        <h3 className="mt-4">{copy.firstHistory}</h3>
         <ul className="list-disc pl-6 mt-2 space-y-1">
           <li>{copy.firstGrowth}</li>
           <li>{copy.firstSnapshots}</li>
@@ -233,11 +233,11 @@ export function PostsContent({ locale }: { locale: SiteLocale }) {
         title={copy.postsCrumb}
         route="/posts"
       />
-      <h1 className="text-3xl sm:text-4xl font-bold">{copy.postsHeading}</h1>
+      <h1>{copy.postsHeading}</h1>
       <p className="mt-4 mb-8 text-lg leading-relaxed">{copy.postsIntro}</p>
       <div className="space-y-6">
         <article className="rounded-lg border border-gray-400 p-5">
-          <h2 className="text-2xl font-semibold">
+          <h2>
             <Link href={guide} className="underline">
               {copy.guideTitle}
             </Link>
@@ -256,7 +256,7 @@ export function PostsContent({ locale }: { locale: SiteLocale }) {
             className="w-24 h-24 sm:w-36 sm:h-36 object-contain shrink-0"
           />
           <div>
-            <h2 className="text-2xl font-semibold">
+            <h2>
               <a
                 href="https://medium.com/@veejaliu/fc24-how-to-import-legendary-players-into-your-career-mode-67ebfa299fcc"
                 target="_blank"

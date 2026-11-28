@@ -1,4 +1,4 @@
-import { Button, LocaleConsumer, Spin } from '@douyinfe/semi-ui';
+import { Button, LocaleConsumer, Skeleton, Spin } from '@douyinfe/semi-ui';
 import { IconEmpty } from '@douyinfe/semi-icons-lab';
 
 /**
@@ -39,6 +39,23 @@ export function LoadingComponent() {
       {(locale: { loading: string }) => (
         <div className="page-state" role="status" aria-label={locale.loading}>
           <Spin size="large" />
+        </div>
+      )}
+    </LocaleConsumer>
+  );
+}
+
+export function PlayerLoadingComponent() {
+  return (
+    <LocaleConsumer componentName="AsyncState">
+      {(locale: { loading: string }) => (
+        <div className="page-container" role="status" aria-label={locale.loading}>
+          <div aria-hidden="true" className="flex flex-col gap-4 py-4">
+            <Skeleton.Title style={{ width: 'min(180px, 50%)' }} />
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton.Paragraph key={index} rows={1} />
+            ))}
+          </div>
         </div>
       )}
     </LocaleConsumer>

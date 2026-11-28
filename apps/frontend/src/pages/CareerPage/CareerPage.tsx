@@ -1,17 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Banner,
-  Button,
-  Collapse,
-  Dropdown,
-  Modal,
-  Spin,
-} from '@douyinfe/semi-ui';
+import { Banner, Button, Dropdown, Modal, Spin } from '@douyinfe/semi-ui';
 import { IconMore, IconPlus } from '@douyinfe/semi-icons';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import {
   careerRequest,
+  careerUploadDate,
   chooseCareer,
   createCareer,
   selectCareer,
@@ -39,7 +33,6 @@ export default function CareerPage() {
   const [actionError, setActionError] = useState('');
   const careers = data ?? [];
   const active = careers.filter((career) => !career.is_archived);
-  const archived = careers.filter((career) => career.is_archived);
   const current = chooseCareer(careers, careers[0]?.game_version)?.id;
 
   useEffect(() => {
@@ -68,14 +61,14 @@ export default function CareerPage() {
     setNameForm(null);
   }
 
-  async function setArchived(career: Career, archived: boolean) {
+  async function archiveCareer(career: Career) {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setActionError('');
     try {
-      await careerRequest(`/${career.id}`, { archived });
-      if (archived && career.id === current) {
+      await careerRequest(`/${career.id}`, { archived: true });
+      if (career.id === current) {
         const next = chooseCareer(
           active.filter((item) => item.id !== career.id),
           career.game_version,
@@ -96,22 +89,13 @@ export default function CareerPage() {
     return (
       <ul className="career-save-list">
         {rows.map((career) => {
-          const timestamp = career.last_upload?.replace(' ', 'T');
-          const parsed =
-            timestamp &&
-            new Date(
-              /(?:Z|[+-]\d{2}:\d{2})$/i.test(timestamp)
-                ? timestamp
-                : timestamp + 'Z',
-            );
-          const upload =
-            parsed && Number.isFinite(parsed.getTime()) ? parsed : null;
+          const upload = careerUploadDate(career);
           return (
             <li className="career-save-row" key={career.id}>
               <div className="career-save-info">
                 <div className="career-save-name">
                   <strong>{career.name}</strong>
-                  {!career.is_archived && career.id === current && (
+                  {career.id === current && (
                     <span className="career-save-current">{t.currentSave}</span>
                   )}
                 </div>
@@ -126,57 +110,46 @@ export default function CareerPage() {
                         })}
                       </time>
                     </>
-                  ) : career.is_archived ? null : (
+                  ) : (
                     t.pendingConnection
                   )}
                 </div>
               </div>
               <div className="career-save-actions">
-                {career.is_archived ? (
+                <Button
+                  onClick={() =>
+                    open(career, upload ? '/players' : '/get-started')
+                  }
+                >
+                  {upload ? t.openSave : t.setup}
+                </Button>
+                <Dropdown
+                  trigger="click"
+                  position="bottomRight"
+                  render={
+                    <Dropdown.Menu>
+                      <Dropdown.Item onClick={() => setNameForm(career)}>
+                        {t.rename}
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onClick={() => {
+                          setActionError('');
+                          setArchiveTarget(career);
+                        }}
+                      >
+                        {t.archive}
+                      </Dropdown.Item>
+                    </Dropdown.Menu>
+                  }
+                >
                   <Button
+                    theme="borderless"
+                    type="tertiary"
+                    icon={<IconMore />}
                     disabled={busy || loading}
-                    onClick={() => void setArchived(career, false)}
-                  >
-                    {t.restore}
-                  </Button>
-                ) : (
-                  <>
-                    <Button
-                      onClick={() =>
-                        open(career, upload ? '/players' : '/get-started')
-                      }
-                    >
-                      {upload ? t.openSave : t.setup}
-                    </Button>
-                    <Dropdown
-                      trigger="click"
-                      position="bottomRight"
-                      render={
-                        <Dropdown.Menu>
-                          <Dropdown.Item onClick={() => setNameForm(career)}>
-                            {t.rename}
-                          </Dropdown.Item>
-                          <Dropdown.Item
-                            onClick={() => {
-                              setActionError('');
-                              setArchiveTarget(career);
-                            }}
-                          >
-                            {t.archive}
-                          </Dropdown.Item>
-                        </Dropdown.Menu>
-                      }
-                    >
-                      <Button
-                        theme="borderless"
-                        type="tertiary"
-                        icon={<IconMore />}
-                        disabled={busy || loading}
-                        aria-label={`${t.manage}: ${career.name}`}
-                      />
-                    </Dropdown>
-                  </>
-                )}
+                    aria-label={`${t.manage}: ${career.name}`}
+                  />
+                </Dropdown>
               </div>
             </li>
           );
@@ -224,16 +197,6 @@ export default function CareerPage() {
         ) : (
           <p className="career-empty">{t.noActiveSaves}</p>
         ))}
-      {archived.length > 0 && (
-        <Collapse className="career-save-archive" keepDOM={false}>
-          <Collapse.Panel
-            header={`${t.archivedSaves} (${archived.length})`}
-            itemKey="archive"
-          >
-            {renderRows(archived)}
-          </Collapse.Panel>
-        </Collapse>
-      )}
       {nameForm && (
         <CareerNameModal
           kind={nameForm === 'create' ? 'create' : 'rename'}
@@ -261,7 +224,7 @@ export default function CareerPage() {
           onCancel={() => {
             if (!pending.current) setArchiveTarget(undefined);
           }}
-          onOk={() => void setArchived(archiveTarget, true)}
+          onOk={() => void archiveCareer(archiveTarget)}
         >
           <p>
             <strong>{archiveTarget.name}</strong>

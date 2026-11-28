@@ -5,14 +5,9 @@
   color: var(--semi-color-text-0);
 }
 .career-page h1 {
-  font-size: 28px;
-  font-weight: 750;
-  letter-spacing: -0.6px;
   margin: 2px 0 0;
 }
 .career-page h2 {
-  font-size: 18px;
-  font-weight: 650;
   margin: 0;
 }
 .career-page-heading {
@@ -115,7 +110,7 @@
   overscroll-behavior-x: contain;
 }
 .career-attribute-label {
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .career-attribute-label small {
   display: block;
@@ -140,12 +135,12 @@
   margin-top: 18px;
 }
 .career-delta {
-  font-weight: 650;
+  font-weight: var(--weight-medium);
   color: var(--app-accent);
 }
 .career-negative {
   color: var(--semi-color-danger);
-  font-weight: 650;
+  font-weight: var(--weight-medium);
 }
 .career-page .career-empty {
   color: var(--semi-color-text-2);
@@ -154,17 +149,7 @@
   text-align: center;
 }
 .career-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px 24px;
-  background: var(--semi-color-bg-0);
-  border-bottom: 1px solid var(--semi-color-border);
-  font-size: 13px;
-}
-.career-switcher {
-  width: 360px;
-  max-width: 100%;
+  min-width: 0;
 }
 .career-sync {
   display: flex;
@@ -220,7 +205,7 @@
 }
 .career-metrics dd {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .career-sync-footer {
@@ -230,7 +215,7 @@
 }
 .career-sync-footer > a {
   white-space: nowrap;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .career-sync.is-waiting {
   background: var(--semi-color-primary-light-default);
@@ -259,7 +244,7 @@
   display: block;
   margin-bottom: 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .career-form-error {
   color: var(--semi-color-danger);
@@ -290,7 +275,7 @@
 .squad-section-nav a[aria-current='page'] {
   background: var(--semi-color-primary-light-default);
   color: var(--app-accent);
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .player-history-view.career-page {
   padding: 0;
@@ -302,12 +287,6 @@
 @media (max-width: 700px) {
   .career-page {
     padding: 16px 12px 32px;
-  }
-  .career-page h1 {
-    font-size: 25px;
-  }
-  .career-page h2 {
-    font-size: 17px;
   }
   .career-page-heading {
     margin-bottom: 14px;
@@ -377,10 +356,6 @@
   .career-history-table .semi-table-thead > tr > th {
     font-size: 11px;
   }
-  .career-bar {
-    padding: 8px 12px;
-    gap: 12px;
-  }
 }
 
 .career-sync.is-archived .career-status-dot {
@@ -388,11 +363,9 @@
 }
 
 @media (max-width: 700px) {
-  .career-name-modal .semi-modal-footer .semi-button,
   .career-action-modal .semi-modal-footer .semi-button {
     min-height: 44px;
   }
-  .career-name-modal .semi-modal-close,
   .career-action-modal .semi-modal-close {
     width: 44px;
     height: 44px;
@@ -451,9 +424,43 @@
   flex-shrink: 0;
   gap: 4px;
 }
-.career-save-archive {
-  margin-top: 12px;
+
+.career-name-modal {
+  position: fixed;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--semi-color-border);
+  border-radius: var(--app-radius);
+  background: var(--semi-color-bg-0);
+  color: var(--semi-color-text-0);
 }
-.career-save-archive .semi-collapse-content {
-  padding-inline: 0;
+.career-name-modal::backdrop {
+  background: var(--semi-color-overlay-bg);
+}
+.career-name-modal-heading,
+.career-name-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.career-name-modal-heading {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.career-name-modal-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--weight-medium);
+}
+.career-name-modal-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+@media (max-width: 700px) {
+  .career-name-modal .semi-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }

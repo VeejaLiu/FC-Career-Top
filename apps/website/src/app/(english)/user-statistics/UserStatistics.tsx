@@ -139,7 +139,7 @@ function UserStatistics({
 
   return (
     <div className="container mx-auto p-4">
-      <h2 className="text-2xl font-bold mb-4">
+      <h2 className="mb-4">
         {copy.last90Days}
       </h2>
       {loading ? (
@@ -192,7 +192,7 @@ function UserStatistics({
 
       {/* Total registrations */}
       <div className="mt-8">
-        <h2 className="text-2xl font-bold">{copy.total}</h2>
+        <h2>{copy.total}</h2>
         <p className="text-3xl font-bold">{totalUserCount === null ? copy.countLoading : number.format(totalUserCount)}</p>
       </div>
     </div>

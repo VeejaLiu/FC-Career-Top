@@ -5,10 +5,10 @@ const Footer = ({ locale }: { locale: SiteLocale }) => {
   const t = translator(locale);
   return (
     <div className="flex flex-col items-center justify-center h-full w-full">
-      <div className="text-lg font-bold my-2">
-        <span className="mx-2">{t('free')}</span>
-        <span className="mx-2">{t('automatic')}</span>
-        <span className="mx-2">{t('community_project')}</span>
+      <div className="my-2 flex flex-wrap justify-center gap-x-4 gap-y-1 font-medium">
+        <span>{t('free')}</span>
+        <span>{t('automatic')}</span>
+        <span>{t('community_project')}</span>
       </div>
       <div className="flex flex-wrap justify-center gap-4 text-sm my-3">
         <Link href={localizedPath(locale, '/get-started')}>

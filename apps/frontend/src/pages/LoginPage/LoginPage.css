@@ -10,6 +10,10 @@
 .auth-page > .semi-space-item:first-child {
   text-align: center;
 }
+.auth-language-select {
+  width: 224px;
+  max-width: 100%;
+}
 .auth-tutorial {
   width: 100%;
   max-width: 400px;
@@ -65,8 +69,6 @@
   color: var(--semi-color-primary);
 }
 .auth-tutorial h1 {
-  font-size: 15px;
-  font-weight: 600;
   margin-bottom: 12px;
 }
 .auth-tutorial iframe {

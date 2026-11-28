@@ -3,14 +3,14 @@ import Image from 'next/image';
 export function Change20241211() {
   return (
     <article className="mb-10">
-      <h2 className="text-2xl font-bold">Player development notifications</h2>
+      <h2>Player development notifications</h2>
       <p className="mt-3">
         <time dateTime="2024-12-11">2024-12-11</time>
       </p>
       <p className="mt-2">
         {`We’ve just added an exciting new feature that tracks all changes for your players in FC24 Manager career mode! Stay updated on their progress anytime and discover how they're improving in real time.`}
       </p>
-      <h3 className="text-lg font-semibold mt-4">
+      <h3 className="mt-4">
         {`Key Player Metrics You Can Monitor:`}
       </h3>
       <ul className="list-disc list-inside mt-2">

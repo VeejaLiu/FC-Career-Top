@@ -1,59 +1,36 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Select } from '@douyinfe/semi-ui';
 import { IconPlus } from '@douyinfe/semi-icons';
-import {
-  Career,
-  careerRequest,
-  createCareer,
-  chooseCareer,
-  selectCareer,
-} from '../../service/CareerApis';
-import { getDefaultGameVersion } from '../../common/common';
+import { type Career, createCareer, selectCareer } from '../../service/CareerApis';
 import { careerCopy } from './copy';
 import { CareerNameModal } from './CareerNameModal';
 import './career.css';
-export function CareerBar() {
+export function CareerBar({
+  careers,
+  current,
+  version,
+  loadFailed,
+  onCreated,
+}: {
+  careers: Career[];
+  current?: Career;
+  version: number;
+  loadFailed: boolean;
+  onCreated: () => void;
+}) {
   const t = careerCopy();
   const navigate = useNavigate();
   const switcher = useRef<Select>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [careers, setCareers] = useState<Career[]>([]),
-    [id, setId] = useState(''),
-    [error, setError] = useState('');
-  useEffect(() => {
-    let live = true;
-    let request = 0;
-    const load = () => {
-      const current = ++request;
-      return Promise.all([careerRequest<Career[]>(), getDefaultGameVersion()])
-        .then(([list, v]) => {
-          if (!live || current !== request) return;
-          const chosen = chooseCareer(list, v);
-          if (chosen) selectCareer(v, chosen.id);
-          setId(chosen ? String(chosen.id) : '');
-          setCareers(list);
-          setError('');
-        })
-        .catch(() => {
-          if (live && current === request) setError(t.failed);
-        });
-    };
-    void load();
-    window.addEventListener('fct-careers-updated', load);
-    return () => {
-      window.removeEventListener('fct-careers-updated', load);
-      live = false;
-    };
-  }, []);
   return (
-    <div className="career-bar">
+    <div className="career-bar account-sheet-field">
+      <span>{t.career}</span>
       <Select
         ref={switcher}
         aria-label={t.career}
-        insetLabel={t.career}
         filter
-        value={id}
+        value={current ? String(current.id) : undefined}
         className="career-switcher"
         optionList={careers
           .filter((career) => !career.is_archived)
@@ -74,13 +51,16 @@ export function CareerBar() {
             {t.create}
           </Button>
         }
-        onChange={async (value) => {
-          const nextId = String(value);
-          selectCareer(await getDefaultGameVersion(), Number(nextId));
+        onChange={(value) => {
+          const next = careers.find(
+            (career) => !career.is_archived && String(career.id) === value,
+          );
+          if (!next || next.id === current?.id) return;
+          selectCareer(version, next.id);
           window.location.reload();
         }}
       />
-      {error && <span role="alert">{error}</span>}
+      {loadFailed && <span role="alert">{t.failed}</span>}
       {createOpen && (
         <CareerNameModal
           kind="create"
@@ -88,6 +68,7 @@ export function CareerBar() {
           onSave={async (name) => {
             await createCareer(name);
             setCreateOpen(false);
+            onCreated();
             navigate('/get-started');
           }}
         />

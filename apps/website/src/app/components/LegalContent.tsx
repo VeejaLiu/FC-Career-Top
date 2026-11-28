@@ -47,7 +47,7 @@ function LegalArticle({
   }).format(new Date(effectiveDate));
   return (
     <article className="container max-w-3xl mx-auto px-2 sm:px-4 py-8 leading-relaxed">
-      <h1 className="text-3xl font-bold mb-4">{title}</h1>
+      <h1 className="mb-4">{title}</h1>
       <p className="mb-3">
         {interpolate(
           copy.legalOperator,
@@ -78,7 +78,7 @@ function LegalSection({
 }) {
   return (
     <section>
-      <h2 className="text-xl font-bold mt-6 mb-2">{title}</h2>
+      <h2 className="mt-6 mb-2">{title}</h2>
       {children}
     </section>
   );
@@ -179,7 +179,7 @@ export function ContactContent({ locale }: { locale: SiteLocale }) {
         homeLabel={t('home')}
         label={t('breadcrumb')}
       />
-      <h1 className="text-3xl sm:text-4xl font-bold mb-6">
+      <h1 className="mb-6">
         {copy.contactHeading}
       </h1>
       <p className="mb-6 leading-relaxed">
@@ -200,7 +200,7 @@ export function ContactContent({ locale }: { locale: SiteLocale }) {
             key={href}
             className="card bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4"
           >
-            <h2 className="text-xl font-semibold dark:text-white">{name}</h2>
+            <h2 className="dark:text-white">{name}</h2>
             <p className="mt-2 text-gray-600 dark:text-gray-300">
               <a
                 href={href}

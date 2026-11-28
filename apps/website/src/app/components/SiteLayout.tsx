@@ -1,5 +1,4 @@
 import '@/app/globals.css';
-import '@/app/fonts.css';
 import NavLink from '@/app/components/NavLink';
 import Link from 'next/link';
 import Footer from './Footer';
@@ -40,9 +39,9 @@ export default function SiteLayout({
             className="h-16 bg-[#151616] flex items-center fixed top-0 w-full z-10"
           >
             <div className="flex h-full items-center gap-2 w-full">
-              <div>
+              <div className="shrink-0">
                 <Link href={home}>
-                  <div className="brand text-white mr-1 text-xl font-bold cursor-pointer flex items-center">
+                  <div className="brand text-white mr-1 font-medium cursor-pointer flex items-center">
                     <Image
                       src={SITE_LOGO}
                       alt="FC Career Top"
@@ -58,7 +57,7 @@ export default function SiteLayout({
               </div>
 
               {/* Dropdown */}
-              <details className="mobile-navigation dropdown flex-grow lg:hidden">
+              <details className="mobile-navigation dropdown flex-grow xl:hidden">
                 <summary
                   className="btn bg-transparent border-0 p-0 m-0 text-inherit cursor-pointer focus:outline-none hover:bg-transparent"
                   aria-label={t('open_navigation_menu')}
@@ -74,7 +73,7 @@ export default function SiteLayout({
                 </ul>
               </details>
 
-              <ul className="hidden items-center flex-grow lg:flex">
+              <ul className="hidden items-center flex-grow xl:flex">
                 {navigation.map(({ href, label }) => (
                   <li key={href}>
                     <NavLink href={href}>{label}</NavLink>
@@ -96,7 +95,7 @@ export default function SiteLayout({
                   }))}
                 />
               </div>
-              <div className="mr-1">
+              <div className="min-w-0 mr-1">
                 <a href={APP_URL} target="_blank" rel="noopener noreferrer">
                   <div className="go-to-app-button flex items-center">
                     {t('go_to_app')}

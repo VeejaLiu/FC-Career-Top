@@ -22,9 +22,9 @@
   border-bottom: 1px solid var(--semi-color-border);
 }
 .notification-panel-title {
-  font-size: 18px;
-  font-weight: 650;
-  line-height: 1.4;
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
 }
 .notification-panel-actions {
   display: flex;
@@ -74,7 +74,7 @@
   border-bottom: 0;
 }
 .notification-item.unread {
-  background: #f3f8f4;
+  background: var(--semi-color-primary-light-default);
 }
 .notification-item:disabled {
   opacity: 1;
@@ -82,6 +82,9 @@
 }
 .notification-item:hover:not(:disabled) {
   background: var(--semi-color-fill-0);
+}
+.notification-item.unread:hover:not(:disabled) {
+  background: var(--semi-color-primary-light-hover);
 }
 .notification-item:focus-visible {
   outline-offset: -3px;
@@ -123,12 +126,12 @@
   min-width: 0;
 }
 .notification-player-name strong {
-  font-weight: 650;
+  font-weight: var(--weight-medium);
 }
 .notification-position {
   margin-right: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .notification-unread-dot {
   flex: none;
@@ -174,7 +177,16 @@
   font-variant-numeric: tabular-nums;
 }
 .notification-change strong {
-  font-weight: 650;
+  font-weight: var(--weight-medium);
+}
+.notification-change strong[data-direction="up"] {
+  color: var(--app-accent);
+}
+.notification-change strong[data-direction="down"] {
+  color: var(--semi-color-danger);
+}
+.notification-change strong[data-direction="same"] {
+  color: var(--semi-color-text-2);
 }
 .notification-change-arrow {
   color: var(--semi-color-text-3);
@@ -259,4 +271,7 @@
 .notification-item.semi-button-disabled {
   color: var(--semi-color-text-0);
   background: transparent;
+}
+.notification-item.unread.semi-button-disabled {
+  background: var(--semi-color-primary-light-default);
 }

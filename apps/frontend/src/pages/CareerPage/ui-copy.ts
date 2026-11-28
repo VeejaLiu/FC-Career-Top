@@ -1,3 +1,4 @@
+import { extendedCopy } from '../../locales/extended-copy';
 import { currentLanguage } from '../../common/language';
 
 const en = {
@@ -280,7 +281,8 @@ const translations: Record<string, Copy> = {
   },
 };
 export function careerUiCopy(): Copy {
-  return translations[currentLanguage()] || en;
+  const language = currentLanguage();
+  return extendedCopy(language)?.careerUi ?? translations[language] ?? en;
 }
 
 export function careerMutationError(error: unknown): string {

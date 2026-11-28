@@ -19,7 +19,8 @@ const LoginOrRegisterPage = () => {
       {(localeData: any) => (
         <Space className="auth-page" vertical>
           <Select
-            className={'mt-1'}
+            className="auth-language-select mt-1"
+            maxHeight={320}
             aria-label={localeData.language}
             placeholder=""
             value={currentLanguage()}
@@ -32,12 +33,10 @@ const LoginOrRegisterPage = () => {
           >
             {languageOptions.map((option) => (
               <Select.Option key={option.key} value={option.key}>
-                <div className="flex items-center">
-                  {option.icon && (
-                    <img src={option.icon} alt="" width={20} className="mr-2" />
-                  )}
-                  <span lang={option.tag}>{option.label}</span>
-                </div>
+                <span className="app-language-label" lang={option.tag}>
+                  <img src={option.icon} alt="" />
+                  <span>{option.label}</span>
+                </span>
               </Select.Option>
             ))}
           </Select>
@@ -50,9 +49,7 @@ const LoginOrRegisterPage = () => {
           <AuthPolicyLinks />
           <ContactUsComponent emailLabel={localeData.usernameEmail} />
           <div className="auth-tutorial">
-            <h1 className="text-xl font-bold mb-1">
-              {localeData.VideoTutorial}
-            </h1>
+            <h1>{localeData.VideoTutorial}</h1>
             <iframe
               loading="lazy"
               src="https://www.youtube.com/embed/MELZu08Gzfw?si=46TTH44UdnOceDqj&amp;start=402"

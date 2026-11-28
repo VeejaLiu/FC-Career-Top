@@ -65,10 +65,6 @@ export function MobilePlayerCard({
                   className="player-mobile-rating-value"
                   style={{
                     backgroundColor: getColorByOverallRating(rating.value),
-                    color:
-                      rating.value > 70 || rating.value <= 50
-                        ? '#fff'
-                        : '#252b32',
                   }}
                 >
                   {rating.value}
@@ -104,8 +100,8 @@ export function MobilePlayerCard({
           <div className="player-mobile-skills">
             <span>{locale.SkillMovesAndWeakFoot}</span>
             <b>
-              {(player.skillMoves || 0) + 1}★ /{' '}
-              {player.weakFootAbilityTypeCode || 0}★
+              {(player.skillMoves || 0) + 1}<span className="app-rating-star" aria-hidden="true">★</span> /{' '}
+              {player.weakFootAbilityTypeCode || 0}<span className="app-rating-star" aria-hidden="true">★</span>
             </b>
           </div>
         </div>

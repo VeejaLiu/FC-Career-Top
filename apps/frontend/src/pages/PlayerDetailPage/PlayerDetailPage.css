@@ -46,7 +46,7 @@
 }
 .attribute-section h2 {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--weight-medium);
   margin-bottom: 8px;
 }
 .attribute-section .semi-progress {
@@ -91,7 +91,7 @@
 .player-profile-grid h3 {
   margin: 12px 0 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .player-profile-grid .player-stat > span:last-child {
   text-align: right;
@@ -143,7 +143,7 @@
   cursor: pointer;
   min-height: 32px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .playstyle-chip {
   display: inline-flex;
@@ -168,9 +168,9 @@
   background: #465160;
 }
 .playstyle-enhanced {
-  border-color: #c5a135;
-  background: #fff5d1;
-  color: #604500;
+  border-color: var(--app-award-border);
+  background: var(--app-award-surface);
+  color: var(--app-award-text);
 }
 .playstyle-enhanced img {
   background: #5e4a20;

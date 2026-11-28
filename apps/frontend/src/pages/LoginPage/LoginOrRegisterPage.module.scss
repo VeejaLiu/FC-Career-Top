@@ -13,14 +13,14 @@
 
       .title {
         color: var(--semi-color-text-0);
-        font-size: 20px;
-        font-weight: bolder;
+        font-size: var(--type-title);
+        font-weight: var(--weight-medium);
+        line-height: var(--leading-heading);
       }
 
       .subtitle {
-        //background-color: red;
         color: var(--semi-color-text-2);
-        font-size: 12px;
+        font-size: var(--type-caption);
         text-align: center;
       }
     }

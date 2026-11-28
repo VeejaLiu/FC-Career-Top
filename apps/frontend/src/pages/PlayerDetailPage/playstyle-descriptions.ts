@@ -1,8 +1,7 @@
+import { extendedCopy } from '../../locales/extended-copy';
 import type { Language } from '../../common/language';
 
-type TranslatedLanguage = Exclude<Language, 'en'>;
-
-const descriptions: Record<string, Record<TranslatedLanguage, string>> = {
+const descriptions: Record<string, Partial<Record<Language, string>>> = {
   Technical: {
     fr:
       'Atteint une vitesse supérieure en sprint contrôlé et négocie les virages larges avec plus de précision en dribblant.',
@@ -1050,5 +1049,6 @@ const descriptions: Record<string, Record<TranslatedLanguage, string>> = {
 
 export function playStyleDescription(style: string, language: Language) {
   const copy: Partial<Record<Language, string>> | undefined = descriptions[style];
-  return copy?.[language];
+  const extended: Record<string, string> | undefined = extendedCopy(language)?.descriptions;
+  return extended?.[style] ?? copy?.[language];
 }

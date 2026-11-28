@@ -8,9 +8,6 @@
 }
 .settings-page-heading h1 {
   margin: 0;
-  font-size: 28px;
-  font-weight: 650;
-  letter-spacing: -0.6px;
 }
 .settings-page-heading p,
 .settings-section-heading p,
@@ -35,8 +32,7 @@
 .settings-session h2 {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.15px;
+  font-weight: var(--weight-medium);
 }
 .settings-details {
   margin: 0;
@@ -75,7 +71,7 @@
 }
 .settings-method-name strong {
   font-size: 14px;
-  font-weight: 550;
+  font-weight: var(--weight-medium);
 }
 .settings-status {
   display: inline-flex;
@@ -237,9 +233,6 @@
     gap: 18px;
     padding-top: 24px;
   }
-  .settings-page-heading h1 {
-    font-size: 24px;
-  }
   .settings-section {
     padding: 20px 18px;
     border-radius: 9px;
@@ -265,6 +258,8 @@
   }
   .settings-session {
     align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 }
 
@@ -280,9 +275,6 @@
 }
 .password-card h1 {
   margin: 0 0 24px;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.4;
 }
 .password-field {
   margin-bottom: 18px;
@@ -431,7 +423,7 @@
 }
 .fct-dialog .semi-modal-title {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   line-height: 1.5;
 }
 .fct-dialog .semi-modal-body {
@@ -486,24 +478,11 @@
   min-height: 60px;
   cursor: pointer;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   list-style: none;
 }
 .settings-language-summary::-webkit-details-marker {
   display: none;
-}
-.settings-language-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  white-space: nowrap;
-}
-.settings-language-label img {
-  flex: none;
-  width: 20px;
-  height: 16px;
-  object-fit: contain;
 }
 
 .settings-google-method {
@@ -531,7 +510,7 @@
 .settings-choice h2 {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .settings-choice .semi-select {
   width: 180px;
@@ -541,4 +520,42 @@
 
 .settings-language .semi-select {
   width: 224px;
+}
+
+.settings-section.settings-archive {
+  padding-block: 0;
+}
+.settings-archive-version {
+  margin-inline-start: auto;
+  color: var(--semi-color-text-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+.settings-archive .settings-language-summary > .semi-icon {
+  margin-inline-start: auto;
+}
+.settings-archive-version + .semi-icon {
+  margin-inline-start: 0;
+}
+.settings-archive[open] summary > .semi-icon {
+  transform: rotate(180deg);
+}
+.settings-archive-content {
+  border-top: 1px solid var(--semi-color-border);
+  padding-bottom: 16px;
+}
+.settings-archive-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.settings-archive-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.settings-archive-date {
+  margin-top: 4px;
+  color: var(--semi-color-text-2);
+  font-size: 13px;
 }

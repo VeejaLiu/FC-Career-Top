@@ -7,7 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 import { PlayerApis } from '../../service/PlayerApis';
 import {
   LoadErrorComponent,
-  LoadingComponent,
+  PlayerLoadingComponent,
   NoDataComponent,
 } from '../../components/Other';
 import { PlayerTrendChart } from '../../components/PlayerTrendChart';
@@ -16,7 +16,7 @@ import BasicInfoComponent from './BasicInfoComponent';
 import PlayerProfileComponent from './PlayerProfileComponent';
 import { getColorByOverallRating } from '../../common/player-helper';
 import './PlayerDetailPage.css';
-import { useAsyncResource } from '../../hooks/useAsyncResource';
+import { usePlayerResource } from '../../hooks/usePlayerResource';
 
 const attributeGroups = [
   {
@@ -107,7 +107,7 @@ export default function PlayerDetailPage() {
     loading,
     error,
     reload,
-  } = useAsyncResource(loadDetail, Boolean(playerID));
+  } = usePlayerResource(`player:${playerID}`, loadDetail, Boolean(playerID));
   const selectPlayer = useCallback(
     (id: number) =>
       setSearchParams((previous) => {
@@ -124,7 +124,7 @@ export default function PlayerDetailPage() {
       {error ? (
         <LoadErrorComponent onRetry={reload} />
       ) : loading ? (
-        <LoadingComponent />
+        <PlayerLoadingComponent />
       ) : !detail?.thisPlayer ? (
         <NoDataComponent />
       ) : (

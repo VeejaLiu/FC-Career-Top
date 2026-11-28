@@ -3,9 +3,8 @@
 }
 .marketing-eyebrow {
   color: #20824d;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-medium);
   margin: 0 0 16px;
 }
 .marketing-hero {
@@ -16,18 +15,17 @@
   padding: 28px 0 40px;
 }
 .marketing-hero h1 {
-  font-size: clamp(32px, 4vw, 50px);
-  font-weight: 650;
-  line-height: 1.12;
-  letter-spacing: -1.7px;
+  font-size: var(--type-title);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
   margin: 0;
 }
 .marketing-hero h1 span {
   color: #20824d;
 }
 .marketing-lead {
-  font-size: 16px;
-  line-height: 1.8;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
   color: #526159;
   margin: 24px 0;
 }
@@ -42,8 +40,8 @@
   align-items: center;
   padding: 12px 18px;
   min-height: 44px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--type-secondary);
+  font-weight: var(--weight-medium);
   background: #fff;
   border: 1px solid #dbe5df;
   border-radius: 7px;
@@ -64,7 +62,7 @@
 }
 .marketing-requirement {
   color: #6b776f;
-  font-size: 12px;
+  font-size: var(--type-caption);
   line-height: 1.7;
   margin-top: 18px;
 }
@@ -79,14 +77,14 @@
   border-radius: 10px;
 }
 .marketing-page figcaption {
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: #62736a;
   margin: 10px 0 0;
   line-height: 1.6;
 }
 .marketing-highlights {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid #e0e7e2;
   border-bottom: 1px solid #e0e7e2;
   padding: 24px 0;
@@ -97,21 +95,21 @@
   display: block;
 }
 .marketing-highlights strong {
-  font-size: 15px;
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
   margin-bottom: 5px;
 }
 .marketing-highlights span {
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: #708077;
 }
 .marketing-section-title {
   margin: 56px 0 30px;
 }
 .marketing-page h2 {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.7px;
+  font-size: var(--type-title);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
 }
 .marketing-feature {
   display: grid;
@@ -121,18 +119,17 @@
   margin: 0 0 42px;
 }
 .marketing-feature h3 {
-  font-size: 23px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.45px;
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
   margin: 0 0 14px;
 }
 .marketing-feature p,
 .marketing-access p,
 .marketing-setup > p,
 .marketing-faq p {
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: var(--type-secondary);
+  line-height: var(--leading-body);
   color: #637369;
 }
 .marketing-feature-reverse {
@@ -162,16 +159,16 @@
 .marketing-setup li span {
   display: block;
   color: #20824d;
-  font-size: 12px;
+  font-size: var(--type-caption);
   margin-bottom: 10px;
 }
 .marketing-setup li strong {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--type-secondary);
+  font-weight: var(--weight-medium);
 }
 .marketing-setup li p {
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
   color: #637369;
   margin-top: 8px;
 }
@@ -211,8 +208,8 @@
   padding: 18px 0;
 }
 .marketing-faq summary {
-  font-size: 14px;
-  font-weight: 550;
+  font-size: var(--type-secondary);
+  font-weight: var(--weight-medium);
   cursor: pointer;
 }
 .marketing-faq p {
@@ -225,7 +222,7 @@
 }
 .marketing-final p {
   color: #637369;
-  font-size: 14px;
+  font-size: var(--type-secondary);
   margin: 14px 0 24px;
 }
 .marketing-final .marketing-actions {
@@ -234,8 +231,8 @@
 .marketing-disclaimer {
   text-align: center;
   color: #62736a;
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
 }
 @media (max-width: 767px) {
   .marketing-hero,
@@ -248,21 +245,12 @@
   .marketing-hero {
     padding: 12px 0 28px;
   }
-  .marketing-hero h1 {
-    letter-spacing: -1px;
-  }
   .marketing-feature-reverse > div,
   .marketing-feature-reverse > figure {
     order: initial;
   }
   .marketing-highlights {
     gap: 12px;
-  }
-  .marketing-highlights strong {
-    font-size: 12px;
-  }
-  .marketing-highlights span {
-    font-size: 12px;
   }
   .marketing-setup {
     padding: 24px;
@@ -276,9 +264,6 @@
   .marketing-mobile {
     justify-self: center;
     max-width: 240px;
-  }
-  .marketing-page h2 {
-    font-size: 24px;
   }
 }
 

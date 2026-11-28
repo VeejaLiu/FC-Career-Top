@@ -46,7 +46,7 @@
 }
 .trend-tooltip {
   background: var(--semi-color-bg-0);
-  border: 1px solid #e1e8e3;
+  border: 1px solid var(--semi-color-border);
   box-shadow: 0 6px 24px #203b2612;
   border-radius: 10px;
   padding: 12px;

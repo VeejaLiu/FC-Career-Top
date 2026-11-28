@@ -1,11 +1,7 @@
-.player-list-toolbar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
+.player-list-sort {
+  flex: 0 0 104px;
   min-width: 0;
-}
-.player-list-toolbar > .semi-input-wrapper {
-  max-width: 360px;
+  min-height: 44px;
 }
 .player-mobile-list {
   display: grid;
@@ -45,15 +41,15 @@
 }
 .player-mobile-age dd {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .player-mobile-name {
   display: block;
   min-width: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.45;
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
 .player-mobile-ratings {
@@ -83,6 +79,7 @@
   gap: 6px;
 }
 .player-mobile-rating-value {
+  color: var(--app-rating-badge-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -91,7 +88,7 @@
   padding: 1px 4px;
   border-radius: 3px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .player-mobile-ranking {
@@ -113,7 +110,7 @@
   flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .player-mobile-skills {
   display: flex;
@@ -127,36 +124,16 @@
   overflow-wrap: anywhere;
 }
 .player-mobile-skills > b {
-  color: #846315;
+  color: var(--semi-color-text-0);
   font-weight: 500;
   white-space: nowrap;
-}
-.player-search-empty {
-  text-align: center;
-  padding: 32px;
-  color: var(--semi-color-text-2);
 }
 @media (max-width: 1023px) {
   .player-list-page {
     padding: 12px max(12px, env(safe-area-inset-right)) 20px
       max(12px, env(safe-area-inset-left));
   }
-  .player-list-toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 104px;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .player-list-toolbar > .semi-input-wrapper,
-  .player-list-toolbar > .semi-select {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-    min-height: 44px;
-  }
-  .player-list-toolbar > .semi-input-wrapper {
-    height: 44px;
-  }
+
 }
 @media (min-width: 600px) and (max-width: 1023px) {
   .player-mobile-list {

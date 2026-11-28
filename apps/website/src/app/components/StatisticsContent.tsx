@@ -16,7 +16,7 @@ export function StatisticsContent({ locale }: { locale: SiteLocale }) {
         homeLabel={t('home')}
         label={t('breadcrumb')}
       />
-      <h1 className="text-3xl sm:text-4xl font-bold">{copy.title}</h1>
+      <h1>{copy.title}</h1>
       <p className="mt-4 mb-6">{copy.description}</p>
       <UserStatistics locale={locale} copy={copy} />
     </div>
@@ -27,7 +27,7 @@ export function NotFoundContent({ locale }: { locale: SiteLocale }) {
   const copy = notFoundMessages[locale];
   return (
     <div className="container max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold">
+      <h1>
         {locale === 'en' ? 'Page not found' : copy.title}
       </h1>
       <p className="mt-4">{copy.description}</p>

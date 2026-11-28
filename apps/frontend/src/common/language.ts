@@ -9,6 +9,16 @@ export const languages = {
   de: { label: 'Deutsch', tag: 'de' },
   'pt-BR': { label: 'Português (Brasil)', tag: 'pt-BR' },
   ja: { label: '日本語', tag: 'ja' },
+  tr: { label: 'Türkçe', tag: 'tr' },
+  nl: { label: 'Nederlands', tag: 'nl' },
+  ru: { label: 'Русский', tag: 'ru' },
+  sv: { label: 'Svenska', tag: 'sv' },
+  pl: { label: 'Polski', tag: 'pl' },
+  'pt-PT': { label: 'Português (Portugal)', tag: 'pt-PT' },
+  da: { label: 'Dansk', tag: 'da' },
+  nn: { label: 'Norsk nynorsk', tag: 'nn' },
+  sr: { label: 'Српски', tag: 'sr' },
+  hu: { label: 'Magyar', tag: 'hu' },
 } as const;
 
 export type Language = keyof typeof languages;
@@ -25,7 +35,12 @@ function matchLanguage(value: string | null | undefined): Language | undefined {
     );
     return script === 'hant' || (!script && traditionalRegion) ? 'zh-TW' : 'zh';
   }
-  if (base === 'pt') return 'pt-BR';
+  if (base === 'pt') {
+    const [first, second] = subtags;
+    const region = /^[a-z]{4}$/.test(first) ? second : first;
+    return region === 'pt' ? 'pt-PT' : 'pt-BR';
+  }
+  if (base === 'no' || base === 'nb') return 'nn';
   if (base && Object.prototype.hasOwnProperty.call(languages, base))
     return base as Language;
 }

@@ -1,0 +1,232 @@
+{
+  "tr": {
+    "statistics": {
+      "metadataTitle": "Genel Kullanıcı İstatistikleri",
+      "metadataDescription": "Son 90 gün içindeki FC Career Top toplam hesap kaydını ve günlük yeni hesapları görüntüleyin.",
+      "breadcrumb": "Kullanıcı istatistikleri",
+      "title": "FC Career Top kullanıcı istatistikleri",
+      "description": "Herkese açık hesap kayıt sayıları. Bu rakamlar aktif oyunculardan ziyade kayıtları açıklamaktadır.",
+      "last90Days": "Yeni Kullanıcı Kayıtları (Son 90 Gün)",
+      "total": "Toplam Kayıtlar (tüm zamanlar)",
+      "loading": "Kullanıcı istatistikleri yükleniyor...",
+      "countLoading": "Yükleniyor...",
+      "unavailable": "Kullanıcı istatistikleri geçici olarak kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
+      "date": "Tarih",
+      "newUsers": "Yeni Kullanıcılar"
+    },
+    "notFound": {
+      "title": "Sayfa Bulunamadı",
+      "metadataDescription": "Bu sayfa bulunamadı. FC Career Top'ü keşfedin veya oynatıcı izleme kurulum kılavuzunu okuyun.",
+      "description": "Bu adres FC Career Top sayfasıyla eşleşmiyor.",
+      "home": "Ana sayfaya dön",
+      "guide": "Kurulum kılavuzunu okuyun"
+    }
+  },
+  "nl": {
+    "statistics": {
+      "metadataTitle": "Statistieken van openbare gebruikers",
+      "metadataDescription": "Bekijk het totaal van FC Career Top accountregistraties en dagelijks nieuwe accounts van de afgelopen 90 dagen.",
+      "breadcrumb": "Gebruikersstatistieken",
+      "title": "FC Career Top gebruikersstatistieken",
+      "description": "Registratie van openbare accounts telt mee. Deze cijfers beschrijven registraties en niet actieve spelers.",
+      "last90Days": "Nieuwe gebruikersregistraties (laatste 90 dagen)",
+      "total": "Totaal aantal registraties (altijd)",
+      "loading": "Gebruikersstatistieken laden...",
+      "countLoading": "Laden...",
+      "unavailable": "Gebruikersstatistieken zijn tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+      "date": "Datum",
+      "newUsers": "Nieuwe gebruikers"
+    },
+    "notFound": {
+      "title": "Pagina niet gevonden",
+      "metadataDescription": "Deze pagina kan niet worden gevonden. Verken FC Career Top of lees de installatiehandleiding voor het volgen van spelers.",
+      "description": "Dit adres komt niet overeen met een FC Career Top-pagina.",
+      "home": "Keer terug naar de startpagina",
+      "guide": "Lees de installatiehandleiding"
+    }
+  },
+  "ru": {
+    "statistics": {
+      "metadataTitle": "Публичная статистика пользователей",
+      "metadataDescription": "Просмотрите общее количество регистраций учетных записей: FC Career Top и ежедневные новые учетные записи за последние 90 дней.",
+      "breadcrumb": "Статистика пользователей",
+      "title": "Статистика пользователя FC Career Top",
+      "description": "Регистрация паблик-аккаунта имеет значение. Эти цифры характеризуют регистрации, а не активных игроков.",
+      "last90Days": "Регистрация новых пользователей (последние 90 дней)",
+      "total": "Всего регистраций (за все время)",
+      "loading": "Загрузка статистики пользователя...",
+      "countLoading": "Загрузка...",
+      "unavailable": "Статистика пользователей временно недоступна. Пожалуйста, повторите попытку позже.",
+      "date": "Дата",
+      "newUsers": "Новые пользователи"
+    },
+    "notFound": {
+      "title": "Страница не найдена",
+      "metadataDescription": "Эту страницу не удалось найти. Изучите номер FC Career Top или прочитайте руководство по настройке отслеживания игроков.",
+      "description": "Этот адрес не соответствует странице FC Career Top.",
+      "home": "Вернуться на домашнюю страницу",
+      "guide": "Прочтите руководство по настройке"
+    }
+  },
+  "sv": {
+    "statistics": {
+      "metadataTitle": "Offentlig användarstatistik",
+      "metadataDescription": "Visa totalt FC Career Top kontoregistreringar och dagliga nya konton under de senaste 90 dagarna.",
+      "breadcrumb": "Användarstatistik",
+      "title": "FC Career Top användarstatistik",
+      "description": "Registrering av offentliga konton räknas. Dessa siffror beskriver registreringar snarare än aktiva spelare.",
+      "last90Days": "Nya användarregistreringar (senaste 90 dagarna)",
+      "total": "Totalt antal registreringar (hela tiden)",
+      "loading": "Laddar användarstatistik...",
+      "countLoading": "Belastning...",
+      "unavailable": "Användarstatistik är inte tillgänglig för tillfället. Försök igen senare.",
+      "date": "Datum",
+      "newUsers": "Nya användare"
+    },
+    "notFound": {
+      "title": "Sidan hittades inte",
+      "metadataDescription": "Den här sidan kunde inte hittas. Utforska FC Career Top eller läs inställningsguiden för spelarspårning.",
+      "description": "Den här adressen matchar inte en FC Career Top-sida.",
+      "home": "Återgå till hemsidan",
+      "guide": "Läs installationsguiden"
+    }
+  },
+  "pl": {
+    "statistics": {
+      "metadataTitle": "Publiczne statystyki użytkowników",
+      "metadataDescription": "Wyświetl FC Career Top wszystkich rejestracji kont i nowych kont dziennie w ciągu ostatnich 90 dni.",
+      "breadcrumb": "Statystyki użytkowników",
+      "title": "FC Career Top statystyki użytkowników",
+      "description": "Liczy się rejestracja konta publicznego. Liczby te opisują rejestracje, a nie aktywnych graczy.",
+      "last90Days": "Rejestracje nowych użytkowników (ostatnie 90 dni)",
+      "total": "Całkowita liczba rejestracji (cały czas)",
+      "loading": "Ładowanie statystyk użytkownika...",
+      "countLoading": "Załadunek...",
+      "unavailable": "Statystyki użytkowników są chwilowo niedostępne. Spróbuj ponownie później.",
+      "date": "Data",
+      "newUsers": "Nowi użytkownicy"
+    },
+    "notFound": {
+      "title": "Nie znaleziono strony",
+      "metadataDescription": "Nie udało się znaleźć tej strony. Przeglądaj FC Career Top lub przeczytaj przewodnik konfiguracji śledzenia gracza.",
+      "description": "Ten adres nie pasuje do strony FC Career Top.",
+      "home": "Wróć do strony głównej",
+      "guide": "Przeczytaj przewodnik konfiguracji"
+    }
+  },
+  "pt-PT": {
+    "statistics": {
+      "metadataTitle": "Estatísticas públicas de utilizadores",
+      "metadataDescription": "Veja o total de FC Career Top registos de contas e novas contas diárias nos últimos 90 dias.",
+      "breadcrumb": "Estatísticas do utilizador",
+      "title": "FC Career Top Estatísticas do utilizador",
+      "description": "O registo de contas públicas conta. Estes números descrevem os registos, e não os jogadores activos.",
+      "last90Days": "Registos de novos utilizadores (últimos 90 dias)",
+      "total": "Total de inscrições (todos os tempos)",
+      "loading": "Carregando estatísticas do utilizador...",
+      "countLoading": "Carregando...",
+      "unavailable": "As estatísticas do utilizador estão temporariamente indisponíveis. Por favor, tente mais tarde.",
+      "date": "Data",
+      "newUsers": "Novos utilizadores"
+    },
+    "notFound": {
+      "title": "Página não encontrada",
+      "metadataDescription": "Esta página não foi encontrada. Explore FC Career Top ou leia o guia de configuração de rastreio de jogadores.",
+      "description": "Este endereço não corresponde a uma página FC Career Top.",
+      "home": "Voltar à página inicial",
+      "guide": "Leia o guia de configuração"
+    }
+  },
+  "da": {
+    "statistics": {
+      "metadataTitle": "Offentlig brugerstatistik",
+      "metadataDescription": "Se FC Career Top samlede kontoregistreringer og daglige nye konti i løbet af de sidste 90 dage.",
+      "breadcrumb": "Brugerstatistik",
+      "title": "FC Career Top brugerstatistik",
+      "description": "Offentlig kontoregistrering tæller. Disse tal beskriver registreringer snarere end aktive spillere.",
+      "last90Days": "Nye brugerregistreringer (sidste 90 dage)",
+      "total": "Samlet antal registreringer (hele tiden)",
+      "loading": "Indlæser brugerstatistikker...",
+      "countLoading": "Indlæser...",
+      "unavailable": "Brugerstatistikker er midlertidigt utilgængelige. Prøv venligst igen senere.",
+      "date": "Dato",
+      "newUsers": "Nye brugere"
+    },
+    "notFound": {
+      "title": "Side ikke fundet",
+      "metadataDescription": "Denne side kunne ikke findes. Udforsk FC Career Top eller læs opsætningsvejledningen til afspillersporing.",
+      "description": "Denne adresse matcher ikke en FC Career Top-side.",
+      "home": "Vend tilbage til hjemmesiden",
+      "guide": "Læs opsætningsvejledningen"
+    }
+  },
+  "nn": {
+    "statistics": {
+      "metadataTitle": "Offentleg brukarstatistikk",
+      "metadataDescription": "Sjå FC Career Top totale kontoregistreringar og daglege nye kontoar  dei siste 90 dagane.",
+      "breadcrumb": "Brukarstatistikk",
+      "title": "FC Career Top brukarstatistikk",
+      "description": "Offentleg kontoregistrering tel. Desse tala beskriv registreringar, snarare enn aktive spelarar.",
+      "last90Days": "Nye brukarregistreringar (siste 90 dagar)",
+      "total": "det samla talet på registreringar (heile tida)",
+      "loading": "Lastar brukarstatistikk...",
+      "countLoading": "Lastar inn...",
+      "unavailable": "Brukarstatistikk er mellombels utilgjengeleg. Ver vennleg og prøv igjen seinare.",
+      "date": "Dato",
+      "newUsers": "Nye brukarar"
+    },
+    "notFound": {
+      "title": "Sidan ikkje funnet",
+      "metadataDescription": "Denne sida vart ikkje funnen. Utforsk FC Career Top eller les oppsettrettleiinga for spelarsporing.",
+      "description": "Denne adressa samsvarer ikkje med ei FC Career Top-side.",
+      "home": "Gå tilbake til nettsida",
+      "guide": "Les oppsettrettleiinga"
+    }
+  },
+  "sr": {
+    "statistics": {
+      "metadataTitle": "Статистика јавних корисника",
+      "metadataDescription": "Погледајте укупно FC Career Top регистрација налога и дневних нових налога у последњих 90 дана.",
+      "breadcrumb": "Статистика корисника",
+      "title": "FC Career Top корисничка статистика",
+      "description": "Регистрација јавног налога се рачуна. Ове бројке описују регистрације, а не активне играче.",
+      "last90Days": "Регистрације нових корисника (последњих 90 дана)",
+      "total": "Укупно регистрација (сва времена)",
+      "loading": "Учитавање статистике корисника...",
+      "countLoading": "Учитавање...",
+      "unavailable": "Корисничка статистика је привремено недоступна. Покушајте поново касније.",
+      "date": "Датум",
+      "newUsers": "Нови корисници"
+    },
+    "notFound": {
+      "title": "Страница није пронађена",
+      "metadataDescription": "Ова страница није пронађена. Истражите FC Career Top или прочитајте водич за подешавање праћења играча.",
+      "description": "Ова адреса се не подудара са страницом FC Career Top.",
+      "home": "Вратите се на почетну страницу",
+      "guide": "Прочитајте упутство за подешавање"
+    }
+  },
+  "hu": {
+    "statistics": {
+      "metadataTitle": "Nyilvános felhasználói statisztikák",
+      "metadataDescription": "Tekintse meg a FC Career Top összes fiókregisztrációt és napi új fiókot az elmúlt 90 napban.",
+      "breadcrumb": "Felhasználói statisztikák",
+      "title": "FC Career Top felhasználói statisztika",
+      "description": "Nyilvános fiók regisztráció számít. Ezek az adatok a regisztrációkat írják le, nem pedig az aktív játékosokat.",
+      "last90Days": "Új felhasználói regisztrációk (az elmúlt 90 napban)",
+      "total": "Összes regisztráció (mindig)",
+      "loading": "Felhasználói statisztikák betöltése...",
+      "countLoading": "Terhelés...",
+      "unavailable": "A felhasználói statisztikák átmenetileg nem érhetők el. Kérjük, próbálja újra később.",
+      "date": "Dátum",
+      "newUsers": "Új felhasználók"
+    },
+    "notFound": {
+      "title": "Az oldal nem található",
+      "metadataDescription": "Ez az oldal nem található. Fedezze fel a FC Career Top számot, vagy olvassa el a játékoskövetés beállítási útmutatóját.",
+      "description": "Ez a cím nem egyezik a FC Career Top-as oldallal.",
+      "home": "Vissza a kezdőlapra",
+      "guide": "Olvassa el a beállítási útmutatót"
+    }
+  }
+}

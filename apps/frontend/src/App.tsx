@@ -1,21 +1,18 @@
 import { lazy, Suspense } from 'react';
-import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Empty } from '@douyinfe/semi-ui';
 import { careerCopy } from './pages/CareerPage/copy';
 import { AppHeader } from './components/layout/AppHeader';
-import { LoadingComponent } from './components/Other';
+import { LoadingComponent, PlayerLoadingComponent } from './components/Other';
 import { WebsocketNotification } from './components/WebsocketNotification';
 import { PlayerPhotoSync } from './components/PlayerPhotoSync';
+import { loadPlayerListPage, loadPlayerTrendsPage } from './pages/player-route-loaders';
 import './App.css';
 
 const CareerPage = lazy(() => import('./pages/CareerPage/CareerPage'));
 
-const PlayerListPage = lazy(
-  () => import('./pages/PlayerListPage/PlayerListPage'),
-);
-const PlayerTrendsPage = lazy(
-  () => import('./pages/PlayerTrendsPage/PlayerTrendsPage'),
-);
+const PlayerListPage = lazy(loadPlayerListPage);
+const PlayerTrendsPage = lazy(loadPlayerTrendsPage);
 const PlayerDetailPage = lazy(
   () => import('./pages/PlayerDetailPage/PlayerDetailPage'),
 );
@@ -29,6 +26,7 @@ const GetStartedPage = lazy(
 
 export default function App() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   return (
     <>
       <WebsocketNotification />
@@ -40,7 +38,9 @@ export default function App() {
             <div className="app-shell">
               <AppHeader />
               <main id="main-content" className="app-content" tabIndex={-1}>
-                <Suspense fallback={<LoadingComponent />}>
+                <Suspense fallback={
+                  pathname.startsWith('/players') ? <PlayerLoadingComponent /> : <LoadingComponent />
+                }>
                   <Outlet />
                 </Suspense>
               </main>

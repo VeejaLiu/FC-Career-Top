@@ -19,6 +19,7 @@ import {
 import { languageOptions } from '../../common/language-options';
 import ApiSecretKeyComponent from './ApiSecretKeyComponent';
 import AccountSettingComponent from './AccountSettingComponent';
+import ArchivedSaves from './ArchivedSaves';
 import './SettingsPage.css';
 
 function LanguageSettings() {
@@ -38,7 +39,7 @@ function LanguageSettings() {
             optionList={languageOptions.map((option) => ({
               value: option.key,
               label: (
-                <span className="settings-language-label" lang={option.tag}>
+                <span className="app-language-label" lang={option.tag}>
                   <img src={option.icon} alt="" />
                   <span>{option.label}</span>
                 </span>
@@ -188,6 +189,7 @@ function SettingsContent({ copy }: { copy: any }) {
       </section>
       <AccountSettingComponent localeData={copy} />
       <ApiSecretKeyComponent localeData={copy} />
+      <ArchivedSaves />
       <section className="settings-session">
         <div>
           <h2>{copy.Logout}</h2>
@@ -200,7 +202,7 @@ function SettingsContent({ copy }: { copy: any }) {
           disabled={loggingOut}
           onClick={() => void logout()}
         >
-          {copy.ClickToLogout}
+          {copy.Logout}
         </Button>
       </section>
     </div>

@@ -1,3 +1,4 @@
+import { extendedCopy } from '../../locales/extended-copy';
 import { currentLanguage, type Language } from '../../common/language';
 
 type GoogleCopy = Record<
@@ -136,8 +137,9 @@ const copies = {
     privacy: '개인정보처리방침',
     terms: '이용약관',
   },
-} satisfies Record<Language, GoogleCopy>;
+} satisfies Partial<Record<Language, GoogleCopy>>;
 
 export function googleCopy() {
-  return copies[currentLanguage()];
+  const language = currentLanguage();
+  return extendedCopy(language)?.google ?? copies[language as keyof typeof copies];
 }

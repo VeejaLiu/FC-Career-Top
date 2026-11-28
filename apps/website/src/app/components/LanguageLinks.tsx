@@ -25,6 +25,7 @@ export default function LanguageLinks({
   options: LanguageOption[];
 }) {
   const pathname = usePathname();
+  const selected = options.find(({ language }) => language === locale);
   const currentPrefix = currentHome === '/' ? '' : currentHome;
   const currentPath = pathname.replace(/\/$/, '').slice(currentPrefix.length) || '/';
   const page = paths.includes(currentPath) ? currentPath : '/404';
@@ -33,12 +34,19 @@ export default function LanguageLinks({
     <details key={pathname} className="dropdown dropdown-end shrink-0">
       <summary
         aria-label={label}
-        className="flex h-8 cursor-pointer list-none items-center rounded-md border border-white/30 px-2 text-sm text-white hover:bg-white/10"
+        className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md border border-white/30 px-2 text-white hover:bg-white/10"
       >
-        <span aria-hidden="true">🌐</span>
-        <span lang={locale} className="ml-1 hidden xl:inline">
-          {options.find(({ language }) => language === locale)?.name}
-        </span>
+        {selected && (
+          <>
+            <Image src={selected.icon} alt="" width={20} height={15} className="shrink-0" />
+            <span lang={locale} className="hidden whitespace-nowrap xl:inline">
+              {selected.name}
+            </span>
+          </>
+        )}
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-3 w-3 shrink-0">
+          <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </summary>
       <ul
         aria-label={label}
@@ -51,9 +59,9 @@ export default function LanguageLinks({
               hrefLang={language}
               lang={language}
               aria-current={language === locale ? 'page' : undefined}
-              className={`whitespace-nowrap${language === locale ? ' font-semibold bg-white/10' : ''}`}
+              className={`whitespace-nowrap text-base${language === locale ? ' font-medium bg-white/10' : ''}`}
             >
-              <Image src={icon} alt="" width={20} height={15} className="shrink-0" />
+              <Image src={icon} alt="" width={20} height={15} loading="eager" className="shrink-0" />
               {name}
             </Link>
           </li>

@@ -16,6 +16,12 @@ export interface Career {
   last_attempt: string | null;
   last_error: string | null;
 }
+export function careerUploadDate(career: Career): Date | null {
+  const timestamp = career.last_upload?.replace(' ', 'T');
+  if (!timestamp) return null;
+  const date = new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(timestamp) ? timestamp : timestamp + 'Z');
+  return Number.isFinite(date.getTime()) ? date : null;
+}
 export interface HistoryPoint extends PlayerTrend {
   attributes: Record<string, number | string | null> | null;
 }
@@ -27,7 +33,10 @@ export function careerQuery(version: number) {
   return id ? `&careerId=${encodeURIComponent(id)}` : '';
 }
 export function selectCareer(version: number, id: number) {
-  localStorage.setItem(`fct-career-${version}`, String(id));
+  const key = `fct-career-${version}`;
+  if (localStorage.getItem(key) === String(id)) return;
+  localStorage.setItem(key, String(id));
+  window.dispatchEvent(new Event('fct-player-scope-changed'));
 }
 export async function careerRequest<T>(path = '', body?: unknown): Promise<T> {
   const version = await getDefaultGameVersion();

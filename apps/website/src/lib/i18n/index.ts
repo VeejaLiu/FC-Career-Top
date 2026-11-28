@@ -1,13 +1,23 @@
 import type { Metadata } from 'next';
 import { absoluteUrl, pageMetadata } from '@/lib/seo';
+import da from './da.json';
 import de from './de.json';
 import en from './en.json';
 import es from './es.json';
 import fr from './fr.json';
+import hu from './hu.json';
 import it from './it.json';
 import ja from './ja.json';
 import ko from './ko.json';
+import nl from './nl.json';
+import nn from './nn.json';
+import pl from './pl.json';
 import ptBR from './pt-BR.json';
+import ptPT from './pt-PT.json';
+import ru from './ru.json';
+import sr from './sr.json';
+import sv from './sv.json';
+import tr from './tr.json';
 import zhCN from './zh-CN.json';
 import zhTW from './zh-TW.json';
 
@@ -39,6 +49,21 @@ const localeSettings = {
     messages: ptBR,
   },
   ja: { name: '日本語', slug: 'ja', icon: '/languages/japanese.png', openGraph: 'ja_JP', messages: ja },
+  tr: { name: 'Türkçe', slug: 'tr', icon: '/languages/tr.svg', openGraph: 'tr_TR', messages: tr },
+  nl: { name: 'Nederlands', slug: 'nl', icon: '/languages/nl.svg', openGraph: 'nl_NL', messages: nl },
+  ru: { name: 'Русский', slug: 'ru', icon: '/languages/ru.svg', openGraph: 'ru_RU', messages: ru },
+  sv: { name: 'Svenska', slug: 'sv', icon: '/languages/sv.svg', openGraph: 'sv_SE', messages: sv },
+  pl: { name: 'Polski', slug: 'pl', icon: '/languages/pl.svg', openGraph: 'pl_PL', messages: pl },
+  'pt-PT': {
+    name: 'Português (Portugal)',
+    slug: 'pt-pt',
+    icon: '/languages/pt-PT.svg', openGraph: 'pt_PT',
+    messages: ptPT,
+  },
+  da: { name: 'Dansk', slug: 'da', icon: '/languages/da.svg', openGraph: 'da_DK', messages: da },
+  nn: { name: 'Norsk nynorsk', slug: 'nn', icon: '/languages/nn.svg', openGraph: 'nn_NO', messages: nn },
+  sr: { name: 'Српски', slug: 'sr', icon: '/languages/sr.svg', openGraph: 'sr_RS', messages: sr },
+  hu: { name: 'Magyar', slug: 'hu', icon: '/languages/hu.svg', openGraph: 'hu_HU', messages: hu },
 } satisfies Record<
   string,
   { name: string; slug: string; icon: string; openGraph: string; messages: Messages }

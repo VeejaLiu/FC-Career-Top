@@ -1,4 +1,5 @@
 import type { SiteLocale } from './index';
+import extension from './statistics-extension.json';
 
 export type StatisticsMessages = {
   metadataTitle: string;
@@ -16,6 +17,16 @@ export type StatisticsMessages = {
 };
 
 export const statisticsMessages: Record<SiteLocale, StatisticsMessages> = {
+  da: extension.da.statistics,
+  hu: extension.hu.statistics,
+  nl: extension.nl.statistics,
+  nn: extension.nn.statistics,
+  pl: extension.pl.statistics,
+  'pt-PT': extension['pt-PT'].statistics,
+  ru: extension.ru.statistics,
+  sr: extension.sr.statistics,
+  sv: extension.sv.statistics,
+  tr: extension.tr.statistics,
   en: {
     metadataTitle: 'Public User Statistics',
     metadataDescription:
@@ -184,6 +195,16 @@ type NotFoundMessages = {
 };
 
 export const notFoundMessages: Record<SiteLocale, NotFoundMessages> = {
+  da: extension.da.notFound,
+  hu: extension.hu.notFound,
+  nl: extension.nl.notFound,
+  nn: extension.nn.notFound,
+  pl: extension.pl.notFound,
+  'pt-PT': extension['pt-PT'].notFound,
+  ru: extension.ru.notFound,
+  sr: extension.sr.notFound,
+  sv: extension.sv.notFound,
+  tr: extension.tr.notFound,
   en: {
     title: 'Page Not Found',
     metadataDescription:

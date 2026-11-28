@@ -15,10 +15,7 @@ import {
   NotificationApis,
   NotificationBody,
 } from '../service/NotificationApis.ts';
-import {
-  getColorByDiff,
-  getColorByPosition,
-} from '../common/player-helper.ts';
+import { getColorByPosition } from '../common/player-helper.ts';
 import './NotificationPopover.css';
 import { PlayerAvatar } from './PlayerAvatar';
 
@@ -31,6 +28,7 @@ function NotificationChange({
   before?: number | null;
   after?: number | null;
 }) {
+  const delta = before == null || after == null ? 0 : after - before;
   return (
     <div className="notification-change">
       <dt>{label}</dt>
@@ -39,13 +37,7 @@ function NotificationChange({
         <span className="notification-change-arrow" aria-hidden="true">
           →
         </span>
-        <strong
-          style={{
-            color: getColorByDiff(
-              before == null || after == null ? 0 : after - before,
-            ),
-          }}
-        >
+        <strong data-direction={delta > 0 ? 'up' : delta < 0 ? 'down' : 'same'}>
           {after ?? '—'}
         </strong>
       </dd>
@@ -236,8 +228,6 @@ export const NotificationPopover = ({
                   setCurrentPage(1);
                   setOnlyShowUnread(checked);
                 }}
-                checkedText={localeData.SwitchOn}
-                uncheckedText={localeData.SwitchOff}
               />
               <Tooltip content={localeData.MarkAllAsRead} position={'top'}>
                 <Button

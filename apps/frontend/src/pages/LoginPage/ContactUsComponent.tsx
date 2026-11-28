@@ -6,7 +6,7 @@ const contactLinks = [
     label: 'Discord',
     href: 'https://discord.gg/aKfWAtbJ8F',
     text: 'https://discord.gg/aKfWAtbJ8F',
-    icon: <IconDiscord classname="text-black" />,
+    icon: <IconDiscord />,
   },
   {
     label: 'GitHub',

@@ -14,8 +14,8 @@
 }
 .app-header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 104px minmax(180px, 280px) auto;
-  grid-template-areas: 'brand . version career actions' 'navigation navigation navigation navigation navigation';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'brand current actions' 'navigation navigation navigation';
   align-items: center;
   column-gap: 12px;
   flex: none;
@@ -40,22 +40,24 @@
   height: 44px;
   object-fit: contain;
 }
-.game-version-select {
-  grid-area: version;
-  width: 104px;
-  min-height: 40px;
-  border-radius: 8px;
-}
-.app-header .career-bar {
-  grid-area: career;
+.app-current-career {
+  grid-area: current;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  font-size: 13px;
 }
-.app-header .career-switcher {
-  width: 100%;
-  min-height: 40px;
+.app-current-version {
+  flex: none;
+  color: var(--semi-color-text-2);
+  font-weight: var(--weight-medium);
+}
+.app-current-save {
+  overflow: hidden;
+  color: var(--semi-color-text-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .app-header-actions {
   grid-area: actions;
@@ -125,7 +127,7 @@
   background: var(--semi-color-danger);
   color: #fff;
   font-size: 10px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -164,8 +166,11 @@
   padding: 8px 12px;
   border-bottom: 3px solid transparent;
   color: var(--semi-color-text-1);
-  font-weight: 600;
+  font-weight: var(--weight-regular);
   white-space: nowrap;
+}
+.app-navigation-short-label {
+  display: none;
 }
 .app-navigation-link:hover {
   text-decoration: none;
@@ -215,8 +220,6 @@ a:focus-visible {
     --app-page-padding: 16px;
   }
   .app-header {
-    grid-template-columns: minmax(44px, 1fr) 96px auto;
-    grid-template-areas: 'brand version actions' 'navigation navigation navigation' 'career career career';
     column-gap: 8px;
   }
   .app-brand {
@@ -228,23 +231,10 @@ a:focus-visible {
     width: 36px;
     height: 36px;
   }
-  .game-version-select {
-    width: 96px;
-    min-height: 44px;
-  }
   .app-header-actions {
     margin: max(6px, env(safe-area-inset-top))
       max(12px, env(safe-area-inset-right)) 6px 0;
     gap: 4px;
-  }
-  .app-header .career-bar {
-    padding: 8px max(12px, env(safe-area-inset-right)) 8px
-      max(12px, env(safe-area-inset-left));
-    border-top: 1px solid var(--semi-color-border);
-    background: var(--semi-color-bg-0);
-  }
-  .app-header .career-switcher {
-    min-height: 44px;
   }
   .semi-input-wrapper,
   .auth-page .semi-select {
@@ -259,10 +249,6 @@ a:focus-visible {
     font-size: 12px;
     gap: 4px;
     padding: 8px 6px;
-  }
-  .semi-input,
-  .semi-select-selection-text {
-    font-size: 16px;
   }
   .semi-toast-wrapper,
   .semi-notification {
@@ -280,11 +266,12 @@ a:focus-visible {
     font-size: 12px;
     line-height: 1.25;
   }
-  .app-navigation-link span {
-    min-width: 0;
-    white-space: normal;
+  .app-navigation-label {
+    display: none;
+  }
+  .app-navigation-short-label {
+    display: block;
     text-align: center;
-    overflow-wrap: anywhere;
   }
   .app-navigation-link .semi-icon {
     flex: none;
@@ -344,4 +331,24 @@ a:focus-visible {
   gap: 12px;
   width: 100%;
   min-width: 0;
+}
+
+.account-sheet-career {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--semi-color-border);
+}
+.account-sheet-field {
+  display: grid;
+  gap: 6px;
+  color: var(--semi-color-text-1);
+  font-size: 13px;
+}
+.account-sheet-career .game-version-select,
+.account-sheet-career .career-switcher {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 8px;
 }

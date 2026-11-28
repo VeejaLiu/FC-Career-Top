@@ -21,52 +21,53 @@ import { PlayerApis } from '../../service/PlayerApis';
 import { UserApis } from '../../service/UserApis';
 import { NotificationApis } from '../../service/NotificationApis';
 import { NotificationPopover } from '../NotificationPopover';
+import { preloadPlayerListPage } from '../../pages/player-route-loaders';
 import { navigationItems } from './navigation';
 import { ResponsivePopover } from '../ResponsivePopover';
 import { HeaderIconButton } from './HeaderIconButton';
 import logo from '../../assets/image/logo.svg';
 import { CareerBar } from '../../pages/CareerPage/CareerBar';
 import { GAME_VERSIONS } from '../../constant/game-versions';
+import { type Career, careerRequest, chooseCareer, selectCareer } from '../../service/CareerApis';
 
-function GameVersionSwitcher() {
-  const [version, setVersion] = useState<number>();
+function GameVersionSwitcher({ version }: { version?: number }) {
   const [switching, setSwitching] = useState(false);
-  useEffect(() => {
-    getDefaultGameVersion().then(setVersion);
-  }, []);
   return (
     <LocaleConsumer componentName="WebsiteLogoComponent">
       {(locale: any) => (
-        <Select
-          className="game-version-select"
-          aria-label={locale.switchVersion}
-          value={version}
-          placeholder="FC"
-          loading={switching}
-          disabled={switching}
-          optionList={GAME_VERSIONS.map((value) => ({
-            value,
-            label: `FC ${value}`,
-          }))}
-          onChange={async (value) => {
-            if (Number(value) === version || switching) return;
-            setSwitching(true);
-            const updated = await UserApis.updateUserSetting({
-              category: 'default_game_version',
-              value: Number(value),
-            });
-            if (updated?.success) {
-              removeDefaultGameVersion();
-              window.location.reload();
-            } else {
-              setSwitching(false);
-              Notification.error({
-                title: locale.errorTitle,
-                content: locale.switchError,
+        <div className="account-sheet-field">
+          <span>{locale.switchVersion}</span>
+          <Select
+            className="game-version-select"
+            aria-label={locale.switchVersion}
+            value={version}
+            placeholder="FC"
+            loading={switching}
+            disabled={switching}
+            optionList={GAME_VERSIONS.map((value) => ({
+              value,
+              label: `FC ${value}`,
+            }))}
+            onChange={async (value) => {
+              if (Number(value) === version || switching) return;
+              setSwitching(true);
+              const updated = await UserApis.updateUserSetting({
+                category: 'default_game_version',
+                value: Number(value),
               });
-            }
-          }}
-        />
+              if (updated?.success) {
+                removeDefaultGameVersion();
+                window.location.reload();
+              } else {
+                setSwitching(false);
+                Notification.error({
+                  title: locale.errorTitle,
+                  content: locale.switchError,
+                });
+              }
+            }}
+          />
+        </div>
       )}
     </LocaleConsumer>
   );
@@ -79,6 +80,10 @@ export function AppHeader() {
   const [username, setUsername] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [version, setVersion] = useState<number>();
+  const [careers, setCareers] = useState<Career[]>([]);
+  const [career, setCareer] = useState<Career>();
+  const [careerLoadFailed, setCareerLoadFailed] = useState(false);
   const refreshUnread = useCallback(
     async () =>
       setUnreadCount(await NotificationApis.getUnreadNotificationsCount()),
@@ -110,6 +115,34 @@ export function AppHeader() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    let request = 0;
+    const loadCareer = async () => {
+      const current = ++request;
+      try {
+        const gameVersion = await getDefaultGameVersion();
+        if (!active || current !== request) return;
+        setVersion(gameVersion);
+        const list = await careerRequest<Career[]>();
+        if (!active || current !== request) return;
+        const selected = chooseCareer(list, gameVersion);
+        if (selected) selectCareer(gameVersion, selected.id);
+        setCareers(list);
+        setCareer(selected);
+        setCareerLoadFailed(false);
+      } catch {
+        if (active && current === request) setCareerLoadFailed(true);
+      }
+    };
+    void loadCareer();
+    window.addEventListener('fct-careers-updated', loadCareer);
+    return () => {
+      active = false;
+      window.removeEventListener('fct-careers-updated', loadCareer);
+    };
+  }, []);
+
   return (
     <LocaleConsumer componentName="Navbar">
       {(locale: any) => (
@@ -127,8 +160,12 @@ export function AppHeader() {
               height={44}
             />
           </NavLink>
-          <GameVersionSwitcher />
-          <CareerBar />
+          {Boolean(version) && (
+            <div className="app-current-career">
+              <span className="app-current-version">FC {version}</span>
+              {career && <span className="app-current-save" title={career.name}>{career.name}</span>}
+            </div>
+          )}
           <div className="app-header-actions">
             <LocaleConsumer componentName="NotificationPopover">
               {(notificationLocale: any) => (
@@ -208,6 +245,18 @@ export function AppHeader() {
                 <IconSetting />
                 {locale.Settings}
               </Button>
+              <div className="account-sheet-career">
+                <GameVersionSwitcher version={version} />
+                {version ? (
+                  <CareerBar
+                    careers={careers}
+                    current={career}
+                    version={version}
+                    loadFailed={careerLoadFailed}
+                    onCreated={() => setAccountOpen(false)}
+                  />
+                ) : null}
+              </div>
             </div>
           </SideSheet>
           <nav className="app-navigation" aria-label="FC Career Top">
@@ -215,15 +264,19 @@ export function AppHeader() {
               <NavLink
                 key={item.path}
                 to={item.path}
+                aria-label={locale[item.label]}
+                onPointerEnter={item.path === '/players' ? preloadPlayerListPage : undefined}
+                onFocus={item.path === '/players' ? preloadPlayerListPage : undefined}
                 className={({ isActive }) =>
                   `app-navigation-link ${isActive || (item.path === '/career' && pathname === '/') || (item.path === '/players' && pathname.startsWith('/players')) ? 'active' : ''}`
                 }
               >
                 {item.icon}
-                <span>
+                <span className="app-navigation-label">
                   {locale[item.label]}
                   {item.path === '/players' ? ` (${playerCount})` : ''}
                 </span>
+                <span className="app-navigation-short-label">{locale[item.mobileLabel]}</span>
               </NavLink>
             ))}
           </nav>

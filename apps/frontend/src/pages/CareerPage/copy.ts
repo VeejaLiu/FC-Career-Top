@@ -1,3 +1,4 @@
+import { extendedCopy } from '../../locales/extended-copy';
 import { currentLanguage } from '../../common/language';
 const en = {
   connectionHelp: 'Connection help',
@@ -13,6 +14,7 @@ const en = {
   openSave: 'Open',
   pendingConnection: 'Not connected',
   archivedSaves: 'Archived',
+  noArchivedSaves: 'No archived saves.',
   noActiveSaves: 'No active saves.',
   career: 'Career',
   create: 'New career',
@@ -76,6 +78,7 @@ const translations: Record<string, Partial<Copy>> = {
     openSave: '打开',
     pendingConnection: '待连接',
     archivedSaves: '已归档',
+    noArchivedSaves: '没有已归档的存档。',
     noActiveSaves: '没有未归档的存档。',
     career: '生涯',
     create: '新建生涯',
@@ -135,6 +138,7 @@ const translations: Record<string, Partial<Copy>> = {
     openSave: 'Ouvrir',
     pendingConnection: 'Non connectée',
     archivedSaves: 'Archivées',
+    noArchivedSaves: 'Aucune sauvegarde archivée.',
     noActiveSaves: 'Aucune sauvegarde active.',
     career: 'Carrière',
     create: 'Nouvelle carrière',
@@ -195,6 +199,7 @@ const translations: Record<string, Partial<Copy>> = {
     openSave: 'Öffnen',
     pendingConnection: 'Nicht verbunden',
     archivedSaves: 'Archiviert',
+    noArchivedSaves: 'Keine archivierten Spielstände.',
     noActiveSaves: 'Keine aktiven Spielstände.',
     career: 'Karriere',
     create: 'Neue Karriere',
@@ -255,6 +260,7 @@ const translations: Record<string, Partial<Copy>> = {
     openSave: '開く',
     pendingConnection: '未接続',
     archivedSaves: 'アーカイブ済み',
+    noArchivedSaves: 'アーカイブ済みのセーブはありません。',
     noActiveSaves: '有効なセーブはありません。',
     career: 'キャリア',
     create: 'キャリアを作成',
@@ -316,6 +322,7 @@ const translations: Record<string, Partial<Copy>> = {
     openSave: 'Abrir',
     pendingConnection: 'Sin conectar',
     archivedSaves: 'Archivadas',
+    noArchivedSaves: 'No hay partidas archivadas.',
     noActiveSaves: 'No hay partidas activas.',
     career: 'Carrera',
     create: 'Nueva carrera',
@@ -380,6 +387,7 @@ const translations: Record<string, Partial<Copy>> = {
     openSave: 'Abrir',
     pendingConnection: 'Sem conexão',
     archivedSaves: 'Arquivados',
+    noArchivedSaves: 'Nenhum jogo salvo arquivado.',
     noActiveSaves: 'Nenhum jogo salvo ativo.',
     career: 'Carreira',
     create: 'Nova carreira',
@@ -443,6 +451,7 @@ const translations: Record<string, Partial<Copy>> = {
     openSave: 'Apri',
     pendingConnection: 'Non connessa',
     archivedSaves: 'Archiviate',
+    noArchivedSaves: 'Nessun salvataggio archiviato.',
     noActiveSaves: 'Nessun salvataggio attivo.',
     career: 'Carriera',
     create: 'Nuova carriera',
@@ -506,6 +515,7 @@ const translations: Record<string, Partial<Copy>> = {
     openSave: '開啟',
     pendingConnection: '尚未連線',
     archivedSaves: '已封存',
+    noArchivedSaves: '沒有已封存的存檔。',
     noActiveSaves: '沒有使用中的存檔。',
     career: '生涯',
     create: '新增生涯',
@@ -563,6 +573,7 @@ const translations: Record<string, Partial<Copy>> = {
     openSave: '열기',
     pendingConnection: '연결 안 됨',
     archivedSaves: '보관됨',
+    noArchivedSaves: '보관된 저장 파일이 없습니다.',
     noActiveSaves: '활성 저장 파일이 없습니다.',
     career: '커리어',
     create: '새 커리어',
@@ -610,5 +621,6 @@ const translations: Record<string, Partial<Copy>> = {
   },
 };
 export function careerCopy(): Copy {
-  return { ...en, ...translations[currentLanguage()] };
+  const language = currentLanguage();
+  return extendedCopy(language)?.career ?? { ...en, ...translations[language] };
 }

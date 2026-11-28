@@ -1,9 +1,9 @@
 .navLink {
   margin-left: 10px;
   color: #FFF;
-  font-size: 0.9rem;
+  font-size: var(--type-body);
   padding: 10px 5px;
-  font-weight: bold;
+  font-weight: var(--weight-regular);
 }
 
 .navLink:hover,

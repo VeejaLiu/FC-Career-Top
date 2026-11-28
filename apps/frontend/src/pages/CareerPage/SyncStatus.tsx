@@ -147,7 +147,7 @@ export function SyncStatus({
               {t.restore}
             </Button>
           ) : (
-            <Link to="/career">{t.restore} →</Link>
+            <Link to="/settings#archived-saves">{t.restore} →</Link>
           )
         ) : data?.last_upload ? (
           <Link to="/players">{t.current} →</Link>

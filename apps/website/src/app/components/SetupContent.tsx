@@ -28,7 +28,7 @@ export function SetupContent({ locale }: { locale: SiteLocale }) {
         homePath={localizedPath(locale, '/')}
         label={t('breadcrumb')}
       />
-      <h1 className="text-3xl sm:text-4xl font-bold">
+      <h1>
         {t('your_career_connected')}
       </h1>
       <p className="mt-4 text-gray-600 dark:text-gray-300">
@@ -60,7 +60,7 @@ export function SetupContent({ locale }: { locale: SiteLocale }) {
               {index + 1}
             </span>
             <div>
-              <h2 className="text-lg font-semibold">{title}</h2>
+              <h2>{title}</h2>
               <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
                 {text}
               </p>
@@ -100,7 +100,7 @@ export function SetupContent({ locale }: { locale: SiteLocale }) {
             [t('get_started'), t('your_careers_script_and_upload')],
           ].map(([title, text]) => (
             <div key={title} className="border-t border-gray-200 pt-4">
-              <h3 className="font-semibold">{title}</h3>
+              <h3>{title}</h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
                 {text}
               </p>
@@ -109,7 +109,7 @@ export function SetupContent({ locale }: { locale: SiteLocale }) {
         </div>
       </section>
       <section id="troubleshooting" className="mt-10 scroll-mt-20">
-        <h2 className="text-2xl font-semibold mb-4">{t('need_a_hand')}</h2>
+        <h2 className="mb-4">{t('need_a_hand')}</h2>
         {help.map(([question, answer]) => (
           <details
             className="border-b border-gray-200 dark:border-gray-700 py-4"
