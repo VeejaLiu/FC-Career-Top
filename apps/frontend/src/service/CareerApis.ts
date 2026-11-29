@@ -51,7 +51,9 @@ export async function careerRequest<T>(path = '', body?: unknown): Promise<T> {
   );
   const result = await response.json();
   if (response.status === 401 && generation === localStorage.getItem('fct-session-generation')) window.dispatchEvent(new Event('fct-session-expired'));
-  if (!response.ok) throw new Error(result.message || 'Please try again');
+  if (!response.ok) {
+    throw Object.assign(new Error(result.message || 'Please try again'), { code: result.code });
+  }
   return result;
 }
 export async function createCareer(name: string): Promise<void> {

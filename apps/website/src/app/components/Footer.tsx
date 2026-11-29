@@ -18,6 +18,9 @@ const Footer = ({ locale }: { locale: SiteLocale }) => {
         <Link href={localizedPath(locale, '/contact-us')}>{t('contact')}</Link>
         <Link href={localizedPath(locale, '/privacy')}>{t('privacy')}</Link>
         <Link href={localizedPath(locale, '/terms')}>{t('terms')}</Link>
+        <Link href="/refund">
+          {locale === 'zh-CN' || locale === 'zh-TW' ? '退款政策' : 'Refund policy'}
+        </Link>
         <Link href={localizedPath(locale, '/user-statistics')}>{t('user_statistics')}</Link>
       </div>
       <div className="text-sm text-gray-400">

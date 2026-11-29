@@ -16,6 +16,9 @@ const PlayerTrendsPage = lazy(loadPlayerTrendsPage);
 const PlayerDetailPage = lazy(
   () => import('./pages/PlayerDetailPage/PlayerDetailPage'),
 );
+const BillingPage = lazy(
+  () => import('./pages/BillingPage/BillingPage'),
+);
 const SettingsPage = lazy(() => import('./pages/SettingsPage/SettingsPage'));
 const ChangePasswordPage = lazy(
   () => import('./pages/SettingsPage/ChangePasswordPage'),
@@ -53,6 +56,8 @@ export default function App() {
           <Route path="players-trends" element={<PlayerTrendsPage />} />
           <Route path="players-detail" element={<PlayerDetailPage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="billing/sandbox" element={<BillingPage />} />
+          <Route path="billing/checkout" element={<BillingPage mode="live" />} />
           <Route path="settings/password" element={<ChangePasswordPage />} />
           <Route path="get-started" element={<GetStartedPage />} />
           <Route

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { localeFromSlug } from '@/lib/i18n';
+import { localeFromSlug, supportsLocale } from '@/lib/i18n';
 import {
   secondaryPageComponent,
   secondaryPageMetadata,
@@ -11,15 +11,19 @@ type Props = { params: Promise<{ locale: string; page: string }> };
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return secondaryPages.map((page) => ({ page }));
+export function generateStaticParams({ params }: { params: { locale: string } }) {
+  const locale = localeFromSlug(params.locale);
+  return secondaryPages.filter((page) => {
+    const path = secondaryPagePath(page);
+    return locale && path && supportsLocale(locale, path);
+  }).map((page) => ({ page }));
 }
 
 async function route(params: Props['params']) {
   const { locale: slug, page } = await params;
   const locale = localeFromSlug(slug);
   const path = secondaryPagePath(page);
-  if (!locale || !path) notFound();
+  if (!locale || !path || !supportsLocale(locale, path)) notFound();
   return { locale, path };
 }
 

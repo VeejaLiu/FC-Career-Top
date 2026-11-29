@@ -6,6 +6,10 @@ import { passwordValid, tokenId } from './auth';
 import { date, game, normalize, positions, positionType, Row, squad, trend } from './players';
 import { playerFields } from './player-fields';
 import { HttpError } from './http';
+import {
+    billingEnabled, billingSubscription, checkoutEnabled, handlePaddleWebhook, hasPaidSubscription, hasUnlimitedCareers, startCheckout,
+    type BillingMode, type PaddleBillingEnv,
+} from './paddle-billing';
 import { handleAdmin } from './admin';
 import { administrator, adminLogin, requireAdminOrigin } from './admin-auth';
 import { careerRoutes, resolveCareer, historyDetails } from './careers';
@@ -16,7 +20,7 @@ import { preloadFc27Photos, type Fc27PhotoInput } from './photo-preload';
 import { discoverPhotos, processPhotoJobs, reconcilePhotoRosters, servePlayerPhoto, userPhotoCatalog } from './player-photos';
 import { logD1Error, logD1Usage } from './d1-observability';
 
-interface Env extends CosPhotoEnv {
+interface Env extends CosPhotoEnv, PaddleBillingEnv {
     PHOTO_MAINTENANCE_PAUSE_UNTIL?: string;
     DB: D1Database;
     BACKEND: DurableObjectNamespace<Backend>;
@@ -461,7 +465,8 @@ export class Backend extends DurableObject<Env> {
                 snapshots.sort((a, b) => snapshotDate(a).localeCompare(snapshotDate(b)));
             } else if (!Array.isArray(input) || input.length < 1 || input.length > 200)
                 throw new HttpError(400, 'Upload must contain 1-200 players');
-            const career = await resolveCareer(this.env.DB, owner.user_id, version, url.searchParams.get('careerId'));
+            const career = await resolveCareer(this.env.DB, owner.user_id, version, url.searchParams.get('careerId'),
+                () => hasUnlimitedCareers(this.env, owner.user_id));
             const scriptVersion = (url.searchParams.get('scriptVersion') || 'legacy')
                 .slice(0, 80)
                 .replace(/[^a-zA-Z0-9._-]/g, '');
@@ -519,9 +524,37 @@ export class Backend extends DurableObject<Env> {
             return json({ success: true, message: 'Snapshot saved' });
         }
 
+        const billingRoute = /^\/api\/v1\/billing\/(sandbox|live)\/(status|checkout)$/.exec(path);
+        const billingMode = billingRoute?.[1] as BillingMode | undefined;
+        const billingAction = billingRoute?.[2];
+        if (billingMode && (!billingEnabled(this.env, billingMode) ||
+            (billingAction === 'checkout' && !checkoutEnabled(this.env, billingMode))))
+            throw new HttpError(404, 'Not found');
+        const photoAccess = path === '/api/v1/player/photo-access' && method === 'GET';
+        const photosRestricted = this.env.PLAYER_PHOTO_ENTITLEMENT_ENABLED === 'true';
+        if (photoAccess && !photosRestricted) return json({ allowed: true, restricted: false });
         const user = await this.user(request);
-        if (path === '/api/v1/player/photos' && method === 'GET')
-            return json(await userPhotoCatalog(this.env.DB, user.id, game(url.searchParams.get('gameVersion'))));
+        if (photoAccess) return json({ allowed: await hasPaidSubscription(this.env, user.id), restricted: true });
+        const protectedPhoto = photosRestricted && /^\/api\/v1\/player\/photo\/(24|25|26|27)\/([1-9]\d{0,8})$/.exec(path);
+        if (protectedPhoto && ['GET', 'HEAD'].includes(method)) {
+            if (!(await hasPaidSubscription(this.env, user.id))) throw new HttpError(403, 'Player photos require a subscription');
+            const response = await servePlayerPhoto(request, { DB: this.env.DB, PHOTO_STORE: createCosPhotoStore(this.env) },
+                Number(protectedPhoto[1]), Number(protectedPhoto[2]));
+            const headers = new Headers(response.headers);
+            headers.set('Cache-Control', 'private, no-store');
+            return new Response(response.body, { status: response.status, headers });
+        }
+        if (billingMode && billingAction === 'status' && method === 'GET')
+            return json(await billingSubscription(this.env, user.id, billingMode));
+        if (billingMode && billingAction === 'checkout' && method === 'POST') {
+            this.rate(request, `paddle-checkout:${billingMode}:${user.id}`, 10, 60);
+            return json({ transactionId: await startCheckout(this.env, user.id, billingMode) });
+        }
+        if (path === '/api/v1/player/photos' && method === 'GET') {
+            const allowed = !photosRestricted || await hasPaidSubscription(this.env, user.id);
+            const catalog = allowed ? await userPhotoCatalog(this.env.DB, user.id, game(url.searchParams.get('gameVersion'))) : { photos: [] };
+            return json({ ...catalog, allowed });
+        }
         if (path === '/api/v1/user/session/migrate' && method === 'POST') {
             if (user.session_id) return json(ok());
             const token = request.headers.get('token');
@@ -634,13 +667,14 @@ export class Backend extends DurableObject<Env> {
 
         if (path.startsWith('/api/v1/careers')) {
             this.rate(request, `careers:${user.id}`, 180, 60);
-            return careerRoutes(request, this.env.DB, user.id, game(url.searchParams.get('gameVersion')), () =>
-                this.body(request),
+            return careerRoutes(request, this.env.DB, user.id, game(url.searchParams.get('gameVersion')), () => this.body(request),
+                () => hasUnlimitedCareers(this.env, user.id),
             );
         }
         if (path.startsWith('/api/v1/player')) {
             const version = game(url.searchParams.get('gameVersion'));
-            const career = await resolveCareer(this.env.DB, user.id, version, url.searchParams.get('careerId'));
+            const career = await resolveCareer(this.env.DB, user.id, version, url.searchParams.get('careerId'),
+                () => hasUnlimitedCareers(this.env, user.id));
             if (method !== 'GET') throw new HttpError(405, 'Method not allowed');
             const players = await this.rows(
                 `SELECT * FROM player WHERE user_id=? AND game_version=? AND save_id=? AND is_deleted=0 ${url.searchParams.get('includeArchived') === 'true' ? '' : 'AND is_archived=0'}`,
@@ -701,6 +735,7 @@ export class Backend extends DurableObject<Env> {
                 user.id,
                 version,
                 input?.careerId ?? url.searchParams.get('careerId'),
+                () => hasUnlimitedCareers(this.env, user.id),
             );
             if (path.endsWith('/unread-count') && method === 'GET')
                 return json({
@@ -791,6 +826,14 @@ export class Backend extends DurableObject<Env> {
                 return;
             }
             if (receipt.archived) throw new HttpError(409, 'This career is archived. Restore it before uploading.', 'CAREER_ARCHIVED');
+        }
+        if (this.env.CAREER_LIMIT_ENABLED === 'true') {
+            const primary = await this.first(
+                'SELECT id FROM career WHERE user_id=? AND is_archived=0 ORDER BY last_upload DESC,id LIMIT 1',
+                userId,
+            );
+            if (primary?.id !== careerId && !(await hasUnlimitedCareers(this.env, userId)))
+                throw new HttpError(409, 'Free accounts can sync one active save. Archive the current syncing save to switch.', 'ACTIVE_CAREER_LIMIT');
         }
         let players: Row[];
         try {
@@ -1016,7 +1059,7 @@ export default {
     },
     async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
         const photo = /^\/api\/v1\/player\/photo\/(24|25|26|27)\/([1-9]\d{0,8})$/.exec(new URL(request.url).pathname);
-        if (photo) {
+        if (photo && env.PLAYER_PHOTO_ENTITLEMENT_ENABLED !== 'true') {
             if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { 'Cache-Control': 'no-store' } });
             const imageUrl = new URL(request.url);
             const revision = imageUrl.searchParams.get('v') || '';
@@ -1063,6 +1106,19 @@ export default {
             .filter(Boolean);
         if (origin && !allowed.includes(origin)) return json({ success: false, message: 'Origin is not allowed' }, 403);
         const path = new URL(request.url).pathname;
+        const webhookMode = /^\/api\/v1\/billing\/(sandbox|live)\/webhook$/.exec(path)?.[1] as BillingMode | undefined;
+        if (webhookMode) {
+            if (!billingEnabled(env, webhookMode)) return json({ message: 'Not found' }, 404);
+            if (request.method !== 'POST') return json({ message: 'Method not allowed' }, 405);
+            try {
+                await handlePaddleWebhook(env, request, webhookMode);
+                return json({ success: true });
+            } catch (error) {
+                if (error instanceof HttpError) return json({ message: error.message }, error.status);
+                logD1Error(`api.billing.${webhookMode}_webhook`, error);
+                return json({ message: 'Webhook processing failed' }, 500);
+            }
+        }
         const cookieAuth = request.headers.has('Cookie') && !path.startsWith('/api/v1/admin/');
         if ((cookieAuth && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) || path === '/ws' || path === '/api/v1/user/session/migrate' || path === '/api/v1/user/login' || path === '/api/v1/user/google') {
             const local = Boolean(origin && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin));

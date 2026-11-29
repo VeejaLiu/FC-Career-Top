@@ -1,3 +1,5 @@
+import { PricingContent } from '@/app/components/PricingContent';
+import { pricingCopy } from './pricing';
 import { ChangeLogsContent, PostsContent } from '@/app/components/EditorialContent';
 import { ContactContent, PrivacyContent, TermsContent } from '@/app/components/LegalContent';
 import { NotFoundContent, StatisticsContent } from '@/app/components/StatisticsContent';
@@ -16,6 +18,7 @@ const components = {
   '/terms': TermsContent,
   '/user-statistics': StatisticsContent,
   '/404': NotFoundContent,
+  '/pricing': PricingContent,
 } satisfies Record<SecondaryPath, unknown>;
 
 export const secondaryPages = Object.keys(components).map(
@@ -29,6 +32,8 @@ export function secondaryPagePath(slug: string): SecondaryPath | undefined {
 
 function pageCopy(locale: SiteLocale, path: SecondaryPath) {
   switch (path) {
+    case '/pricing':
+      return pricingCopy(locale);
     case '/posts':
     case '/change-logs':
       return editorialMeta(locale, path);

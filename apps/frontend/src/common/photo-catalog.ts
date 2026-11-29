@@ -3,6 +3,19 @@ import pilot from '../data/player-photos.json';
 const photos = new Map<number, Map<number, string>>();
 const listeners = new Set<() => void>();
 let revision = 0;
+let allowedSession: string | null | undefined;
+export const playerPhotosAllowed = () =>
+  allowedSession !== undefined && allowedSession === localStorage.getItem('fct-session-generation');
+
+export function setPlayerPhotoAccess(generation: string | null, allowed: boolean) {
+  const next = allowed ? generation : undefined;
+  if (next === allowedSession) return;
+  allowedSession = next;
+  photos.clear();
+  revision++;
+  for (const listener of listeners) listener();
+}
+
 export const photoCatalogRevision = () => revision;
 export const subscribePhotos = (listener: () => void) => {
   listeners.add(listener);

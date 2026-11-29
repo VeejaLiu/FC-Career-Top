@@ -9,6 +9,7 @@ type LanguageOption = {
   name: string;
   icon: string;
   home: string;
+  hasPricing: boolean;
 };
 
 export default function LanguageLinks({
@@ -52,7 +53,7 @@ export default function LanguageLinks({
         aria-label={label}
         className="language-menu dropdown-content menu z-[100] mt-2 max-h-[70dvh] w-max min-w-48 max-w-[calc(100vw-1.5rem)] flex-nowrap overflow-y-auto rounded-box bg-[#151616] p-2 text-white shadow-lg"
       >
-        {options.map(({ language, name, icon, home }) => (
+        {options.filter(({ hasPricing }) => page !== '/pricing' || hasPricing).map(({ language, name, icon, home }) => (
           <li key={language}>
             <Link
               href={page === '/' ? home : `${home === '/' ? '' : home}${page}`}

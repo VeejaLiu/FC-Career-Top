@@ -81,8 +81,8 @@ export function AdministratorsPage({ currentId }: { currentId: number }) {
             新增管理员
           </Button>
         </div>
-        <DataState {...state} />
-        {!state.error && (
+        <DataState {...state} loading={state.loading && !state.data} />
+        {!state.error && state.data && (
           <Table
             loading={state.loading}
             rowKey="id"
@@ -293,8 +293,8 @@ export function SecurityPage({
           </Button>
         }
       >
-        <DataState {...state} />
-        {!state.error && (
+        <DataState {...state} loading={state.loading && !state.data} />
+        {!state.error && state.data && (
           <Table
             loading={state.loading}
             dataSource={state.data || []}

@@ -29,8 +29,8 @@ export function AuditPage() {
         onRefresh={state.reload}
       />
       <Card>
-        <DataState {...state} />
-        {!state.error && (
+        <DataState {...state} loading={state.loading && !state.data} />
+        {!state.error && state.data && (
           <Table
             dataSource={state.data?.items || []}
             loading={state.loading}

@@ -176,8 +176,8 @@ export function UsersPage() {
           />
           <span className="total">共 {state.data?.total ?? "—"} 位用户</span>
         </div>
-        <DataState {...state} />
-        {!state.error && (
+        <DataState {...state} loading={state.loading && !state.data} />
+        {!state.error && state.data && (
           <Table
             loading={state.loading}
             dataSource={state.data?.items || []}

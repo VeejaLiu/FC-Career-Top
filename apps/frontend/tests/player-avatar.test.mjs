@@ -60,11 +60,11 @@ test('five-digit player IDs resolve without splitting or losing digits', () => {
   assert.equal(getAvatarUrl(20801), '');
 });
 
-test('live player-change notifications display local photos or silhouettes', async () => {
+test('live player-change notifications display photos only for eligible sessions', async () => {
   const contents = await readFile('src/components/WebsocketNotification.tsx', 'utf8');
   const bundle = await build({
     stdin: {
-      contents: contents + '\nexport { overratingChangeNotification, skillMoveChangeNotification, weakFootChangeNotification };',
+      contents: contents + '\nexport { overratingChangeNotification, skillMoveChangeNotification, weakFootChangeNotification };\nexport { setPlayerPhotoAccess } from "../common/photo-catalog";',
       resolveDir: process.cwd() + '/src/components',
       loader: 'tsx',
     },
@@ -98,18 +98,33 @@ test('live player-change notifications display local photos or silhouettes', asy
     [module.exports.skillMoveChangeNotification, [labels.SkillMove]],
     [module.exports.weakFootChangeNotification, [labels.WeakFoot]],
   ];
-  for (const [notify, expectedLabels] of callbacks) {
-    for (const selected of [25, 26]) {
-      version = selected;
-      for (const id of [158023, 460005]) {
-        notify({ playerID: id, playerName: 'Player', oldOverallrating: 70, overallrating: 71, oldPotential: 80, potential: 81, oldSkillMoves: 2, skillMoves: 3, oldWeakFootAbilityTypeCode: 2, weakFootAbilityTypeCode: 3 }, labels);
-        const html = renderToStaticMarkup(content);
-        for (const label of expectedLabels) assert.ok(html.includes(label));
-        if (selected === 25 && id === 158023) assert.match(html, /src="\/player-photos\/25\/158023\.webp"/);
-        else assert.match(html, /src="data:image\/svg\+xml/);
-        assert.doesNotMatch(html, /src=""|https:\/\/cdn\.sofifa/);
+  const priorStorage = globalThis.localStorage;
+  globalThis.localStorage = { getItem: () => 'notification-test-session' };
+  try {
+    module.exports.setPlayerPhotoAccess('notification-test-session', true);
+    for (const [notify, expectedLabels] of callbacks) {
+      for (const selected of [25, 26]) {
+        version = selected;
+        for (const id of [158023, 460005]) {
+          notify({ playerID: id, playerName: 'Player', oldOverallrating: 70, overallrating: 71, oldPotential: 80, potential: 81, oldSkillMoves: 2, skillMoves: 3, oldWeakFootAbilityTypeCode: 2, weakFootAbilityTypeCode: 3 }, labels);
+          const html = renderToStaticMarkup(content);
+          for (const label of expectedLabels) assert.ok(html.includes(label));
+          if (selected === 25 && id === 158023) assert.match(html, /src="\/player-photos\/25\/158023\.webp"/);
+          else assert.match(html, /src="data:image\/svg\+xml/);
+          assert.doesNotMatch(html, /src=""|https:\/\/cdn\.sofifa/);
+        }
       }
     }
+    module.exports.setPlayerPhotoAccess('notification-test-session', false);
+    version = 25;
+    module.exports.overratingChangeNotification(
+      { playerID: 158023, playerName: 'Player', oldOverallrating: 70, overallrating: 71, oldPotential: 80, potential: 81 },
+      labels,
+    );
+    assert.match(renderToStaticMarkup(content), /src="data:image\/svg\+xml/);
+  } finally {
+    if (priorStorage) globalThis.localStorage = priorStorage;
+    else delete globalThis.localStorage;
+    delete globalThis.__avatarNotification;
   }
-  delete globalThis.__avatarNotification;
 });

@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fc-career-top-paddle-sandbox-api",
+  "account_id": "65a3a715f74dc19748c243e413065b8e",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-10-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://fc-career-top-paddle-sandbox-app.veejaliu.workers.dev",
+    "CUSTOMER_ALLOWED_ORIGINS": "https://fc-career-top-paddle-sandbox-app.veejaliu.workers.dev",
+    "ADMIN_ALLOWED_ORIGINS": "",
+    "PADDLE_SANDBOX_ENABLED": "true",
+    "PADDLE_SANDBOX_PRICE_ID": "pri_01m8gcsjeny5hmac30r5w7jpyb"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fc-career-top-paddle-sandbox",
+      "database_id": "83e39103-5014-47e2-a906-f4de048fc088",
+      "migrations_dir": "db/d1-migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "BACKEND", "class_name": "Backend" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Backend"] }
+  ]
+}

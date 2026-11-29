@@ -1,4 +1,16 @@
 import { Card, Table } from "@douyinfe/semi-ui";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ComposedChart,
+  Legend,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { Link } from "react-router-dom";
 import { useData, DataState } from "./useData";
 import { PageTitle } from "./OverviewPage";
@@ -13,9 +25,35 @@ interface Growth {
   daily: { day: string; successes: number; failures: number; users: number }[];
   trackingSince: string | null;
 }
+function failureRate(row: Growth["versions"][number]) {
+  const total = row.successes + row.failures;
+  return total ? `${((row.failures / total) * 100).toFixed(1)}%` : "—";
+}
+
+function fillDailyUploads(rows: Growth["daily"]): Growth["daily"] {
+  const byDay = new Map(rows.map((row) => [row.day, row]));
+  const today = new Date();
+  return Array.from({ length: 30 }, (_, index) => {
+    const date = new Date(today);
+    date.setUTCDate(today.getUTCDate() - (29 - index));
+    const day = date.toISOString().slice(0, 10);
+    return byDay.get(day) ?? { day, successes: 0, failures: 0, users: 0 };
+  });
+}
+
+const successColor = "var(--semi-color-success)";
+const failureColor = "var(--semi-color-danger)";
+const userColor = "var(--semi-color-info)";
+const tooltipStyle = {
+  background: "var(--semi-color-bg-1)",
+  borderColor: "var(--semi-color-border)",
+  color: "var(--semi-color-text-0)",
+};
+
 export function GrowthPage() {
   const state = useData<Growth>("/growth"),
     data = state.data;
+  const daily = data ? fillDailyUploads(data.daily) : [];
   const delay = data?.funnel.averageSeconds;
   const average =
     delay == null
@@ -68,35 +106,146 @@ export function GrowthPage() {
             </details>
             <Link to="/lua-errors">排查脚本错误 →</Link>
           </div>
-          <Card title="脚本版本 · 最近 30 天">
-            <Table
-              rowKey="script_version"
-              dataSource={data.versions}
-              pagination={false}
-              columns={[
-                { title: "版本", dataIndex: "script_version" },
-                { title: "成功", dataIndex: "successes" },
-                { title: "失败", dataIndex: "failures" },
-                {
-                  title: "失败率",
-                  render: (_: unknown, r: Growth["versions"][number]) =>
-                    `${((r.failures / (r.successes + r.failures)) * 100).toFixed(1)}%`,
-                },
-              ]}
-            />
-          </Card>
           <Card title="每日上传 · UTC">
-            <Table
-              rowKey="day"
-              dataSource={data.daily}
-              pagination={{ pageSize: 10 }}
-              columns={[
-                { title: "日期", dataIndex: "day" },
-                { title: "上传用户", dataIndex: "users" },
-                { title: "成功", dataIndex: "successes" },
-                { title: "失败", dataIndex: "failures" },
-              ]}
-            />
+            <div className="chart" aria-label="每日上传次数和去重用户数">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={daily}>
+                  <CartesianGrid
+                    vertical={false}
+                    stroke="var(--semi-color-border)"
+                  />
+                  <XAxis
+                    dataKey="day"
+                    tickFormatter={(day: string) => day.slice(5)}
+                    minTickGap={16}
+                    interval="preserveStartEnd"
+                  />
+                  <YAxis yAxisId="uploads" allowDecimals={false} width={44} />
+                  <YAxis
+                    yAxisId="users"
+                    orientation="right"
+                    allowDecimals={false}
+                    width={44}
+                  />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend />
+                  <Bar
+                    yAxisId="uploads"
+                    dataKey="successes"
+                    name="成功次数（左轴）"
+                    stackId="uploads"
+                    fill={successColor}
+                    isAnimationActive={false}
+                  />
+                  <Bar
+                    yAxisId="uploads"
+                    dataKey="failures"
+                    name="失败次数（左轴）"
+                    stackId="uploads"
+                    fill={failureColor}
+                    isAnimationActive={false}
+                  />
+                  <Line
+                    yAxisId="users"
+                    dataKey="users"
+                    name="上传用户（右轴）"
+                    stroke={userColor}
+                    strokeWidth={2}
+                    dot={{ r: 2 }}
+                    isAnimationActive={false}
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+            <details className="growth-chart-details">
+              <summary>查看每日明细</summary>
+              <Table
+                rowKey="day"
+                dataSource={[...daily].reverse()}
+                pagination={{ pageSize: 10 }}
+                columns={[
+                  { title: "日期", dataIndex: "day" },
+                  { title: "上传用户", dataIndex: "users" },
+                  { title: "成功", dataIndex: "successes" },
+                  { title: "失败", dataIndex: "failures" },
+                ]}
+              />
+            </details>
+          </Card>
+          <Card title="脚本版本 · 最近 30 天">
+            {data.versions.length ? (
+              <>
+                <div
+                  className="growth-version-chart"
+                  aria-label="各脚本版本的上传成功和失败次数"
+                >
+                  <ResponsiveContainer
+                    width="100%"
+                    height={Math.max(160, data.versions.length * 34 + 56)}
+                  >
+                    <BarChart data={data.versions} layout="vertical">
+                      <CartesianGrid
+                        horizontal={false}
+                        stroke="var(--semi-color-border)"
+                      />
+                      <XAxis type="number" allowDecimals={false} />
+                      <YAxis
+                        type="category"
+                        dataKey="script_version"
+                        width={100}
+                        interval={0}
+                      />
+                      <Tooltip
+                        contentStyle={tooltipStyle}
+                        labelFormatter={(label, payload) => {
+                          const row = payload[0]?.payload as
+                            | Growth["versions"][number]
+                            | undefined;
+                          return row
+                            ? `${label} · 失败率 ${failureRate(row)} · 样本 ${row.successes + row.failures} 次`
+                            : label;
+                        }}
+                      />
+                      <Legend />
+                      <Bar
+                        dataKey="successes"
+                        name="成功次数"
+                        stackId="uploads"
+                        fill={successColor}
+                        isAnimationActive={false}
+                      />
+                      <Bar
+                        dataKey="failures"
+                        name="失败次数"
+                        stackId="uploads"
+                        fill={failureColor}
+                        isAnimationActive={false}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <details className="growth-chart-details">
+                  <summary>查看版本明细</summary>
+                  <Table
+                    rowKey="script_version"
+                    dataSource={data.versions}
+                    pagination={false}
+                    columns={[
+                      { title: "版本", dataIndex: "script_version" },
+                      { title: "成功", dataIndex: "successes" },
+                      { title: "失败", dataIndex: "failures" },
+                      {
+                        title: "失败率",
+                        render: (_: unknown, row: Growth["versions"][number]) =>
+                          failureRate(row),
+                      },
+                    ]}
+                  />
+                </details>
+              </>
+            ) : (
+              <p className="muted">暂无脚本版本记录</p>
+            )}
           </Card>
         </>
       )}

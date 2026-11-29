@@ -1,18 +1,30 @@
 import { HttpError } from './http';
 import { Row } from './players';
 
-export async function resolveCareer(db: D1Database, userId: number, version: number, value: unknown): Promise<Row> {
+const hasActiveCareer = 'EXISTS (SELECT 1 FROM career WHERE user_id = ? AND is_archived = 0)';
+const unlimitedByDefault = async () => true;
+
+const limitReached = () => new HttpError(409,
+    'Free accounts can have one active save. Archive your active save to use another, or subscribe for multiple saves.',
+    'ACTIVE_CAREER_LIMIT');
+
+export async function resolveCareer(
+    db: D1Database, userId: number, version: number, value: unknown,
+    hasUnlimited = unlimitedByDefault,
+): Promise<Row> {
     if (value == null || value === '') {
+        const legacy = db.prepare('SELECT * FROM career WHERE user_id=? AND game_version=? AND is_legacy=1')
+            .bind(userId, version);
+        const existing = await legacy.first<Row>();
+        if (existing) return existing;
         await db
             .prepare(
-                "INSERT OR IGNORE INTO career(user_id,game_version,name,is_legacy) VALUES (?,?,'Default career',1)",
+                `INSERT OR IGNORE INTO career(user_id,game_version,name,is_legacy,is_archived)
+                 VALUES (?,?,'Default career',1,CASE WHEN ? = 0 AND ${hasActiveCareer} THEN 1 ELSE 0 END)`,
             )
-            .bind(userId, version)
+            .bind(userId, version, Number(await hasUnlimited()), userId)
             .run();
-        return (await db
-            .prepare('SELECT * FROM career WHERE user_id=? AND game_version=? AND is_legacy=1')
-            .bind(userId, version)
-            .first<Row>())!;
+        return (await legacy.first<Row>())!;
     }
     const id = Number(value);
     if (!Number.isSafeInteger(id) || id < 1) throw new HttpError(400, 'Invalid career');
@@ -82,13 +94,14 @@ export async function careerRoutes(
     userId: number,
     version: number,
     body: () => Promise<Row>,
+    hasUnlimited = unlimitedByDefault,
 ): Promise<Response> {
     const url = new URL(request.url),
         path = url.pathname.replace(/\/$/, '');
     const reply = (data: unknown) => Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
     if (path === '/api/v1/careers') {
         if (request.method === 'GET') {
-            await resolveCareer(db, userId, version, null);
+            await resolveCareer(db, userId, version, null, hasUnlimited);
             return reply(
                 (
                     await db
@@ -105,17 +118,18 @@ export async function careerRoutes(
             if (!input || typeof input !== 'object' || Array.isArray(input))
                 throw new HttpError(400, 'JSON object is required');
             const name = careerName(input.name);
-            const count = await db
-                .prepare('SELECT count(*) AS n FROM career WHERE user_id=?')
-                .bind(userId)
-                .first<{ n: number }>();
-            if (count!.n >= 100) throw new HttpError(400, 'Career limit reached');
-            return reply(
-                await db
-                    .prepare('INSERT INTO career(user_id,game_version,name) VALUES (?,?,?) RETURNING *')
-                    .bind(userId, version, name)
-                    .first(),
-            );
+            const unlimited = await hasUnlimited();
+            const created = await db.prepare(
+                `INSERT INTO career(user_id,game_version,name)
+                 SELECT ?,?,? WHERE (SELECT count(*) FROM career WHERE user_id=?) < 100
+                 AND (? = 1 OR NOT ${hasActiveCareer}) RETURNING *`,
+            ).bind(userId, version, name, userId, Number(unlimited), userId).first();
+            if (!created) {
+                const active = await db.prepare(`SELECT ${hasActiveCareer} AS active`).bind(userId).first('active');
+                if (!unlimited && active) throw limitReached();
+                throw new HttpError(400, 'Career limit reached');
+            }
+            return reply(created);
         }
     }
     const match = path.match(/^\/api\/v1\/careers\/(\d+)$/);
@@ -130,11 +144,14 @@ export async function careerRoutes(
                 .prepare('UPDATE career SET name=? WHERE user_id=? AND id=?')
                 .bind(careerName(input.name), userId, career.id)
                 .run();
-        else if (typeof input.archived === 'boolean')
-            await db
-                .prepare('UPDATE career SET is_archived=? WHERE user_id=? AND id=?')
-                .bind(Number(input.archived), userId, career.id)
-                .run();
+        else if (typeof input.archived === 'boolean') {
+            const unrestricted = input.archived || await hasUnlimited();
+            const update = await db.prepare(
+                `UPDATE career SET is_archived=? WHERE user_id=? AND id=?
+                 AND (? = 1 OR is_archived=0 OR NOT ${hasActiveCareer})`,
+            ).bind(Number(input.archived), userId, career.id, Number(unrestricted), userId).run();
+            if (!update.meta.changes) throw limitReached();
+        }
         else throw new HttpError(400, 'Invalid career update');
         return reply({ success: true });
     }

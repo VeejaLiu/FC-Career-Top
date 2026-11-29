@@ -80,8 +80,8 @@ export function LuaErrorsPage() {
         <p className="muted">
           同一用户、同类错误按天合并。次数为收到的上报次数；脚本会抑制短时间内的重复上报。
         </p>
-        <DataState {...state} />
-        {!state.error && (
+        <DataState {...state} loading={state.loading && !state.data} />
+        {!state.error && state.data && (
           <Table
             dataSource={state.data?.items || []}
             loading={state.loading}

@@ -252,6 +252,9 @@ export function AuthPolicyLinks() {
   const website = `https://www.fccareer.top${localePrefix}`;
   return (
     <div className="auth-policy-links">
+      <a href="https://www.fccareer.top/pricing" target="_blank" rel="noopener noreferrer">
+        {language === 'zh' ? '价格' : language === 'zh-TW' ? '價格' : 'Pricing'}
+      </a>
       <a
         href={`${website}/privacy`}
         target="_blank"
@@ -265,6 +268,9 @@ export function AuthPolicyLinks() {
         rel="noopener noreferrer"
       >
         {copy.terms}
+      </a>
+      <a href="https://www.fccareer.top/refund" target="_blank" rel="noopener noreferrer">
+        {language === 'zh' || language === 'zh-TW' ? '退款政策' : 'Refund policy'}
       </a>
     </div>
   );

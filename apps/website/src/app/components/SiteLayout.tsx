@@ -1,3 +1,4 @@
+import { hasPricingLocale, pricingCopy } from '@/lib/i18n/pricing';
 import '@/app/globals.css';
 import NavLink from '@/app/components/NavLink';
 import Link from 'next/link';
@@ -23,6 +24,7 @@ export default function SiteLayout({
   const navigation = [
     { href: home, label: t('home') },
     { href: localizedPath(locale, '/get-started'), label: t('get_started') },
+    { href: localizedPath(locale, '/pricing'), label: locale === 'zh-TW' ? '價格' : pricingCopy(locale).title },
     { href: localizedPath(locale, '/change-logs'), label: t('changes') },
     { href: localizedPath(locale, '/posts'), label: t('articles') },
     { href: localizedPath(locale, '/contact-us'), label: t('contact') },
@@ -88,6 +90,7 @@ export default function SiteLayout({
                   paths={sitePaths}
                   options={siteLocales.map((language) => ({
                     language,
+                    hasPricing: hasPricingLocale(language),
                     name: localeName(language),
                     icon: localeIcon(language),
                     home: localizedPath(language, '/'),

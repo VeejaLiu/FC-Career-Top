@@ -1,4 +1,5 @@
 import {GrowthPage} from './GrowthPage';
+import { LoadingStatus } from "./useData";
 import { useEffect, useState } from "react";
 import {
   Navigate,
@@ -13,7 +14,6 @@ import {
   Button,
   Card,
   Input,
-  Spin,
   Tag,
   Toast,
 } from "@douyinfe/semi-ui";
@@ -180,7 +180,7 @@ export function App() {
   if (checking)
     return (
       <div className="app-loading">
-        <Spin size="large" tip="正在验证管理员权限…" />
+        <LoadingStatus message="正在验证管理员权限…" />
       </div>
     );
   if (checkError)

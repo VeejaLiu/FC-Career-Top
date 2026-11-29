@@ -26,7 +26,7 @@ const supportLink = (
   </a>
 );
 
-function LegalArticle({
+export function LegalArticle({
   title,
   locale,
   children,

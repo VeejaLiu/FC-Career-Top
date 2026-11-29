@@ -1,3 +1,4 @@
+import { hasPricingLocale } from './pricing';
 import type { Metadata } from 'next';
 import { absoluteUrl, pageMetadata } from '@/lib/seo';
 import da from './da.json';
@@ -70,7 +71,7 @@ const localeSettings = {
 >;
 
 export type SiteLocale = keyof typeof localeSettings;
-export const indexablePaths = ['/', '/get-started', '/change-logs', '/posts', '/contact-us', '/privacy', '/terms'] as const;
+export const indexablePaths = ['/', '/get-started', '/change-logs', '/posts', '/contact-us', '/privacy', '/terms', '/pricing'] as const;
 export const sitePaths = [...indexablePaths, '/user-statistics', '/404'] as const;
 export type SitePath = (typeof sitePaths)[number];
 type CorePath = '/' | '/get-started';
@@ -93,7 +94,12 @@ export function localeName(locale: SiteLocale) {
   return localeSettings[locale].name;
 }
 
+export function supportsLocale(locale: SiteLocale, path: SitePath) {
+  return path !== '/pricing' || hasPricingLocale(locale);
+}
+
 export function localizedPath(locale: SiteLocale, path: SitePath) {
+  if (!supportsLocale(locale, path)) return path;
   const slug = localeSlug(locale);
   return slug ? `/${slug}${path === '/' ? '' : path}` : path;
 }
@@ -127,7 +133,7 @@ export function localizedMetadata(
     alternates: {
       ...metadata.alternates,
       languages: Object.fromEntries([
-        ...siteLocales.map((language) => [
+        ...siteLocales.filter((language) => supportsLocale(language, path)).map((language) => [
           language,
           absoluteUrl(localizedPath(language, path)),
         ]),

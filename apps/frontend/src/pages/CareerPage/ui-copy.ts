@@ -287,6 +287,12 @@ export function careerUiCopy(): Copy {
 
 export function careerMutationError(error: unknown): string {
   const copy = careerUiCopy();
+  if (error instanceof Error && 'code' in error && error.code === 'ACTIVE_CAREER_LIMIT') {
+    const language = currentLanguage();
+    if (language === 'zh') return '免费账号只能使用一个活跃存档。请先归档当前存档，再新建或恢复另一个。';
+    if (language === 'zh-TW') return '免費帳號只能使用一個啟用中的存檔。請先封存目前的存檔，再新增或還原另一個。';
+    return 'Free accounts can use one active save. Archive an active save before creating or restoring another.';
+  }
   switch (error instanceof Error ? error.message : undefined) {
     case 'Career name must contain 1-80 characters':
       return copy.nameLength;
