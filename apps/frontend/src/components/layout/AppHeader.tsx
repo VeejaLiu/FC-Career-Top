@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Avatar,
@@ -7,6 +7,7 @@ import {
   Notification,
   Select,
   SideSheet,
+  Spin,
 } from '@douyinfe/semi-ui';
 import {
   IconBell,
@@ -20,7 +21,6 @@ import {
 import { PlayerApis } from '../../service/PlayerApis';
 import { UserApis } from '../../service/UserApis';
 import { NotificationApis } from '../../service/NotificationApis';
-import { NotificationPopover } from '../NotificationPopover';
 import { preloadPlayerListPage } from '../../pages/player-route-loaders';
 import { navigationItems } from './navigation';
 import { ResponsivePopover } from '../ResponsivePopover';
@@ -29,6 +29,12 @@ import logo from '../../assets/image/logo.svg';
 import { CareerBar } from '../../pages/CareerPage/CareerBar';
 import { GAME_VERSIONS } from '../../constant/game-versions';
 import { type Career, careerRequest, chooseCareer, selectCareer } from '../../service/CareerApis';
+
+const NotificationPopover = lazy(() =>
+  import('../NotificationPopover').then(({ NotificationPopover }) => ({
+    default: NotificationPopover,
+  })),
+);
 
 function GameVersionSwitcher({ version }: { version?: number }) {
   const [switching, setSwitching] = useState(false);
@@ -174,7 +180,16 @@ export function AppHeader() {
                   desktopWidth={440}
                   mobileClassName="mobile-notifications"
                   content={
-                    <NotificationPopover updateUnreadCount={refreshUnread} />
+                    version == null ? null : (
+                      <Suspense fallback={<Spin size="small" />}>
+                        <NotificationPopover
+                          key={`${version}:${career?.id ?? ''}`}
+                          gameVersion={version}
+                          careerId={career?.id}
+                          updateUnreadCount={refreshUnread}
+                        />
+                      </Suspense>
+                    )
                   }
                 >
                   <HeaderIconButton

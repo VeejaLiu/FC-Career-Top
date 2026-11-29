@@ -3,17 +3,18 @@ import {
   Banner,
   Button,
   LocaleConsumer,
-  Pagination,
-  Select,
   Switch,
   Spin,
   Tooltip,
 } from '@douyinfe/semi-ui';
 import { IconCheckChoiceStroked } from '@douyinfe/semi-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Virtuoso } from 'react-virtuoso';
 import {
   NotificationApis,
   NotificationBody,
+  NotificationCursor,
+  NotificationScope,
 } from '../service/NotificationApis.ts';
 import { getColorByPosition } from '../common/player-helper.ts';
 import './NotificationPopover.css';
@@ -137,79 +138,145 @@ export const NotificationItem = ({
   </LocaleConsumer>
 );
 
-interface NotificationPopoverProps {
+interface NotificationPopoverProps extends NotificationScope {
   updateUnreadCount: () => void;
 }
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
+
+const FILTERS = [
+  ['all', 'All'],
+  ['PlayerUpdate.Overall', 'Overall'],
+  ['PlayerUpdate.SkillMove', 'SkillMove'],
+  ['PlayerUpdate.WeakFoot', 'WeakFoot'],
+] as const;
+
+function NotificationFeedFooter({
+  context,
+}: {
+  context: { loading: boolean; error: boolean; retry: () => void };
+}) {
+  if (context.loading) {
+    return (
+      <div className="notification-feed-status" role="status">
+        <Spin size="small" />
+      </div>
+    );
+  }
+  return context.error ? (
+    <div className="notification-feed-status">
+      <LoadErrorComponent onRetry={context.retry} />
+    </div>
+  ) : null;
+}
 
 export const NotificationPopover = ({
+  gameVersion,
+  careerId,
   updateUnreadCount,
 }: NotificationPopoverProps) => {
-  const [notificationList, setNotificationList] = useState<{
-    total: number;
-    items: NotificationBody[];
-  }>({
-    total: 0,
-    items: [],
-  });
+  const [items, setItems] = useState<NotificationBody[]>([]);
   const [onlyShowUnread, setOnlyShowUnread] = useState(false);
+  const [filterValue, setFilterValue] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [actionError, setActionError] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
+  const request = useRef<AbortController | null>(null);
   const pendingAction = useRef(false);
+  const cursor = useRef<NotificationCursor | null>();
+  const failed = useRef(false);
+  const mounted = useRef(false);
 
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [filterValue, setFilterValue] = useState<string>('all');
+  const loadNext = useCallback(
+    async (retry = false) => {
+      if (
+        request.current ||
+        pendingAction.current ||
+        cursor.current === null ||
+        (failed.current && !retry)
+      )
+        return;
+      const controller = new AbortController();
+      request.current = controller;
+      setLoading(true);
+      setLoadError(false);
+      try {
+        const batch = await NotificationApis.getNotificationBatch({
+          scope: { gameVersion, careerId },
+          cursor: cursor.current,
+          limit: PAGE_SIZE,
+          filter: filterValue,
+          onlyUnread: onlyShowUnread,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(batch.items) || !('nextCursor' in batch)) {
+          throw new Error('Invalid notification batch');
+        }
+        cursor.current = batch.nextCursor;
+        failed.current = false;
+        setItems((previous) => [...previous, ...batch.items]);
+      } catch {
+        if (controller.signal.aborted) return;
+        failed.current = true;
+        setLoadError(true);
+      } finally {
+        if (request.current === controller) {
+          request.current = null;
+          setLoading(false);
+        }
+      }
+    },
+    [careerId, filterValue, gameVersion, onlyShowUnread],
+  );
 
-  const requestSequence = useRef(0);
-  const fetchNotificationList = useCallback(async () => {
-    const sequence = ++requestSequence.current;
-    setLoading(true);
-    setLoadError(false);
-    try {
-      const result = await NotificationApis.getAllNotifications({
-        page: currentPage,
-        limit: PAGE_SIZE,
-        filter: filterValue,
-        onlyUnread: onlyShowUnread,
-      });
-      if (sequence !== requestSequence.current) return;
-      setNotificationList(result);
-      if (!result.items.length && currentPage > 1) setCurrentPage(1);
-      updateUnreadCount();
-    } catch {
-      if (sequence === requestSequence.current) setLoadError(true);
-    } finally {
-      if (sequence === requestSequence.current) setLoading(false);
-    }
-  }, [currentPage, onlyShowUnread, filterValue, updateUnreadCount]);
+  useEffect(() => {
+    mounted.current = true;
+    cursor.current = undefined;
+    failed.current = false;
+    setItems([]);
+    void loadNext();
+    return () => {
+      mounted.current = false;
+      request.current?.abort();
+      request.current = null;
+    };
+  }, [loadNext]);
 
   async function markRead(id?: number) {
-    if (pendingAction.current) return;
+    if (pendingAction.current || request.current) return;
     pendingAction.current = true;
     setActionBusy(true);
     setActionError(false);
     try {
-      if (id == null) await NotificationApis.markAllAsRead();
-      else await NotificationApis.markAsRead(id);
-      await fetchNotificationList();
+      const scope = { gameVersion, careerId };
+      if (id == null) await NotificationApis.markAllAsRead(scope);
+      else await NotificationApis.markAsRead(id, scope);
+      updateUnreadCount();
+      if (!mounted.current) return;
+      if (id == null && onlyShowUnread) {
+        cursor.current = null;
+        failed.current = false;
+        setLoadError(false);
+      }
+      setItems((previous) =>
+        onlyShowUnread
+          ? previous.filter((item) => id != null && item.id !== id)
+          : previous.map((item) =>
+              id == null || item.id === id ? { ...item, is_read: 1 } : item,
+            ),
+      );
     } catch {
-      setActionError(true);
+      if (mounted.current) setActionError(true);
     } finally {
       pendingAction.current = false;
-      setActionBusy(false);
+      if (mounted.current) {
+        setActionBusy(false);
+        if (onlyShowUnread && items.length === 1 && id != null) void loadNext();
+      }
     }
   }
-
-  useEffect(() => {
-    const sequenceRef = requestSequence;
-    fetchNotificationList().then();
-    return () => {
-      sequenceRef.current++;
-    };
-  }, [fetchNotificationList]);
 
   return (
     <LocaleConsumer componentName={'NotificationPopover'}>
@@ -224,22 +291,14 @@ export const NotificationPopover = ({
                 aria-label={localeData.OnlyShowUnread}
                 disabled={actionBusy}
                 checked={onlyShowUnread}
-                onChange={(checked) => {
-                  setCurrentPage(1);
-                  setOnlyShowUnread(checked);
-                }}
+                onChange={setOnlyShowUnread}
               />
               <Tooltip content={localeData.MarkAllAsRead} position={'top'}>
                 <Button
                   theme="borderless"
                   aria-label={localeData.MarkAllAsRead}
                   icon={<IconCheckChoiceStroked size="large" />}
-                  disabled={
-                    loading ||
-                    actionBusy ||
-                    loadError ||
-                    !notificationList.total
-                  }
+                  disabled={loading || actionBusy || loadError || !items.length}
                   loading={actionBusy}
                   onClick={() => void markRead()}
                 />
@@ -249,35 +308,23 @@ export const NotificationPopover = ({
           {/* Header ---- End */}
 
           {/* Content ---- Start */}
-          <div className="notification-panel-filters">
-            <Select
-              className="notification-type-filter"
-              aria-label={localeData.FilterLabel}
-              disabled={actionBusy}
-              value={filterValue}
-              onChange={(value) => {
-                setCurrentPage(1);
-                setFilterValue(String(value));
-              }}
-            >
-              {/* 'PlayerUpdate.Overall' | 'PlayerUpdate.SkillMove' | 'PlayerUpdate.WeakFoot' | 'all' */}
-              {/* All */}
-              <Select.Option value="all">
-                {localeData.FilterOption.All}
-              </Select.Option>
-              {/* Overall / Potential */}
-              <Select.Option value="PlayerUpdate.Overall">
-                {localeData.FilterOption.Overall}
-              </Select.Option>
-              {/* Skill move */}
-              <Select.Option value="PlayerUpdate.SkillMove">
-                {localeData.FilterOption.SkillMove}
-              </Select.Option>
-              {/* Weak foot */}
-              <Select.Option value="PlayerUpdate.WeakFoot">
-                {localeData.FilterOption.WeakFoot}
-              </Select.Option>
-            </Select>
+          <div
+            className="notification-panel-filters"
+            role="group"
+            aria-label={localeData.FilterLabel}
+          >
+            {FILTERS.map(([value, label]) => (
+              <Button
+                key={value}
+                htmlType="button"
+                className="notification-filter"
+                aria-pressed={filterValue === value}
+                disabled={actionBusy}
+                onClick={() => setFilterValue(value)}
+              >
+                {localeData.FilterOption[label]}
+              </Button>
+            ))}
           </div>
           {actionError && (
             <LocaleConsumer componentName="SettingsPage">
@@ -292,27 +339,40 @@ export const NotificationPopover = ({
             </LocaleConsumer>
           )}
           <div className="notification-panel-content" aria-busy={loading}>
-            {loadError && !loading && (
-              <LoadErrorComponent
-                onRetry={() => void fetchNotificationList()}
-              />
-            )}
-            {loading && notificationList.items.length === 0 && (
-              <div className="notification-list-state">
-                <Spin size="small" />
-              </div>
-            )}
-            {!loading && !loadError && notificationList.items.length === 0 && (
-              <div className="notification-list-state" role="status">
-                {onlyShowUnread ? localeData.EmptyUnread : localeData.Empty}
-              </div>
-            )}
-            {!loadError &&
-              notificationList?.items
-                ?.filter(
-                  (notification) => !onlyShowUnread || !notification.is_read,
-                )
-                .map((notification: any, index: number) => (
+            {!items.length ? (
+              loadError ? (
+                <LoadErrorComponent onRetry={() => void loadNext(true)} />
+              ) : (
+                <div className="notification-list-state" role="status">
+                  {loading ? (
+                    <Spin size="small" />
+                  ) : onlyShowUnread ? (
+                    localeData.EmptyUnread
+                  ) : (
+                    localeData.Empty
+                  )}
+                </div>
+              )
+            ) : (
+              <Virtuoso
+                key={`${filterValue}:${onlyShowUnread}`}
+                data={items}
+                className="notification-feed"
+                computeItemKey={(index, notification) =>
+                  notification.id ?? index
+                }
+                increaseViewportBy={{ top: 120, bottom: 240 }}
+                endReached={() => void loadNext()}
+                atBottomStateChange={(atBottom) => {
+                  if (atBottom) void loadNext();
+                }}
+                context={{
+                  loading,
+                  error: loadError,
+                  retry: () => void loadNext(true),
+                }}
+                components={{ Footer: NotificationFeedFooter }}
+                itemContent={(_, notification) => (
                   <Button
                     htmlType="button"
                     disabled={
@@ -322,34 +382,14 @@ export const NotificationPopover = ({
                       notification.id == null
                     }
                     className={`notification-item ${notification.is_read ? 'read' : 'unread'}`}
-                    key={notification.id ?? index}
                     onClick={() => void markRead(notification.id)}
                   >
                     <NotificationItem notification={notification} />
                   </Button>
-                ))}
+                )}
+              />
+            )}
           </div>
-
-          {/* Pagination */}
-          {!loadError && notificationList.total > 0 && (
-            <div className="notification-panel-footer">
-              <Pagination
-                className={'notification-pagination'}
-                disabled={actionBusy}
-                size="small"
-                total={notificationList.total}
-                currentPage={currentPage}
-                pageSize={PAGE_SIZE}
-                onPageChange={(page) => {
-                  if (pendingAction.current) return;
-                  setCurrentPage(page);
-                }}
-              ></Pagination>
-            </div>
-          )}
-          {/* Pagination ---- End */}
-
-          {/* Content ---- End */}
         </div>
       )}
     </LocaleConsumer>

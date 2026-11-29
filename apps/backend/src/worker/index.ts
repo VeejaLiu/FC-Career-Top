@@ -781,6 +781,28 @@ export class Backend extends DurableObject<Env> {
                     where += ' AND n.message_subtype=?';
                     values.push(filter);
                 }
+                if (url.searchParams.get('pagination') === 'cursor') {
+                    const beforeDate = url.searchParams.get('beforeDate');
+                    const beforeId = url.searchParams.get('beforeId');
+                    if (beforeDate !== null || beforeId !== null) {
+                        const id = Number(beforeId);
+                        if (beforeDate === null || beforeDate.length > 64 || !Number.isSafeInteger(id) || id < 1)
+                            throw new HttpError(400, 'Invalid notification cursor');
+                        where += ' AND (n.in_game_date,n.id) < (?,?)';
+                        values.push(beforeDate, id);
+                    }
+                    const rows = await this.rows(
+                        `SELECT n.*,p.player_name,p.preferredposition1 FROM user_notification n LEFT JOIN player p ON p.user_id=n.user_id AND p.game_version=n.game_version AND p.save_id=n.save_id AND p.player_id=n.player_id WHERE ${where} ORDER BY n.in_game_date DESC,n.id DESC LIMIT ?`,
+                        ...values,
+                        limit + 1,
+                    );
+                    const items = rows.slice(0, limit);
+                    const last = items[items.length - 1];
+                    return json({
+                        items: items.map((n) => ({ ...n, player_position: positions[Number(n.preferredposition1)] })),
+                        nextCursor: rows.length > limit ? { date: last.in_game_date, id: last.id } : null,
+                    });
+                }
                 const total = (await this.first(
                     `SELECT count(*) AS count FROM user_notification n WHERE ${where}`,
                     ...values,
