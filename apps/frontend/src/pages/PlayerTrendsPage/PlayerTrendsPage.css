@@ -1,3 +1,6 @@
+.app-content:has(> .trends-page) {
+  scrollbar-gutter: stable;
+}
 .trends-group + .trends-group {
   margin-top: 28px;
 }
@@ -6,7 +9,7 @@
 }
 .trends-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
   gap: 16px;
 }
 .trend-card {

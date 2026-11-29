@@ -1,7 +1,7 @@
 import { SquadNavigation } from '../../components/layout/SquadNavigation';
 import { Link } from 'react-router-dom';
 import { LocaleConsumer } from '@douyinfe/semi-ui';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { PlayerApis } from '../../service/PlayerApis';
 import { getColorByPositionType } from '../../common/player-helper';
 import {
@@ -20,6 +20,8 @@ import { filterPlayers, playerPositionTypes, type PlayerPosition } from '../../c
 export default function PlayerTrendsPage() {
   const [search, setSearch] = useState('');
   const [position, setPosition] = useState<PlayerPosition>('all');
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const positionAnimation = useRef<Animation | null>(null);
   const {
     data,
     loading: isLoading,
@@ -35,6 +37,19 @@ export default function PlayerTrendsPage() {
       }))
       .filter(({ players }) => players.length > 0);
   }, [data, position, search]);
+  const changePosition = (nextPosition: PlayerPosition) => {
+    if (nextPosition === position) return;
+    setPosition(nextPosition);
+
+    positionAnimation.current?.cancel();
+    positionAnimation.current = null;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    positionAnimation.current = resultsRef.current?.animate(
+      [{ opacity: 0.55 }, { opacity: 1 }],
+      { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    ) ?? null;
+  };
+
   if (error) return <LoadErrorComponent onRetry={reload} />;
   if (isLoading) return <PlayerLoadingComponent />;
   if (!data?.length) return <NoDataComponent />;
@@ -47,44 +62,46 @@ export default function PlayerTrendsPage() {
             search={search}
             position={position}
             onSearch={setSearch}
-            onPosition={setPosition}
+            onPosition={changePosition}
           />
-          {groups.length === 0 && <PlayerFilterEmpty />}
-          {groups.map(({ type, players }) => {
-            return (
-              <section key={type} className="trends-group">
-                <h2 style={{ color: getColorByPositionType(type) }}>
-                  {locale[type]}
-                </h2>
-                <div className="trends-grid">
-                  {players.map((player) => (
-                    <article key={player.playerID} className="trend-card">
-                      <Link
-                        className="trend-player"
-                        to={`/players-detail?id=${player.playerID}`}
-                      >
-                        <PlayerAvatar
-                          playerID={player.playerID}
-                          name={player.playerName}
-                          size={100}
-                        />
-                        <div>
-                          <span
-                            style={{ color: getColorByPositionType(type) }}
-                          >
-                            {player.preferredposition1}
-                          </span>
-                          <strong>{player.playerName}</strong>
-                          <small>ID: {player.playerID}</small>
-                        </div>
-                      </Link>
-                      <PlayerTrendChart data={player.trends} />
-                    </article>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
+          <div className="trends-results" ref={resultsRef}>
+            {groups.length === 0 && <PlayerFilterEmpty />}
+            {groups.map(({ type, players }) => {
+              return (
+                <section key={type} className="trends-group">
+                  <h2 style={{ color: getColorByPositionType(type) }}>
+                    {locale[type]}
+                  </h2>
+                  <div className="trends-grid">
+                    {players.map((player) => (
+                      <article key={player.playerID} className="trend-card">
+                        <Link
+                          className="trend-player"
+                          to={`/players-detail?id=${player.playerID}`}
+                        >
+                          <PlayerAvatar
+                            playerID={player.playerID}
+                            name={player.playerName}
+                            size={100}
+                          />
+                          <div>
+                            <span
+                              style={{ color: getColorByPositionType(type) }}
+                            >
+                              {player.preferredposition1}
+                            </span>
+                            <strong>{player.playerName}</strong>
+                            <small>ID: {player.playerID}</small>
+                          </div>
+                        </Link>
+                        <PlayerTrendChart data={player.trends} />
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
         </div>
       )}
     </LocaleConsumer>
