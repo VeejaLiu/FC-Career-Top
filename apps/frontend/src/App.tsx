@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Empty } from '@douyinfe/semi-ui';
 import { careerCopy } from './pages/CareerPage/copy';
 import { AppHeader } from './components/layout/AppHeader';
@@ -29,7 +29,7 @@ const GetStartedPage = lazy(
 
 export default function App() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   return (
     <>
       <WebsocketNotification />
@@ -55,6 +55,10 @@ export default function App() {
           <Route path="players" element={<PlayerListPage />} />
           <Route path="players-trends" element={<PlayerTrendsPage />} />
           <Route path="players-detail" element={<PlayerDetailPage />} />
+          <Route
+            path="stats-tracker"
+            element={<Navigate to={{ pathname: '/players-detail', search }} replace />}
+          />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="billing/sandbox" element={<BillingPage />} />
           <Route path="billing/checkout" element={<BillingPage mode="live" />} />
