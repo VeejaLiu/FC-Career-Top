@@ -39,3 +39,7 @@
   margin: 12px 0;
   color: var(--semi-color-text-2);
 }
+
+.google-auth-button iframe {
+  color-scheme: light;
+}

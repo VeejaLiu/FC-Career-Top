@@ -1,17 +1,18 @@
 import { getDefaultGameVersionFromLocalStorage } from './common.ts';
+import { playerPhotoUrl } from './photo-catalog';
 
 export function getColorByPositionType(positionType: string) {
   switch (positionType) {
     case 'FOR':
-      return '#306eff';
+      return 'var(--app-position-forward)';
     case 'MID':
-      return '#268535';
+      return 'var(--app-position-midfield)';
     case 'DEF':
-      return '#f7b702';
+      return 'var(--app-position-defence)';
     case 'GK':
-      return '#f87e0b';
+      return 'var(--app-position-goalkeeper)';
   }
-  return 'black';
+  return 'var(--semi-color-text-2)';
 }
 
 export function getColorByPosition(position: string) {
@@ -36,25 +37,25 @@ export function getColorByPosition(position: string) {
     case 'ST':
       return getColorByPositionType('FOR');
   }
-  return 'black';
+  return 'var(--semi-color-text-2)';
 }
 
 export function getColorByOverallRating(overallRating: number) {
   if (overallRating <= 50) {
     // 40 < overallRating <= 50
-    return '#e03131';
+    return 'var(--app-rating-low)';
   } else if (overallRating <= 60) {
     // 50 < overallRating <= 60
-    return '#fd7e14';
+    return 'var(--app-rating-fair)';
   } else if (overallRating <= 70) {
     // 60 < overallRating <= 70
-    return '#fcc419';
+    return 'var(--app-rating-average)';
   } else if (overallRating < 80) {
     // 70 < overallRating < 80
-    return '#66a80f';
+    return 'var(--app-rating-good)';
   } else {
     // 80 < overallRating
-    return '#2b8a3e';
+    return 'var(--app-rating-high)';
   }
 }
 
@@ -80,19 +81,10 @@ export function getRankingColor(ranking: number): string {
 export function getAvatarUrl(playerID: number | null | undefined): string {
   const gameVersion = getDefaultGameVersionFromLocalStorage();
 
-  if (!playerID || !gameVersion) {
+  if (!playerID || !Number.isSafeInteger(playerID) || playerID <= 0 || !gameVersion) {
     return '';
   }
-  // playerID example: 158023
-  // src example: https://cdn.sofifa.net/players/158/023/24_120.png for FIFA 24
-  // src example: https://cdn.sofifa.net/players/158/023/25_120.png for FIFA 25
-
-  const a = playerID.toString().slice(0, 3);
-  const b = playerID.toString().slice(3, 6);
-
-  const imageUrl = `https://cdn.sofifa.net/players/${a}/${b}/${gameVersion}_120.png`;
-
-  return imageUrl;
+  return playerPhotoUrl(gameVersion, playerID);
 }
 
 export function getWorkRateText(value: number | string | undefined) {

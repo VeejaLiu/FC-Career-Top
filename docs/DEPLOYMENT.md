@@ -179,3 +179,56 @@ Careers, sync status, growth summaries/comparisons, attribute history, upload co
 | Website | `c2d715a2-cf99-468f-8aa8-cc22aa83cbbd` |
 
 Production migrations through 0012 were applied. Builds/type checks, customer/Admin/Google regression tests, nonempty legacy migration tests, career isolation/history tests, Lua 5.3 and 5.4 simulations, website redirect checks, and desktop/mobile browser flows passed. Live production checks covered a disposable account, per-career uploads/history/notifications/watchlists, rewind protection, archive/restore, old-key compatibility, generated scripts, application pages and service-binding authentication. Test records were removed, and all original business records matched their pre-release fingerprints. Backups, deployment records and a source snapshot are retained privately outside Git. Actual Windows Live Editor gameplay was not exercised on this Mac.
+
+
+## Verified combined release — 2026-11-03
+
+The current API combines automatic shared Tencent COS player photographs with
+batched snapshot receipt support. Publish from source including both features
+(commit `1479730` or later); an isolated older photo snapshot omits receipt support.
+
+| Application | Deployed version |
+| --- | --- |
+| API | `c6231c82-cd8d-476b-b5e8-6e6663927674` |
+| Frontend | `3ddb61ab-5b36-4c52-b310-4aec97ef299f` |
+
+D1 migrations 0014 (photo catalog) and 0015 (snapshot receipts) are applied.
+The photo store is the dedicated private Hong Kong Tencent COS bucket
+`fc-career-photos-prod-1308248386`, using only its project photo prefix. Credentials
+are Cloudflare Secrets; no R2 or KV image storage is required. Existing static
+photo fallbacks remain available. One-minute scheduled maintenance and successful
+uploads discover/import missing shared photographs; the frontend refreshes ready
+photo revisions without a release. See the [frontend guide](components/frontend.md).
+
+Combined verification: 12 photo tests and 20 frontend tests, production build and
+backend typechecks, plus full authentication/WebSocket and expanded receipt/career
+regressions. Live verification covered exact-hash new-photo delivery, private COS
+access, same-session automatic avatar updates, and the existing API health check.
+Keep the private D1 backup in the Codex backup cache outside Git. No website or
+Admin release is needed for this change.
+
+
+## WebP-only avatar update — 2026-11-03
+
+API098291ee-881d-491c-a555-c2f91ae5e814 (source8d193ed) retains combined
+snapshot/receipt support and stores avatar imports as compressed WebP only.
+The frontend remains3ddb61ab-5b36-4c52-b310-4aec97ef299f. No schema or access
+policy change was needed. Bundled WASM encodes max256px, quality82 with alpha
+before COS PUT; originals are not retained. All35 legacy PNG objects were
+replaced in place in the unversioned private bucket. Total58 images now occupy
+619,978 bytes instead of11,556,943. All58 live files passed actual WebP decoding,
+hash/size/MIME and dimension checks. Seventeen photo/codec/Worker tests plus
+authentication and batched receipt/career regressions passed.
+
+
+## FC27 official-roster photo preload — 2026-11-03
+
+API3b3ad8bb-e848-4a64-8140-9e3c76982bfe adds internal-only bounded FC27
+preload RPC and migration0016's partial legacy-PNG index, preserving combined
+snapshot/receipt and WebP-only behavior. Frontend is unchanged. The explicit
+preload attempted all19,789 unique IDs from EA's FC27 webpage snapshot:11,436
+WebP photographs saved,8,353 published photo URLs unavailable (HTTP403), and0
+transport failures. Actual storage is126,823,478 bytes. Missing portraits are
+recorded for later retry. The protected temporary helper and local image cache
+were removed after64 live image hash/size/decode checks passed. See the
+[internal result record](data/fc27-photo-preload-2026-11-03.json).

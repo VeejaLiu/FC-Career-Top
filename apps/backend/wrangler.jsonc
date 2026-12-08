@@ -15,6 +15,12 @@
     }
   ],
   "vars": {
+    "PADDLE_LIVE_ENABLED": "false",
+    "PADDLE_LIVE_CHECKOUT_ENABLED": "false",
+    "CAREER_LIMIT_ENABLED": "false",
+    "PLAYER_PHOTO_ENTITLEMENT_ENABLED": "false",
+    "COS_PHOTO_BUCKET": "fc-career-photos-prod-1308248386",
+    "COS_PHOTO_REGION": "ap-hongkong",
     "GOOGLE_CLIENT_ID": "1060939749768-lj8ksbveaqqncjasrikjao8ia6pvcinp.apps.googleusercontent.com",
     "ALLOWED_ORIGINS": "https://app.fccareer.top,https://www.fccareer.top,https://admin.fccareer.top,https://fc-career-top-admin.veejaliu.workers.dev",
     "ADMIN_ALLOWED_ORIGINS": "https://admin.fccareer.top,https://fc-career-top-admin.veejaliu.workers.dev",
@@ -28,6 +34,9 @@
       "migrations_dir": "db/d1-migrations"
     }
   ],
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
   "durable_objects": {
     "bindings": [
       {

@@ -1,0 +1,50 @@
+:root {
+  --font-platform: system-ui, -apple-system, BlinkMacSystemFont;
+  --font-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei";
+  --font-fallback: "Helvetica Neue", Helvetica, Ubuntu, Roboto, Noto, "Segoe UI", Arial, sans-serif;
+  --type-title: 1.5rem;
+  --type-body: 1rem;
+  --type-secondary: 0.9rem;
+  --type-caption: 0.75rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --leading-body: 1.5;
+  --leading-heading: 1.2;
+}
+
+:lang(zh-Hant),
+:lang(zh-TW),
+:lang(zh-HK) {
+  --font-cjk: "PingFang TC", "PingFang HK", "Microsoft JhengHei", "Noto Sans CJK TC";
+}
+
+:lang(ja) {
+  --font-cjk: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP";
+}
+
+:lang(ko) {
+  --font-cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR";
+}
+
+html,
+[lang] {
+  --font-ui: var(--font-platform), var(--font-cjk), var(--font-fallback);
+  font-family: var(--font-ui);
+}
+
+html body {
+  font-family: var(--font-ui);
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+
+html :is(h1, h2, h3, h4, h5, h6) {
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+}
+
+html h1 {
+  font-size: var(--type-title);
+}

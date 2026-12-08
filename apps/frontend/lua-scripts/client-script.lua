@@ -5,14 +5,77 @@ local GAME_VERSION = {{game-version}}
 local SECRET_KEY = {{user-secret-key-lua}}
 local API_URL = {{post-player-url-lua}}
 local CAREER_ID = {{career-id}}
-local SCRIPT_VERSION = '2026.10.17.1'
+local SCRIPT_VERSION = '2026.11.28.1'
 local UPLOAD_URL = API_URL .. '/api/v1/player/bulk?gameVersion=' .. GAME_VERSION .. '&scriptVersion=' .. SCRIPT_VERSION
     .. (CAREER_ID and ('&careerId=' .. CAREER_ID) or '')
 local ERROR_URL = API_URL .. '/api/v1/lua/errors'
 local EVENT_NAME = 'post__CareerModeEvent'
 local STATE_KEY = 'FC_CAREER_TOP_TRACKER'
-local HTTP_TIMEOUT_MS = 10000
+local HTTP_TIMEOUT_MS = 20000
 local ERROR_TIMEOUT_MS = 2000
+local MAX_REQUEST_BYTES = 1024 * 1024
+local MAX_QUEUE_BYTES = 16 * 1024 * 1024
+local MAX_QUEUE_ENTRIES = 256
+
+-- This fingerprint partitions local files and identifies payloads, not credentials
+-- or signatures. The server independently checks a cryptographic payload digest.
+local function fingerprint(value)
+    local a, b = 2166136261, 5381
+    for i = 1, #value do
+        local byte = value:byte(i)
+        a = ((a ~ byte) * 16777619) & 0xffffffff
+        b = ((b * 33) ~ byte) & 0xffffffff
+    end
+    return string.format('%08x%08x', a, b)
+end
+
+local function headerValue(headers, name)
+    if type(headers) == 'table' then
+        for key, value in pairs(headers) do
+            if tostring(key):lower() == name then return tostring(value) end
+        end
+    elseif type(headers) == 'string' then
+        local value
+        for line in headers:gmatch('[^\r\n]+') do
+            -- curl can include proxy/redirect headers. Only use the last response.
+            if line:match('^HTTP/') then value = nil end
+            local key, text = line:match('^([^:]+):%s*(.-)%s*$')
+            if key and key:lower() == name then value = text end
+        end
+        return value
+    end
+end
+
+local function httpDate(value)
+    if type(value) ~= 'string' then return nil end
+    local day, month, year, hour, minute, second = value:match(
+        '^%a+,%s+(%d%d?)%s+(%a%a%a)%s+(%d%d%d%d)%s+(%d%d):(%d%d):(%d%d)%s+GMT%s*$')
+    local months = { Jan=1, Feb=2, Mar=3, Apr=4, May=5, Jun=6, Jul=7, Aug=8, Sep=9, Oct=10, Nov=11, Dec=12 }
+    day, month, year = tonumber(day), months[month], tonumber(year)
+    hour, minute, second = tonumber(hour), tonumber(minute), tonumber(second)
+    if not year or year < 1970 or not month or hour > 23 or minute > 59 or second > 59 then return nil end
+    local leap = year % 4 == 0 and (year % 100 ~= 0 or year % 400 == 0)
+    local daysInMonth = { 31, leap and 29 or 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
+    if day < 1 or day > daysInMonth[month] then return nil end
+    local function leaps(y) return math.floor(y / 4) - math.floor(y / 100) + math.floor(y / 400) end
+    local days = 365 * (year - 1970) + leaps(year - 1) - leaps(1969) + day - 1
+    for i = 1, month - 1 do days = days + daysInMonth[i] end
+    -- Pure UTC arithmetic; os.time(dateTable) would use the player's timezone/DST.
+    return days * 86400 + hour * 3600 + minute * 60 + second
+end
+
+local function retryAfterSeconds(headers)
+    local value = headerValue(headers, 'retry-after')
+    if not value then return 0 end
+    value = value:match('^%s*(.-)%s*$')
+    if value:match('^%d+$') then
+        local seconds = tonumber(value)
+        if seconds and seconds < math.huge then return seconds end
+    end
+    local date = httpDate(value)
+    if date then return math.max(0, date - (httpDate(headerValue(headers, 'date')) or os.time())) end
+    return 0
+end
 
 local function safeText(value, limit)
     local text = tostring(value)
@@ -66,16 +129,16 @@ local function postNative(url, body, timeout)
     if not response or (response.error and response.error ~= '') then
         error('Network request failed: ' .. tostring(response and response.error or 'no response'))
     end
-    return tonumber(response.status_code) or 0, response.text
+    return tonumber(response.status_code) or 0, response.text, response.header or response.raw_header
 end
 
 local function postCurl(url, body, timeout)
     local directory = os.getenv('TEMP') or os.getenv('TMP') or '.'
     if directory:find('[%%!"\r\n]') then error('Temporary directory cannot be used safely by curl') end
     local base = directory .. '/fc_career_top_' .. GAME_VERSION .. '_' .. os.time() .. '_' .. math.random(100000, 999999)
-    local dataPath, configPath, responsePath = base .. '.json', base .. '.cfg', base .. '.response'
+    local dataPath, configPath, responsePath, headerPath = base .. '.json', base .. '.cfg', base .. '.response', base .. '.headers'
     local function cleanup()
-        os.remove(dataPath); os.remove(configPath); os.remove(responsePath)
+        os.remove(dataPath); os.remove(configPath); os.remove(responsePath); os.remove(headerPath)
     end
     local function writeFile(path, value)
         local file, message = io.open(path, 'wb')
@@ -87,7 +150,7 @@ local function postCurl(url, body, timeout)
     local function curlValue(value)
         return '"' .. value:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('\r', '\\r'):gsub('\n', '\\n') .. '"'
     end
-    local ok, status, response = pcall(function()
+    local ok, status, response, headers = pcall(function()
         writeFile(dataPath, body)
         writeFile(configPath, table.concat({
             'request = "POST"', 'url = ' .. curlValue(url),
@@ -95,6 +158,7 @@ local function postCurl(url, body, timeout)
             'header = ' .. curlValue('secret-key: ' .. SECRET_KEY),
             'data-binary = ' .. curlValue('@' .. dataPath),
             'output = ' .. curlValue(responsePath), 'write-out = "%{http_code}"',
+            'dump-header = ' .. curlValue(headerPath),
             'connect-timeout = ' .. math.min(5, timeout / 1000), 'max-time = ' .. (timeout / 1000), 'silent',
         }, '\n'))
         -- Credentials live in the temporary config, never the command/log output.
@@ -105,11 +169,14 @@ local function postCurl(url, body, timeout)
         local file = io.open(responsePath, 'rb')
         local response = file and file:read('*a') or ''
         if file then file:close() end
-        return status, response
+        local headerFile = io.open(headerPath, 'rb')
+        local headers = headerFile and headerFile:read('*a') or ''
+        if headerFile then headerFile:close() end
+        return status, response, headers
     end)
     cleanup()
     if not ok then error(status) end
-    return status, response
+    return status, response, headers
 end
 
 local function post(url, body, timeout)
@@ -194,22 +261,183 @@ if editorYear and editorYear >= 24 and editorYear <= 27 and editorYear ~= GAME_V
     return
 end
 
-if not IsInCM() then
-    log('Load your Manager Career Mode save, then execute this script again.')
+local inCareer = IsInCM()
+if not inCareer and not CAREER_ID then
+    log('Automatic sync requires a personalized script from Get Started for a specific career.')
     return
 end
 
-local previous = rawget(_G, STATE_KEY)
+local namespace = fingerprint(API_URL .. '\0' .. SECRET_KEY .. '\0' .. GAME_VERSION .. '\0' .. tostring(CAREER_ID))
+local stateKey = CAREER_ID and (STATE_KEY .. '_' .. namespace) or STATE_KEY
+local previous = rawget(_G, stateKey)
 if type(previous) == 'table' then
     previous.active = false
+    previous.pending = nil
     for _, id in ipairs(previous.handlerIDs or {}) do
         pcall(RemoveEventHandler, EVENT_NAME, id)
     end
 end
 
-local state = { active = true, handlerIDs = {}, uploading = false }
+local state = { active = true, handlerIDs = {}, uploading = false, epoch = 0, pendingLoad = not inCareer }
 trackerState = state
-rawset(_G, STATE_KEY, state)
+rawset(_G, stateKey, state)
+
+local directory = os.getenv('LOCALAPPDATA') or os.getenv('TEMP') or os.getenv('TMP') or '.'
+local bindingPath = directory .. '/fc_career_top_save_' .. namespace .. '.txt'
+local function validSaveUID(uid)
+    return type(uid) == 'string' and #uid == 31 and uid:match('^%x+$') ~= nil
+end
+
+local function currentSaveUID()
+    local ok, uid = pcall(GetSaveUID)
+    if ok and validSaveUID(uid) then return uid end
+end
+
+local boundSaveUID
+if CAREER_ID then
+    local file = io.open(bindingPath, 'rb')
+    if file then
+        local uid = file:read(32)
+        file:close()
+        if not validSaveUID(uid) then
+            log('The local save binding could not be read. Automatic sync is paused for career ' .. CAREER_ID .. '.')
+            return
+        end
+        boundSaveUID = uid
+    elseif inCareer then
+        -- Only a deliberate first execution inside a loaded career may bind it.
+        boundSaveUID = type(previous) == 'table' and previous.boundSaveUID or currentSaveUID()
+        if boundSaveUID then
+            local output = io.open(bindingPath, 'wb')
+            local written, closed
+            if output then
+                written = output:write(boundSaveUID)
+                closed = output:close()
+            end
+            if not written or not closed then
+                log('The save binding could not be saved. Automatic sync will need setup again.')
+            end
+        end
+    end
+    state.boundSaveUID = boundSaveUID
+end
+
+local function matchesBoundSave()
+    return not CAREER_ID or (boundSaveUID ~= nil and currentSaveUID() == boundSaveUID)
+end
+
+local cacheBase = directory .. '/fc_career_top_outbox_' .. namespace
+local queue = { entries = {}, generation = 0, notBefore = 0 }
+local queueBytes, dirty = 0, false
+
+local function readSlot(slot)
+    local ok, data = pcall(function()
+        local file = io.open(cacheBase .. '.' .. slot .. '.json', 'rb')
+        if not file then return nil end
+        local text = file:read(32 * 1024 * 1024 + 1) or ''
+        file:close()
+        if #text > 32 * 1024 * 1024 then return nil end
+        local data = json.decode(text)
+        if type(data) ~= 'table' or data.format ~= 1 or data.namespace ~= namespace
+            or type(data.generation) ~= 'number' or data.generation < 0 or data.generation % 1 ~= 0
+            or type(data.notBefore) ~= 'number' or data.notBefore < 0 or data.notBefore == math.huge
+            or type(data.entries) ~= 'table' or #data.entries > MAX_QUEUE_ENTRIES then return nil end
+        local bytes, seen = 0, {}
+        for _, item in ipairs(data.entries) do
+            if type(item) ~= 'table' or type(item.id) ~= 'string' or #item.id > 80 or #item.id < 8
+                or not item.id:match('^[%w_-]+$') or seen[item.id]
+                or type(item.date) ~= 'string' or not item.date:match('^%d%d%d%d%-%d%d%-%d%d$')
+                or type(item.body) ~= 'string' or #item.body > MAX_REQUEST_BYTES then return nil end
+            bytes = bytes + #item.body; seen[item.id] = true
+        end
+        if bytes > MAX_QUEUE_BYTES then return nil end
+        return data
+    end)
+    return ok and data or nil
+end
+for slot = 0, 1 do
+    local cached = readSlot(slot)
+    if cached and cached.generation > queue.generation then queue = cached end
+end
+if type(previous) == 'table' and previous.cacheNamespace == namespace and type(previous.outbox) == 'table' then
+    -- Re-execution in this VM must also preserve snapshots whose disk write failed.
+    queue, dirty = previous.outbox, true
+end
+for _, item in ipairs(queue.entries) do queueBytes = queueBytes + #item.body end
+state.outbox, state.cacheNamespace = queue, namespace
+
+local function persistQueue()
+    if not dirty then return true end
+    local generation = queue.generation + 1
+    local ok, saved = pcall(function()
+        local text = json.encode({ format = 1, namespace = namespace, generation = generation,
+            notBefore = queue.notBefore, entries = queue.entries })
+        if #text > 32 * 1024 * 1024 then return false end
+        local file = io.open(cacheBase .. '.' .. (generation % 2) .. '.json', 'wb')
+        if not file then return false end
+        local wrote, result = pcall(file.write, file, text)
+        local closed, closeResult = pcall(file.close, file)
+        return wrote and result and closed and closeResult
+    end)
+    if ok and saved then
+        queue.generation = generation
+        dirty, state.cacheError = false, nil
+        return true
+    end
+    state.cacheError = 'Local outbox could not be saved; data remains in memory for this session.'
+    return false
+end
+
+local function enqueue(body, date)
+    local id = date:gsub('%-', '') .. '_' .. fingerprint(body)
+    for _, item in ipairs(queue.entries) do if item.id == id then return end end
+    if #queue.entries >= MAX_QUEUE_ENTRIES or queueBytes + #body > MAX_QUEUE_BYTES then
+        state.cacheError = 'Local outbox is full; existing unacknowledged snapshots were preserved.'
+        return
+    end
+    queue.entries[#queue.entries + 1] = { id = id, date = date, body = body }
+    queueBytes, dirty = queueBytes + #body, true
+end
+
+local function batchBody()
+    local parts, ids = {}, {}
+    local size = #' {"snapshots":[]}'
+    for _, item in ipairs(queue.entries) do
+        if not item.blocked then
+            local part = '{"id":"' .. item.id .. '","players":' .. item.body .. '}'
+            if #parts == 4 or size + #part + 1 > MAX_REQUEST_BYTES then break end
+            parts[#parts + 1], ids[item.id] = part, true
+            size = size + #part + 1
+        end
+    end
+    if #parts == 0 then return nil end
+    return '{"snapshots":[' .. table.concat(parts, ',') .. ']}', ids
+end
+
+local function applyResults(response, ids)
+    local ok, data = pcall(json.decode, response or '')
+    if not ok or type(data) ~= 'table' or data.success ~= true or type(data.results) ~= 'table' then return end
+    local results = {}
+    for _, result in ipairs(data.results) do
+        if type(result) ~= 'table' or not ids[result.id] or results[result.id] or type(result.success) ~= 'boolean'
+            or (not result.success and (type(result.status) ~= 'number' or result.status < 400 or result.status > 599)) then return end
+        results[result.id] = result
+    end
+    local retained = {}
+    for _, item in ipairs(queue.entries) do
+        local result = results[item.id]
+        if result and result.success then
+            state.lastBody = item.body
+            queueBytes, dirty = queueBytes - #item.body, true
+        else
+            if result and result.status < 500 and result.status ~= 408 and result.status ~= 429 then
+                item.blocked, item.blockedStatus, dirty = true, result.status, true
+            end
+            retained[#retained + 1] = item
+        end
+    end
+    queue.entries = retained
+end
 
 local attributes = {
     'birthdate', 'overallrating', 'potential', 'nationality', 'height', 'weight',
@@ -626,62 +854,68 @@ local function collectPlayers()
     return result
 end
 
-local function responseSucceeded(status, body)
-    local ok, data = pcall(json.decode, body or '')
-    local detail = ok and type(data) == 'table' and type(data.message) == 'string'
-        and (': ' .. safeText(data.message, 700)) or ''
-    if status < 200 or status >= 300 then
-        error('Upload failed (HTTP ' .. status .. ')' .. detail)
-    end
-    if not ok or type(data) ~= 'table' or data.success ~= true then
-        error('Server did not confirm that the snapshot was saved' .. detail)
-    end
-    return true
-end
-
 local function sendSnapshot()
-    if not state.active or rawget(_G, STATE_KEY) ~= state or state.uploading then return end
+    if not state.active or rawget(_G, stateKey) ~= state or state.uploading or state.pendingLoad then return end
+    if not IsInCM() or not matchesBoundSave() then return end
     state.uploading = true
     local stage, context = 'snapshot.collect', {}
+    local epoch = state.epoch
     local ok, failure = xpcall(function()
         local players = collectPlayers()
         if not players then return end
         stage = 'snapshot.encode'
         local body = json.encode(players)
-        if #body > 1024 * 1024 then error('Complete snapshot exceeds the 1 MB upload limit') end
-        if state.lastBody == body then return end
+        if #body > MAX_REQUEST_BYTES - 128 then error('Complete snapshot exceeds the 1 MB upload limit') end
+        if body ~= state.lastBody then enqueue(body, players[1].currentDate) end
+        persistQueue()
+        if os.time() < queue.notBefore then return end
+        local payload, ids = batchBody()
+        if not payload then return end
         stage = 'snapshot.upload'
         local editor = tostring(LE_VERSION or 'unknown'):sub(1,80):gsub('[^%w._-]', '')
-        local status, response = post(UPLOAD_URL .. '&editorVersion=' .. editor, body, HTTP_TIMEOUT_MS)
-        context.httpStatus = status
-        stage = 'snapshot.response'
-        if responseSucceeded(status, response) then
-            state.lastBody = body
-            log(string.format('Saved %d players for FC %d on %s.', #players, GAME_VERSION, players[1].currentDate))
+        local status, response, headers = post(UPLOAD_URL .. '&editorVersion=' .. editor, payload, HTTP_TIMEOUT_MS)
+        if epoch ~= state.epoch or not state.active or rawget(_G, stateKey) ~= state then return end
+        local hold = retryAfterSeconds(headers)
+        if hold > 0 then queue.notBefore = os.time() + hold; dirty = true end
+        if status >= 200 and status < 300 then
+            applyResults(response, ids)
+        elseif status >= 400 and status < 500 and status ~= 408 and status ~= 429 then
+            -- A permanent request error is retained locally for inspection but
+            -- excluded from automatic sends; it cannot poison later snapshots.
+            for _, item in ipairs(queue.entries) do
+                if ids[item.id] then item.blocked, item.blockedStatus, dirty = true, status, true end
+            end
         end
+        persistQueue()
     end, captureError)
     state.uploading = false
-    if not ok then
+    if not ok and stage ~= 'snapshot.upload' then
         log('Snapshot skipped: ' .. failure.message)
         reportError(stage, failure, context)
     end
+    -- Transport/acknowledgment failures simply leave the durable outbox intact.
+    -- No timer, immediate retry, diagnostic request, or recovery message follows.
 end
 
 local function onEvent(eventsManager, eventID, event)
-    if not state.active or rawget(_G, STATE_KEY) ~= state then return end
+    if not state.active or rawget(_G, stateKey) ~= state then return end
     local ok, failure = xpcall(function()
-        if not IsInCM() then return end
         if eventID == ENUM_CM_EVENT_MSG_POST_LOAD_PREPARE then
+            state.epoch = state.epoch + 1
             state.currentDate = nil
             state.rawDateKey = nil
             state.lastBody = nil
             state.pendingLoad = true
-        elseif eventID == ENUM_CM_EVENT_MSG_ENTERED_HUB_FIRST_TIME
+            return
+        end
+        if not IsInCM() then return end
+        if eventID == ENUM_CM_EVENT_MSG_ENTERED_HUB_FIRST_TIME
             or (state.pendingLoad and eventID == ENUM_CM_EVENT_MSG_SCREEN_HAS_DONE_LOADING) then
+            if not matchesBoundSave() then return end
             resetDate()
             state.pendingLoad = false
             sendSnapshot()
-        elseif eventID == ENUM_CM_EVENT_MSG_DAY_PASSED then
+        elseif eventID == ENUM_CM_EVENT_MSG_DAY_PASSED and not state.pendingLoad then
             advanceDate()
         elseif eventID == ENUM_CM_EVENT_MSG_WEEK_PASSED then
             sendSnapshot()
@@ -700,6 +934,19 @@ for _, handler in ipairs(GetEventHandlers(EVENT_NAME)) do before[handler.id] = t
 AddEventHandler(EVENT_NAME, onEvent)
 for _, handler in ipairs(GetEventHandlers(EVENT_NAME)) do
     if not before[handler.id] then state.handlerIDs[#state.handlerIDs + 1] = handler.id end
+end
+if not boundSaveUID and CAREER_ID then
+    log('Open the matching Manager Career save and run this script once to enable automatic sync.')
+    return
+end
+if not inCareer then
+    log('FC ' .. GAME_VERSION .. ' tracker waiting for the bound Manager Career save.')
+    return
+end
+if not matchesBoundSave() then
+    state.pendingLoad = true
+    log('This script is bound to a different Manager Career save.')
+    return
 end
 local ok, failure = xpcall(resetDate, captureError)
 if not ok then

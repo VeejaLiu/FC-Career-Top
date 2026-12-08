@@ -6,6 +6,8 @@ const destinations = new Set([
   '/get-started',
   '/settings',
   '/settings/password',
+  '/billing/sandbox',
+  '/billing/checkout',
 ]);
 
 export function loginDestination(

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   Button,
   Card,
@@ -10,15 +10,9 @@ import {
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { careerUiCopy } from './ui-copy';
 import { historyInRange, historyLocation } from './navigation';
-import {
-  normalizeLanguage,
-  LANGUAGE_LOCAL_STORAGE_KEY,
-} from '../../common/language';
+import { currentLanguage } from '../../common/language';
 import { featureLabel } from '../../constant/player-features';
-import { BACKEND_URL } from '../../constant';
-import { getToken } from '../../common/common';
-import type { Summary, HistoryPoint } from '../../service/CareerApis';
-import { useAsyncResource } from '../../hooks/useAsyncResource';
+import type { HistoryPoint } from '../../service/CareerApis';
 import { PlayerTrendChart } from '../../components/PlayerTrendChart';
 import { careerCopy } from './copy';
 import './career.css';
@@ -91,75 +85,14 @@ const positions = [
 const diff = (value: number | null) =>
   value == null ? '—' : `${value > 0 ? '+' : ''}${value}`;
 const pretty = (value: unknown) => (value == null ? '—' : String(value));
-async function loadHistory(careerId: number, gameVersion: number, id: number) {
-  const generation = localStorage.getItem('fct-session-generation');
-  const response = await fetch(
-    `${BACKEND_URL}/api/v1/player/detail/${id}?gameVersion=${gameVersion}&careerId=${careerId}&includeArchived=true`,
-    { headers: { token: getToken() || '' } },
-  );
-  if (response.status === 401 && generation === localStorage.getItem('fct-session-generation')) window.dispatchEvent(new Event('fct-session-expired'));
-  if (!response.ok) throw new Error('History unavailable');
-  const result = await response.json();
-  return (result?.history || []) as HistoryPoint[];
-}
-export function History({
-  data,
-  playerHistory,
-  playerID,
-}: {
-  data?: Summary;
-  playerHistory?: HistoryPoint[];
-  playerID?: number;
-}) {
+export function History({ playerHistory }: { playerHistory: HistoryPoint[] }) {
   const t = careerCopy(),
     ui = careerUiCopy();
   const [params] = useSearchParams();
   const location = useLocation(),
     navigate = useNavigate();
-  const setParams = (
-    update: (previous: URLSearchParams) => URLSearchParams,
-  ) => {
-    const next = update(new URLSearchParams(location.search));
-    navigate(
-      {
-        pathname: location.pathname,
-        search: next.toString(),
-        hash: location.hash,
-      },
-      { replace: true },
-    );
-  };
-  const requested = Number(params.get('playerId'));
-  const id =
-    playerID ||
-    data?.players.find((p) => p.playerID === requested)?.playerID ||
-    data?.players[0]?.playerID ||
-    0;
   const [onlyChanges, setOnlyChanges] = useState(true);
-  const careerId = data?.career.id,
-    gameVersion = data?.career.game_version;
-  const loader = useCallback(
-    () =>
-      playerHistory
-        ? Promise.resolve(playerHistory)
-        : loadHistory(careerId!, gameVersion!, id),
-    [careerId, gameVersion, id, playerHistory],
-  );
-  const {
-    data: history,
-    loading,
-    error,
-    reload,
-  } = useAsyncResource(loader, !!id);
-  const revision = `${careerId}:${data?.career.last_upload}:${data?.career.last_game_date}`;
-  const previousRevision = useRef(revision);
-  useEffect(() => {
-    if (previousRevision.current !== revision) {
-      previousRevision.current = revision;
-      reload();
-    }
-  }, [revision, reload]);
-  const all = historyInRange(history || []);
+  const all = historyInRange(playerHistory);
   const observed = historyInRange(all, {
     from: params.get('from'),
     to: params.get('to'),
@@ -171,19 +104,15 @@ export function History({
   function changeDate(key: 'from' | 'to', date: string) {
     const changes: Record<string, string | null> = {
       [key]: date,
-      historyRange: null,
     };
     if (key === 'from' && to && date > to) changes.to = date;
     if (key === 'to' && from && date < from) changes.from = date;
     navigate(historyLocation(location, changes), { replace: true });
   }
   function showAll() {
-    navigate(
-      historyLocation(location, { from: null, to: null, historyRange: 'all' }),
-      {
-        replace: true,
-      },
-    );
+    navigate(historyLocation(location, { from: null, to: null }), {
+      replace: true,
+    });
   }
   const value = (h: HistoryPoint | undefined, key: string) =>
     key === 'overallrating'
@@ -218,10 +147,7 @@ export function History({
                       .map((style) =>
                         featureLabel(
                           style,
-                          normalizeLanguage(
-                            localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY) ||
-                              navigator.language,
-                          ),
+                          currentLanguage(),
                         ),
                       )
                       .join(', ') || '—'
@@ -236,32 +162,7 @@ export function History({
       <Card className="career-panel">
         <div className="career-section-heading">
           <h2>{t.history}</h2>
-          {data && (
-            <Select
-              aria-label={t.players}
-              className="career-history-player"
-              filter
-              value={id}
-              onChange={(value) =>
-                setParams((previous) => {
-                  const next = new URLSearchParams(previous);
-                  next.set('playerId', String(value));
-                  return next;
-                })
-              }
-              optionList={data.players.map((p) => ({
-                value: p.playerID,
-                label: `${p.playerName}${p.archived ? ` · ${t.archivePlayers}` : ''}`,
-              }))}
-            />
-          )}
         </div>
-        {loading && <p role="status">{t.loading}</p>}
-        {error && (
-          <p role="alert">
-            {t.failed} <Button onClick={reload}>{t.refresh}</Button>
-          </p>
-        )}
         {all.length > 0 && (
           <>
             <div className="career-controls career-history-controls">
@@ -398,9 +299,7 @@ export function History({
             )}
           </>
         )}
-        {!loading && !error && !all.length && (
-          <p className="career-empty">{t.noHistory}</p>
-        )}
+        {!all.length && <p className="career-empty">{t.noHistory}</p>}
       </Card>
     </section>
   );

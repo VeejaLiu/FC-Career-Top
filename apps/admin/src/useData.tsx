@@ -26,6 +26,17 @@ export function useData<T>(path: string) {
   }, [path, version]);
   return { data, error, loading, reload: () => setVersion((v) => v + 1) };
 }
+export function LoadingStatus({ message }: { message: string }) {
+  return (
+    <div className="loading-status" role="status">
+      <div className="loading-status-icon" aria-hidden="true">
+        <Spin size="middle" />
+      </div>
+      <span className="loading-status-text">{message}</span>
+    </div>
+  );
+}
+
 export function DataState({
   loading,
   error,
@@ -49,7 +60,7 @@ export function DataState({
   if (loading)
     return (
       <div className="loading">
-        <Spin size="large" tip="正在加载数据…" />
+        <LoadingStatus message="正在加载数据…" />
       </div>
     );
   return null;

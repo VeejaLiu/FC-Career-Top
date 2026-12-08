@@ -28,6 +28,16 @@ export interface NotificationBody {
   update_time?: string;
 }
 
+export interface NotificationCursor {
+  date: string;
+  id: number;
+}
+
+export interface NotificationScope {
+  gameVersion: number;
+  careerId?: number;
+}
+
 /**
  * Notification APIs
  */
@@ -112,18 +122,59 @@ export class NotificationApis {
     }
   }
 
+  static async getNotificationBatch({
+    scope,
+    cursor,
+    limit,
+    filter,
+    onlyUnread,
+    signal,
+  }: {
+    scope: NotificationScope;
+    cursor?: NotificationCursor;
+    limit: number;
+    filter: string;
+    onlyUnread: boolean;
+    signal: AbortSignal;
+  }): Promise<{
+    items: NotificationBody[];
+    nextCursor: NotificationCursor | null;
+  }> {
+    const params = new URLSearchParams({
+      gameVersion: String(scope.gameVersion),
+      pagination: 'cursor',
+      limit: String(limit),
+      filter,
+      onlyUnread: String(onlyUnread),
+    });
+    if (scope.careerId != null) params.set('careerId', String(scope.careerId));
+    if (cursor) {
+      params.set('beforeDate', cursor.date);
+      params.set('beforeId', String(cursor.id));
+    }
+    const response = await axios.get(
+      `${BACKEND_URL}/api/v1/notification/?${params}`,
+      { headers: { token: getToken() }, signal },
+    );
+    return response.data;
+  }
+
   /**
    * Mark notification as read
    * @param id
    */
-  static async markAsRead(id: number) {
+  static async markAsRead(id: number, scope?: NotificationScope) {
     try {
       const token = getToken();
-      const gameVersion = await getDefaultGameVersion();
+      const gameVersion = scope?.gameVersion ?? (await getDefaultGameVersion());
 
       const response = await axios.post(
         `${BACKEND_URL}/api/v1/notification/mark-read`,
-        { id, gameVersion, careerId: selectedCareer(gameVersion) },
+        {
+          id,
+          gameVersion,
+          careerId: scope ? scope.careerId : selectedCareer(gameVersion),
+        },
         { headers: { token } },
       );
       if (response.status === 200) {
@@ -139,14 +190,17 @@ export class NotificationApis {
   /**
    * Mark all notifications as read
    */
-  static async markAllAsRead() {
+  static async markAllAsRead(scope?: NotificationScope) {
     try {
       const token = getToken();
-      const gameVersion = await getDefaultGameVersion();
+      const gameVersion = scope?.gameVersion ?? (await getDefaultGameVersion());
 
       const response = await axios.post(
         `${BACKEND_URL}/api/v1/notification/mark-all-read`,
-        { gameVersion, careerId: selectedCareer(gameVersion) },
+        {
+          gameVersion,
+          careerId: scope ? scope.careerId : selectedCareer(gameVersion),
+        },
         { headers: { token } },
       );
       if (response.status === 200) {

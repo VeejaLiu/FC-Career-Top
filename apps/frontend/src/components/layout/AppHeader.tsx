@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Avatar,
@@ -7,72 +7,73 @@ import {
   Notification,
   Select,
   SideSheet,
+  Spin,
 } from '@douyinfe/semi-ui';
 import {
   IconBell,
   IconExit,
   IconSetting,
-  IconTick,
 } from '@douyinfe/semi-icons';
 import {
   getDefaultGameVersion,
   removeDefaultGameVersion,
 } from '../../common/common';
-import {
-  LANGUAGE_LOCAL_STORAGE_KEY,
-  normalizeLanguage,
-} from '../../common/language';
-import { languageOptions } from '../../common/language-options';
 import { PlayerApis } from '../../service/PlayerApis';
 import { UserApis } from '../../service/UserApis';
 import { NotificationApis } from '../../service/NotificationApis';
-import { NotificationPopover } from '../NotificationPopover';
+import { preloadPlayerListPage } from '../../pages/player-route-loaders';
 import { navigationItems } from './navigation';
 import { ResponsivePopover } from '../ResponsivePopover';
 import { HeaderIconButton } from './HeaderIconButton';
 import logo from '../../assets/image/logo.svg';
 import { CareerBar } from '../../pages/CareerPage/CareerBar';
 import { GAME_VERSIONS } from '../../constant/game-versions';
+import { type Career, careerRequest, chooseCareer, selectCareer } from '../../service/CareerApis';
 
-function GameVersionSwitcher() {
-  const [version, setVersion] = useState<number>();
+const NotificationPopover = lazy(() =>
+  import('../NotificationPopover').then(({ NotificationPopover }) => ({
+    default: NotificationPopover,
+  })),
+);
+
+function GameVersionSwitcher({ version }: { version?: number }) {
   const [switching, setSwitching] = useState(false);
-  useEffect(() => {
-    getDefaultGameVersion().then(setVersion);
-  }, []);
   return (
     <LocaleConsumer componentName="WebsiteLogoComponent">
       {(locale: any) => (
-        <Select
-          className="game-version-select"
-          aria-label={locale.switchVersion}
-          value={version}
-          placeholder="FC"
-          loading={switching}
-          disabled={switching}
-          optionList={GAME_VERSIONS.map((value) => ({
-            value,
-            label: `FC ${value}`,
-          }))}
-          onChange={async (value) => {
-            if (Number(value) === version || switching) return;
-            setSwitching(true);
-            const updated = await UserApis.updateUserSetting({
-              category: 'default_game_version',
-              value: Number(value),
-            });
-            if (updated?.success) {
-              removeDefaultGameVersion();
-              window.location.reload();
-            } else {
-              setSwitching(false);
-              Notification.error({
-                title: 'Error',
-                content: updated?.message || 'Please try again',
+        <div className="account-sheet-field">
+          <span>{locale.switchVersion}</span>
+          <Select
+            className="game-version-select"
+            aria-label={locale.switchVersion}
+            value={version}
+            placeholder="FC"
+            loading={switching}
+            disabled={switching}
+            optionList={GAME_VERSIONS.map((value) => ({
+              value,
+              label: `FC ${value}`,
+            }))}
+            onChange={async (value) => {
+              if (Number(value) === version || switching) return;
+              setSwitching(true);
+              const updated = await UserApis.updateUserSetting({
+                category: 'default_game_version',
+                value: Number(value),
               });
-            }
-          }}
-        />
+              if (updated?.success) {
+                removeDefaultGameVersion();
+                window.location.reload();
+              } else {
+                setSwitching(false);
+                Notification.error({
+                  title: locale.errorTitle,
+                  content: locale.switchError,
+                });
+              }
+            }}
+          />
+        </div>
       )}
     </LocaleConsumer>
   );
@@ -85,9 +86,10 @@ export function AppHeader() {
   const [username, setUsername] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const currentLanguage = normalizeLanguage(
-    localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY) || navigator.language,
-  );
+  const [version, setVersion] = useState<number>();
+  const [careers, setCareers] = useState<Career[]>([]);
+  const [career, setCareer] = useState<Career>();
+  const [careerLoadFailed, setCareerLoadFailed] = useState(false);
   const refreshUnread = useCallback(
     async () =>
       setUnreadCount(await NotificationApis.getUnreadNotificationsCount()),
@@ -111,9 +113,39 @@ export function AppHeader() {
       if (active) setUsername(user?.username || '');
     });
     window.addEventListener('fct-notifications-updated', refresh);
+    window.addEventListener('fct-careers-updated', refresh);
     return () => {
       active = false;
       window.removeEventListener('fct-notifications-updated', refresh);
+      window.removeEventListener('fct-careers-updated', refresh);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let request = 0;
+    const loadCareer = async () => {
+      const current = ++request;
+      try {
+        const gameVersion = await getDefaultGameVersion();
+        if (!active || current !== request) return;
+        setVersion(gameVersion);
+        const list = await careerRequest<Career[]>();
+        if (!active || current !== request) return;
+        const selected = chooseCareer(list, gameVersion);
+        if (selected) selectCareer(gameVersion, selected.id);
+        setCareers(list);
+        setCareer(selected);
+        setCareerLoadFailed(false);
+      } catch {
+        if (active && current === request) setCareerLoadFailed(true);
+      }
+    };
+    void loadCareer();
+    window.addEventListener('fct-careers-updated', loadCareer);
+    return () => {
+      active = false;
+      window.removeEventListener('fct-careers-updated', loadCareer);
     };
   }, []);
 
@@ -134,8 +166,12 @@ export function AppHeader() {
               height={44}
             />
           </NavLink>
-          <GameVersionSwitcher />
-          <CareerBar />
+          {Boolean(version) && (
+            <div className="app-current-career">
+              <span className="app-current-version">FC {version}</span>
+              {career && <span className="app-current-save" title={career.name}>{career.name}</span>}
+            </div>
+          )}
           <div className="app-header-actions">
             <LocaleConsumer componentName="NotificationPopover">
               {(notificationLocale: any) => (
@@ -144,7 +180,16 @@ export function AppHeader() {
                   desktopWidth={440}
                   mobileClassName="mobile-notifications"
                   content={
-                    <NotificationPopover updateUnreadCount={refreshUnread} />
+                    version == null ? null : (
+                      <Suspense fallback={<Spin size="small" />}>
+                        <NotificationPopover
+                          key={`${version}:${career?.id ?? ''}`}
+                          gameVersion={version}
+                          careerId={career?.id}
+                          updateUnreadCount={refreshUnread}
+                        />
+                      </Suspense>
+                    )
                   }
                 >
                   <HeaderIconButton
@@ -185,8 +230,8 @@ export function AppHeader() {
                   if (await UserApis.doLogout()) window.location.assign('/');
                   else
                     Notification.error({
-                      title: 'Error',
-                      content: 'Failed to logout, please try again',
+                      title: locale.ErrorTitle,
+                      content: locale.LogoutFailed,
                     });
                 }}
               >
@@ -200,7 +245,7 @@ export function AppHeader() {
                 <Avatar color="light-blue">
                   {username.charAt(0).toUpperCase()}
                 </Avatar>
-                <strong>{username || 'Guest'}</strong>
+                <strong>{username || locale.Guest}</strong>
               </div>
               <Button
                 htmlType="button"
@@ -215,40 +260,18 @@ export function AppHeader() {
                 <IconSetting />
                 {locale.Settings}
               </Button>
-              <section
-                className="account-sheet-languages"
-                aria-label={locale.Language}
-              >
-                <h2>{locale.Language}</h2>
-                {languageOptions.map((option) => (
-                  <Button
-                    key={option.key}
-                    htmlType="button"
-                    className="account-sheet-language"
-                    theme="borderless"
-                    type="tertiary"
-                    aria-pressed={option.key === currentLanguage}
-                    onClick={() => {
-                      if (option.key === currentLanguage) return;
-                      localStorage.setItem(
-                        LANGUAGE_LOCAL_STORAGE_KEY,
-                        option.key,
-                      );
-                      window.location.reload();
-                    }}
-                  >
-                    <img
-                      className="account-language-flag"
-                      src={option.icon}
-                      alt=""
-                    />
-                    <span>{option.label}</span>
-                    {option.key === currentLanguage && (
-                      <IconTick size="small" />
-                    )}
-                  </Button>
-                ))}
-              </section>
+              <div className="account-sheet-career">
+                <GameVersionSwitcher version={version} />
+                {version ? (
+                  <CareerBar
+                    careers={careers}
+                    current={career}
+                    version={version}
+                    loadFailed={careerLoadFailed}
+                    onCreated={() => setAccountOpen(false)}
+                  />
+                ) : null}
+              </div>
             </div>
           </SideSheet>
           <nav className="app-navigation" aria-label="FC Career Top">
@@ -256,15 +279,19 @@ export function AppHeader() {
               <NavLink
                 key={item.path}
                 to={item.path}
+                aria-label={locale[item.label]}
+                onPointerEnter={item.path === '/players' ? preloadPlayerListPage : undefined}
+                onFocus={item.path === '/players' ? preloadPlayerListPage : undefined}
                 className={({ isActive }) =>
                   `app-navigation-link ${isActive || (item.path === '/career' && pathname === '/') || (item.path === '/players' && pathname.startsWith('/players')) ? 'active' : ''}`
                 }
               >
                 {item.icon}
-                <span>
+                <span className="app-navigation-label">
                   {locale[item.label]}
                   {item.path === '/players' ? ` (${playerCount})` : ''}
                 </span>
+                <span className="app-navigation-short-label">{locale[item.mobileLabel]}</span>
               </NavLink>
             ))}
           </nav>

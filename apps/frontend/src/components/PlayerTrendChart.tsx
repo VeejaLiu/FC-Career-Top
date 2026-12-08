@@ -81,7 +81,7 @@ export function PlayerTrendChart({
                   margin={{ left: -22, right: 14, top: 14, bottom: 4 }}
                   accessibilityLayer
                 >
-                  <CartesianGrid vertical={false} stroke="#e7ede9" />
+                  <CartesianGrid vertical={false} stroke="var(--app-chart-grid)" />
                   <XAxis
                     dataKey="time"
                     type="number"
@@ -123,12 +123,12 @@ export function PlayerTrendChart({
                   <Line
                     type="linear"
                     dataKey="potential"
-                    stroke="#8264b5"
+                    stroke="var(--app-chart-potential)"
                     strokeWidth={2}
                     strokeDasharray="5 4"
                     dot={
                       points.length < 12
-                        ? { r: 3, strokeWidth: 0, fill: '#8264b5' }
+                        ? { r: 3, strokeWidth: 0, fill: 'var(--app-chart-potential)' }
                         : false
                     }
                     activeDot={{ r: 5 }}
@@ -137,11 +137,11 @@ export function PlayerTrendChart({
                   <Line
                     type="linear"
                     dataKey="overallRating"
-                    stroke="#20824d"
+                    stroke="var(--app-accent)"
                     strokeWidth={2.5}
                     dot={
                       points.length < 12
-                        ? { r: 3, strokeWidth: 0, fill: '#20824d' }
+                        ? { r: 3, strokeWidth: 0, fill: 'var(--app-accent)' }
                         : false
                     }
                     activeDot={{ r: 5 }}

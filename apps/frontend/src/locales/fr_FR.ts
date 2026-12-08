@@ -1,5 +1,7 @@
 export default {
   LoginComponent: {
+    language: 'Langue',
+    videoPlayer: 'Lecteur vidéo YouTube',
     uploadKeyAsPassword:
       'Cela ressemble à une clé d’envoi. Utilisez votre mot de passe ou Google.',
     capsLockWarning: 'Verr. Maj est activé',
@@ -21,6 +23,12 @@ export default {
     registerPrompt: 'Pas encore de compte ? Inscrivez-vous',
   },
   RegisterComponent: {
+    successTitle: 'Compte créé',
+    errorTitle: 'Échec de l’inscription',
+    registerFailed: 'Impossible de créer votre compte. Réessayez.',
+    emailExists: 'Cette adresse est déjà associée à un compte. Connectez-vous pour continuer.',
+    accountExists: 'Cette adresse e-mail ou ce nom d’utilisateur est déjà utilisé.',
+    rateLimited: 'Trop de tentatives. Réessayez plus tard.',
     title: 'Commencez votre formidable aventure',
     text: 'Gratuit à vie',
     username: "Nom d'utilisateur",
@@ -52,12 +60,20 @@ export default {
       'Inscription réussie ! Vous serez redirigé vers la page de connexion dans 3 secondes',
   },
   WebsiteLogoComponent: {
+    errorTitle: 'Erreur',
+    switchError: 'Impossible de changer de version du jeu. Réessayez.',
     title: 'FCT',
     switchVersion: 'Changer de version du jeu',
     current: 'Actuel',
   },
   Navbar: {
-    CareerHub: 'Carrière',
+    MobileSaves: 'Carrières',
+    MobilePlayers: 'Joueurs',
+    MobileSetup: 'Connexion',
+    ErrorTitle: 'Erreur',
+    Guest: 'Invité',
+    LogoutFailed: 'Impossible de vous déconnecter. Réessayez.',
+    CareerHub: 'Gestion des sauvegardes',
     Language: 'Langue',
     MyAccount: 'Mon compte',
     PlayersList: 'Joueurs',
@@ -73,22 +89,31 @@ export default {
     Logout: 'Déconnexion',
   },
   AsyncState: {
+    loading: 'Chargement…',
     error:
       'Impossible de charger les données. Vérifiez votre connexion et réessayez.',
     retry: 'Réessayer',
   },
   NoDataComponent: {
+    message: 'Aucune donnée pour le moment. Consultez le {guide} pour commencer.',
     prefix: 'Rien à afficher pour le moment. Visitez notre page',
     getStartedPage: 'Commencer',
     suffix: 'pour débuter votre aventure.',
   },
   PlayerTrendsPage: {
+    search: 'Rechercher par nom ou identifiant',
+    searchPlaceholder: 'Nom ou identifiant',
+    position: 'Filtrer par poste',
+    all: 'Tous',
+    compact: { FOR: 'ATT', MID: 'MIL', DEF: 'DÉF', GK: 'GB' },
+    empty: 'Aucun joueur ne correspond aux filtres.',
     FOR: 'Attaquants',
     MID: 'Milieux',
     DEF: 'Défenseurs',
     GK: 'Gardiens',
   },
   PlayerListTable: {
+    sort: 'Trier les joueurs',
     name: 'Nom',
     age: 'Âge',
     position: 'Pos',
@@ -175,9 +200,6 @@ export default {
       MOTM: 'Joueur du match',
       SeasonNote:
         'Les statistiques proviennent de l’API de saison de Live Editor. Certains champs ou compétitions peuvent être incomplets ; aucune valeur n’est estimée.',
-      AllCapturedData: 'Toutes les données enregistrées',
-      RawNote:
-        'Les champs nouveaux ou inconnus sont conservés avec leurs identifiants du jeu. Les indicateurs précisent les sources disponibles.',
       GameCode: 'ID du jeu',
       Lean: 'Mince',
       Normal: 'Normale',
@@ -252,6 +274,10 @@ export default {
   },
 
   SettingsPage: {
+    Appearance: 'Apparence',
+    AppearanceSystem: 'Suivre le système',
+    AppearanceLight: 'Clair',
+    AppearanceDark: 'Sombre',
     ShowKey: 'Afficher la clé',
     HideKey: 'Masquer la clé',
     SettingsDescription:
@@ -263,6 +289,7 @@ export default {
     GoogleConnectedDescription:
       'Google est associé. Vous pouvez vous connecter avec Google.',
     GoogleConnectDescription: 'Associez Google pour vous connecter facilement.',
+    LoginMethods: 'Modes de connexion',
     PasswordLogin: 'Connexion par mot de passe',
     PasswordDescription:
       'Connectez-vous avec votre e-mail et votre mot de passe.',

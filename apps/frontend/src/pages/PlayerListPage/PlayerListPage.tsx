@@ -2,7 +2,6 @@ import { SquadNavigation } from '../../components/layout/SquadNavigation';
 import * as React from 'react';
 import {
   Button,
-  Input,
   LocaleConsumer,
   Popover,
   Select,
@@ -18,17 +17,19 @@ import {
 } from '../../common/player-helper.ts';
 import {
   LoadErrorComponent,
-  LoadingComponent,
+  PlayerLoadingComponent,
   NoDataComponent,
 } from '../../components/Other.tsx';
-import { IconActivity, IconSearch } from '@douyinfe/semi-icons';
+import { IconActivity, IconSortStroked } from '@douyinfe/semi-icons';
 import { PlayerAvatar } from '../../components/PlayerAvatar';
 import { MobilePlayerCard } from './MobilePlayerCard';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { comparePlayerPosition } from '../../common/player-sort';
 import './PlayerListPage.css';
-import { useAsyncResource } from '../../hooks/useAsyncResource';
+import { usePlayerResource } from '../../hooks/usePlayerResource';
 import { StarIcon } from '../../common/icons.tsx';
+import { PlayerFilterBar, PlayerFilterEmpty } from '../../components/PlayerFilterBar';
+import { filterPlayers, type PlayerPosition } from '../../common/player-filters';
 
 const PlayerListColumn = (localeData: any) => [
   {
@@ -44,7 +45,7 @@ const PlayerListColumn = (localeData: any) => [
             className="player-name-link"
             to={`/players-detail?id=${record.playerID}`}
           >
-            <div className="text-gray-700  font-bold">{record.playerName}</div>
+            <div className="text-gray-700">{record.playerName}</div>
             <div className={'text-gray-400 text-sm font-mono'}>
               ID: {record.playerID}
             </div>
@@ -59,7 +60,7 @@ const PlayerListColumn = (localeData: any) => [
     width: '128px',
     sorter: (a: PlayerOverall, b: PlayerOverall) => a.age - b.age,
     render: (text: string, record: PlayerOverall, index: number) => {
-      return <span className="font-bold text-lg font-mono">{record.age}</span>;
+      return <span className="tabular-nums">{record.age}</span>;
     },
   },
   {
@@ -72,7 +73,7 @@ const PlayerListColumn = (localeData: any) => [
       const color = getColorByPositionType(record.positionType);
       return (
         <div className="h-full w-full">
-          <div style={{ color }} className="text-2xl">
+          <div style={{ color }}>
             {record.position1}
           </div>
           <div>
@@ -106,11 +107,11 @@ const PlayerListColumn = (localeData: any) => [
             title={localeData.SkillMovesTooltip}
           >
             <span
-              className={`font-bold w-3 text-xl text-right text-yellow-400`}
+              className={`w-3 text-right tabular-nums`}
             >
               {skillMoves}
             </span>
-            <StarIcon classname={'text-yellow-400 h-6'} />
+            <StarIcon classname={'app-rating-star h-6'} />
             <span className={'text-gray-400 text-sm ml-1'}>
               {localeData.SkillMoves}
             </span>
@@ -120,11 +121,11 @@ const PlayerListColumn = (localeData: any) => [
             title={localeData.WeakFootTooltip}
           >
             <span
-              className={`font-bold w-3 text-xl text-right text-yellow-400`}
+              className={`w-3 text-right tabular-nums`}
             >
               {weakFoot}
             </span>
-            <StarIcon classname="text-yellow-400 h-6" />
+            <StarIcon classname="app-rating-star h-6" />
             <span className={'text-gray-400 text-sm ml-1'}>
               {localeData.WeakFoot}
             </span>
@@ -145,7 +146,7 @@ const PlayerListColumn = (localeData: any) => [
             style={{
               color: getColorByOverallRating(record.overallRating),
             }}
-            className={'font-mono text-4xl font-bold w-[50px]'}
+            className={'font-medium tabular-nums'}
           >
             {record.overallRating}
           </span>
@@ -213,7 +214,7 @@ const PlayerListColumn = (localeData: any) => [
                   ? getColorByOverallRating(record.potential)
                   : 'darkgray',
             }}
-            className={'font-mono text-4xl font-bold w-[50px]'}
+            className={'font-medium tabular-nums'}
           >
             {record.potential}
           </span>
@@ -261,7 +262,7 @@ const PlayerListColumn = (localeData: any) => [
             <span
               style={{
                 marginLeft: '15px',
-                color: '#f6ca47',
+                color: 'var(--app-position-defence)',
               }}
             >
               <IconActivity size={'extra-large'} />
@@ -286,20 +287,16 @@ function PlayerListPage(): React.ReactElement {
     loading: isLoading,
     error,
     reload,
-  } = useAsyncResource(PlayerApis.getPlayerList);
+  } = usePlayerResource('players', PlayerApis.getPlayerList);
   const data = React.useMemo(() => players || [], [players]);
   const [searchValue, setSearchValue] = React.useState('');
+  const [position, setPosition] = React.useState<PlayerPosition>('all');
   const [sortField, setSortField] = React.useState<SortField>('position');
   const isCompact = useMediaQuery('(max-width: 1023px)');
 
   const filteredData = React.useMemo(
     () =>
-      data
-        .filter((player) =>
-          player.playerName
-            .toLowerCase()
-            .includes(searchValue.toLowerCase().trim()),
-        )
+      filterPlayers(data, searchValue, position)
         .sort((a, b) => {
           if (sortField === 'position') return comparePlayerPosition(a, b);
           if (sortField === 'playerName')
@@ -307,13 +304,13 @@ function PlayerListPage(): React.ReactElement {
           if (sortField === 'age') return a.age - b.age;
           return b[sortField] - a[sortField] || comparePlayerPosition(a, b);
         }),
-    [data, searchValue, sortField],
+    [data, position, searchValue, sortField],
   );
 
   return error ? (
     <LoadErrorComponent onRetry={reload} />
   ) : isLoading ? (
-    <LoadingComponent />
+    <PlayerLoadingComponent />
   ) : data.length === 0 ? (
     <NoDataComponent />
   ) : (
@@ -321,18 +318,16 @@ function PlayerListPage(): React.ReactElement {
       {(locale: any) => (
         <section className="page-container player-list-page">
           <SquadNavigation />
-          <div className="player-list-toolbar">
-            <Input
-              aria-label={locale.name}
-              prefix={<IconSearch />}
-              placeholder={locale.name}
-              value={searchValue}
-              onChange={setSearchValue}
-              showClear
-            />
-            {isCompact && (
+          <PlayerFilterBar
+            search={searchValue}
+            position={position}
+            onSearch={setSearchValue}
+            onPosition={setPosition}
+            sort={isCompact && (
               <Select
-                aria-label={locale.position}
+                className="player-list-sort"
+                aria-label={locale.sort}
+                prefix={<IconSortStroked />}
                 value={sortField}
                 onChange={(value) => setSortField(value as SortField)}
                 optionList={[
@@ -344,8 +339,10 @@ function PlayerListPage(): React.ReactElement {
                 ]}
               />
             )}
-          </div>
-          {isCompact ? (
+          />
+          {filteredData.length === 0 ? (
+            <PlayerFilterEmpty />
+          ) : isCompact ? (
             <div className="player-mobile-list">
               {filteredData.map((player) => (
                 <MobilePlayerCard
@@ -354,21 +351,16 @@ function PlayerListPage(): React.ReactElement {
                   locale={locale}
                 />
               ))}
-              {filteredData.length === 0 && (
-                <p className="player-search-empty" role="status">
-                  0 / {data.length}
-                </p>
-              )}
             </div>
           ) : (
             <Table
-              sticky={{ top: 0 }}
+              sticky={{ top: 67 }}
               columns={PlayerListColumn(locale)}
               dataSource={filteredData}
               rowKey="playerID"
               pagination={false}
               size="small"
-              scroll={{ x: 980 }}
+              scroll={{ x: 960 }}
             />
           )}
         </section>

@@ -3,7 +3,7 @@ import { Button, LocaleConsumer, Select } from '@douyinfe/semi-ui';
 import { IconRefresh } from '@douyinfe/semi-icons';
 import { PlayerApis } from '../../service/PlayerApis';
 import { comparePlayerPosition } from '../../common/player-sort';
-import { useAsyncResource } from '../../hooks/useAsyncResource';
+import { usePlayerResource } from '../../hooks/usePlayerResource';
 
 interface Props {
   playerID: number;
@@ -18,8 +18,9 @@ export default function PlayerPickerComponent({
     data: players,
     loading,
     error,
+    refreshing,
     reload,
-  } = useAsyncResource(PlayerApis.getPlayerList);
+  } = usePlayerResource('players', PlayerApis.getPlayerList);
   const sortedPlayers = useMemo(
     () => [...(players || [])].sort(comparePlayerPosition),
     [players],
@@ -51,7 +52,7 @@ export default function PlayerPickerComponent({
                 icon={<IconRefresh />}
                 aria-label={settings.Refresh}
                 theme={error ? 'solid' : 'borderless'}
-                loading={loading}
+                loading={loading || refreshing}
                 onClick={reload}
               />
             )}

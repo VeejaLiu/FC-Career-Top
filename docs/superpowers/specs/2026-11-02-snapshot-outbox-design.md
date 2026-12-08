@@ -1,0 +1,19 @@
+# Persistent snapshot outbox
+
+User-directed revision of the approved retry work: keep failed snapshots locally and send them with the next normal upload, minimizing blocking and avoiding extra scheduled attempts. This supersedes the 15/45/120-second upload retry design. Continue implementation under the user's existing instruction to start; no production deployment is requested.
+
+## Decisions
+
+- Enqueue each collected full snapshot before sending. Persist locally across game/script restarts; partition by API/account credential/game/career using an opaque fingerprint, never store the upload secret in the cache. Use existing LOCALAPPDATA (TEMP/TMP fallback) without launching a directory-creation process.
+- Use two generation-numbered cache slots. Write and close the older slot first; a truncated write must leave the other generation recoverable. Keep at most 256 snapshots / 16 MB. Never evict unacknowledged data silently; stop adding when full and preserve the backlog.
+- At initial connection, save-load completion and normal weekly upload only, send one request with up to four oldest unblocked snapshots and an aggregate body under the existing 1 MB limit. No extra calls on unrelated game events, no sleeps, and a 2-second upload cap. Retry-After postpones eligible future normal uploads. Transient failures retain data silently, with no additional diagnostic request.
+- Give each snapshot a stable opaque ID. The server records a SHA-256 payload digest and receipt in the same D1 transaction as snapshot/history/notifications. Replaying a committed ID acknowledges it without rewriting players/history, incrementing counts or emitting player-change notifications, even after newer snapshots have arrived. It refreshes last-attempt metadata and clears stale sync errors. An ID with different content is rejected.
+- The existing bulk endpoint keeps accepting legacy player arrays and additionally accepts a snapshot envelope. Return per-snapshot results. Commit in ascending game-date order; stop after a temporary failure so later dates cannot strand an earlier snapshot. Permanent item failures remain locally quarantined (excluded from future sends) and do not prevent valid later entries from being processed.
+- Remove only explicitly acknowledged IDs. Partial/malformed/lost responses retain all unacknowledged entries. Save loading cancels in-flight bookkeeping but preserves the durable queue for that same career; account/career/API partitions never mix.
+- Server-side old-date protection and legacy upload behavior remain. Original game dates are retained. Existing player-change notifications are emitted for new accepted snapshots, never for an acknowledged replay.
+
+Native HTTP is still synchronous: 2 seconds is a network timeout bound, not a guarantee about total callback/collection/disk duration. Legacy curl retains its existing process/window behavior. Local cache is plain squad data, not credentials; cache permission/disk-full failures fall back to the current in-memory queue for that session and are not represented as durable success. Windows game-device verification is required before claiming invisible/no-stall operation.
+
+## Acceptance
+
+Actual Lua template simulation: queue-before-send, no timed retries, one request per normal trigger, 2-second timeout, exact multi-date batches, restart recovery, lost/partial acknowledgments, per-career isolation, save-load cancellation, permanent quarantine, queue limits, corrupt newest slot, write/close failures, no credentials on disk, curl cleanup and Retry-After. Local Worker/D1 integration: multi-date history, per-item receipts, replay after newer data, digest mismatch, isolation, permanent/temporary errors, unchanged legacy protection. Run frontend suites/build and backend checks; independently review the diff. Preserve concurrent player-photo work.

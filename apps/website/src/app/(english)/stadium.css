@@ -1,0 +1,1273 @@
+.marketing-shell {
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #f4faf6;
+  color-scheme: dark;
+}
+
+.marketing-shell {
+  position: relative;
+  overflow-x: clip;
+  background-color: #050807;
+}
+
+/* NIGHT-MATCH STADIUM FLOODLIGHTS & TACTICAL PITCH GRID */
+.marketing-shell .hero-backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 760px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 58%,
+    transparent 100%
+  );
+}
+
+.marketing-shell .stadium-beam {
+  position: absolute;
+  top: -180px;
+  width: 720px;
+  height: 720px;
+  border-radius: 999px;
+  filter: blur(70px);
+}
+
+.marketing-shell .stadium-beam-left {
+  left: -120px;
+  background: radial-gradient(
+    circle,
+    rgba(45, 248, 121, 0.17) 0%,
+    rgba(16, 185, 129, 0.05) 48%,
+    transparent 74%
+  );
+}
+
+.marketing-shell .stadium-beam-right {
+  right: -80px;
+  top: -100px;
+  width: 820px;
+  height: 760px;
+  background: radial-gradient(
+    circle,
+    rgba(45, 248, 121, 0.22) 0%,
+    rgba(246, 196, 83, 0.06) 45%,
+    transparent 72%
+  );
+}
+
+.marketing-shell .stadium-grid-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(120, 255, 170, 0.13) 1px,
+    transparent 1px
+  );
+  background-size: 28px 28px;
+  mask-image: radial-gradient(
+    ellipse 75% 65% at 50% 25%,
+    rgba(0, 0, 0, 0.85) 0%,
+    transparent 85%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 75% 65% at 50% 25%,
+    rgba(0, 0, 0, 0.85) 0%,
+    transparent 85%
+  );
+}
+
+.marketing-shell .hero-pitch-svg {
+  position: relative;
+  width: 100%;
+  max-width: 1340px;
+  height: 600px;
+  margin: 0 auto;
+  display: block;
+  color: rgba(45, 248, 121, 0.085);
+}
+
+.marketing-shell .marketing-page {
+  position: relative;
+  z-index: 1;
+  color: #f3faf5;
+}
+
+.marketing-shell .marketing-eyebrow {
+  font-family: var(--font-mono);
+  color: #2df879;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+  text-shadow: 0 0 16px rgba(45, 248, 121, 0.35);
+}
+
+/* HERO */
+.marketing-shell .marketing-hero {
+  display: grid;
+  grid-template-columns: 1.02fr 1.18fr;
+  align-items: center;
+  gap: 44px;
+  padding: 52px 0 60px;
+}
+
+.marketing-shell .hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(12, 28, 19, 0.82);
+  border: 1px solid rgba(45, 248, 121, 0.32);
+  box-shadow:
+    0 0 24px rgba(45, 248, 121, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #7affab;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  margin-bottom: 22px;
+}
+
+.marketing-shell .hero-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #2df879;
+  box-shadow: 0 0 10px 2px rgba(45, 248, 121, 0.8);
+}
+
+.marketing-shell .marketing-hero h1 {
+  font-size: clamp(31px, 3.45vw, 43px);
+  font-weight: 780;
+  line-height: 1.12;
+  letter-spacing: -0.036em;
+  margin: 0;
+  color: #ffffff;
+}
+
+.marketing-shell .marketing-hero h1 span {
+  background: linear-gradient(95deg, #47ff8b 0%, #20e36b 48%, #c7ffdc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 26px rgba(45, 248, 121, 0.25));
+}
+
+.marketing-shell .marketing-lead {
+  font-size: 16px;
+  line-height: 1.72;
+  color: #9cb4a6;
+  margin: 22px 0 30px;
+  max-width: 490px;
+}
+
+.marketing-shell .marketing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.marketing-shell .marketing-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 650;
+  background: rgba(15, 25, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 11px;
+  color: #eef7f1;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.marketing-shell .marketing-button:hover {
+  background: rgba(25, 42, 33, 0.92);
+  border-color: rgba(45, 248, 121, 0.42);
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 8px 24px -6px rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(45, 248, 121, 0.16);
+}
+
+.marketing-shell .marketing-primary {
+  background: linear-gradient(135deg, #3eff88 0%, #16d660 100%);
+  border-color: #6effa3;
+  color: #03150a;
+  font-weight: 740;
+  box-shadow:
+    0 0 28px rgba(45, 248, 121, 0.34),
+    0 8px 20px -6px rgba(22, 214, 96, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.marketing-shell .marketing-primary:hover {
+  background: linear-gradient(135deg, #57ff97 0%, #1ee26a 100%);
+  border-color: #8fffb8;
+  color: #021208;
+  box-shadow:
+    0 0 38px rgba(45, 248, 121, 0.55),
+    0 10px 26px -6px rgba(22, 214, 96, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.marketing-shell .hero-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.marketing-shell .meta-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 550;
+  color: #8ea798;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.marketing-shell .meta-chip-gold {
+  color: #f6c453;
+  background: rgba(246, 196, 83, 0.08);
+  border-color: rgba(246, 196, 83, 0.26);
+}
+
+/* HERO OBSIDIAN HUD MONITOR STAGE */
+.marketing-shell .hero-stage-wrapper {
+  margin: 0;
+  min-width: 0;
+}
+
+.marketing-shell .hero-stage {
+  position: relative;
+  padding: 14px;
+  border-radius: 20px;
+  background: linear-gradient(
+    160deg,
+    rgba(20, 36, 27, 0.92) 0%,
+    rgba(8, 14, 11, 0.96) 100%
+  );
+  border: 1px solid rgba(45, 248, 121, 0.28);
+  box-shadow:
+    0 30px 70px -15px rgba(0, 0, 0, 0.85),
+    0 0 60px -18px rgba(45, 248, 121, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.marketing-shell .hero-stage::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #3aff86 50%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px #2df879;
+}
+
+.marketing-shell .hero-stage-glow {
+  position: absolute;
+  inset: -24px;
+  z-index: -1;
+  border-radius: 32px;
+  background: radial-gradient(
+    circle at 55% 45%,
+    rgba(45, 248, 121, 0.22) 0%,
+    transparent 68%
+  );
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+.marketing-shell .hero-sync-chip {
+  position: absolute;
+  top: -13px;
+  right: 18px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #07120c;
+  border: 1px solid rgba(45, 248, 121, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5eff9a;
+}
+
+.marketing-shell .sync-chip-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #2df879;
+  box-shadow: 0 0 8px #2df879;
+}
+
+.marketing-shell .stage-window {
+  border-radius: 13px;
+  overflow: hidden;
+  background: #0b130f;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.marketing-shell .stage-window-bar {
+  height: 36px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, #111d17 0%, #0b1410 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.marketing-shell .stage-window-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.marketing-shell .stage-window-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.marketing-shell .stage-window-dots span:first-child {
+  background: rgba(45, 248, 121, 0.55);
+}
+
+.marketing-shell .stage-window-title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #7d9888;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.marketing-shell .stage-window-status {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #2df879;
+  background: rgba(45, 248, 121, 0.12);
+  border: 1px solid rgba(45, 248, 121, 0.3);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.marketing-shell .stage-media-wrap {
+  position: relative;
+  background: #0d1511;
+}
+
+.marketing-shell .stage-media-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(0.94) contrast(1.03);
+}
+
+/* FLOATING EA FC WONDERKID SCOUT CARD */
+.marketing-shell .hero-stat-callout {
+  position: absolute;
+  left: -18px;
+  bottom: -16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 16px;
+  border-radius: 15px;
+  background: linear-gradient(
+    145deg,
+    rgba(11, 22, 16, 0.96) 0%,
+    rgba(6, 11, 8, 0.98) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(246, 196, 83, 0.42);
+  box-shadow:
+    0 22px 44px -8px rgba(0, 0, 0, 0.85),
+    0 0 26px rgba(45, 248, 121, 0.18);
+}
+
+.marketing-shell .callout-crest {
+  width: 46px;
+  height: 52px;
+  border-radius: 10px 10px 14px 14px;
+  background: linear-gradient(160deg, #f6c453 0%, #b88318 100%);
+  color: #0b120e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 16px rgba(246, 196, 83, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+
+.marketing-shell .crest-ovr {
+  font-size: 16px;
+  font-weight: 850;
+}
+
+.marketing-shell .crest-pos {
+  font-size: 9.5px;
+  font-weight: 800;
+  margin-top: 2px;
+  letter-spacing: 0.06em;
+}
+
+.marketing-shell .callout-info {
+  min-width: 185px;
+}
+
+.marketing-shell .callout-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.marketing-shell .callout-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+}
+
+.marketing-shell .callout-wonderkid {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 750;
+  color: #f6c453;
+  background: rgba(246, 196, 83, 0.14);
+  border: 1px solid rgba(246, 196, 83, 0.35);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.marketing-shell .callout-ratings {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: #cde0d4;
+}
+
+.marketing-shell .callout-delta {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 11px;
+  color: #03170b;
+  background: #2df879;
+  box-shadow: 0 0 12px rgba(45, 248, 121, 0.55);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+
+.marketing-shell .callout-sub {
+  font-size: 9.5px;
+  color: #799484;
+  letter-spacing: 0.04em;
+}
+
+.marketing-shell .callout-bar {
+  margin-top: 7px;
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.marketing-shell .callout-bar-fill {
+  width: 76%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2df879 0%, #f6c453 100%);
+  box-shadow: 0 0 10px rgba(45, 248, 121, 0.7);
+}
+
+.marketing-shell .marketing-page figcaption {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #6a8475;
+  margin: 18px 0 0;
+  text-align: center;
+}
+
+/* TACTICAL BENTO HIGHLIGHTS */
+.marketing-shell .marketing-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 18px 0 88px;
+}
+
+.marketing-shell .highlight-card {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 28, 21, 0.82) 0%,
+    rgba(8, 14, 11, 0.92) 100%
+  );
+  border: 1px solid rgba(45, 248, 121, 0.16);
+  box-shadow:
+    0 16px 36px -14px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.marketing-shell .highlight-card:hover {
+  border-color: rgba(45, 248, 121, 0.4);
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 40px -14px rgba(0, 0, 0, 0.8),
+    0 0 28px -8px rgba(45, 248, 121, 0.2);
+}
+
+.marketing-shell .highlight-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.marketing-shell .highlight-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: rgba(45, 248, 121, 0.1);
+  border: 1px solid rgba(45, 248, 121, 0.3);
+  color: #2df879;
+  box-shadow: 0 0 18px rgba(45, 248, 121, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marketing-shell .highlight-code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  color: #547060;
+}
+
+.marketing-shell .highlight-card strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.marketing-shell .highlight-card span {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #8fa899;
+}
+
+/* FEATURES */
+.marketing-shell .marketing-section-title {
+  max-width: 640px;
+  margin: 0 0 56px;
+}
+
+.marketing-shell .marketing-page h2 {
+  font-size: clamp(27px, 3.2vw, 36px);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
+  margin: 0;
+  color: #ffffff;
+}
+
+.marketing-shell .marketing-section-sub {
+  margin: 14px 0 0;
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: #90a899;
+}
+
+.marketing-shell .feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 76px;
+}
+
+.marketing-shell .marketing-feature {
+  display: grid;
+  grid-template-columns: 1fr 1.44fr;
+  gap: 46px;
+  align-items: center;
+}
+
+.marketing-shell .marketing-feature-reverse {
+  grid-template-columns: 1.44fr 1fr;
+}
+
+.marketing-shell .marketing-feature-reverse .feature-copy {
+  order: 2;
+}
+
+.marketing-shell .marketing-feature-reverse .feature-stage {
+  order: 1;
+}
+
+.marketing-shell .feature-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #39ff84;
+  background: rgba(45, 248, 121, 0.1);
+  border: 1px solid rgba(45, 248, 121, 0.28);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.marketing-shell .feature-copy h3 {
+  font-size: 25px;
+  font-weight: 730;
+  line-height: 1.26;
+  letter-spacing: -0.022em;
+  margin: 0 0 14px;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.marketing-shell .feature-copy p {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #93ab9c;
+  margin: 0;
+}
+
+.marketing-shell .feature-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.marketing-shell .feature-bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-weight: 540;
+  color: #d6e7dc;
+}
+
+.marketing-shell .bullet-check {
+  flex: none;
+  margin-top: 1px;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  background: rgba(45, 248, 121, 0.14);
+  border: 1px solid rgba(45, 248, 121, 0.35);
+  color: #2df879;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marketing-shell .feature-stage {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+}
+
+.marketing-shell .feature-stage::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  z-index: -1;
+  border-radius: 28px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(45, 248, 121, 0.14) 0%,
+    transparent 70%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.marketing-shell .feature-stage-canvas {
+  padding: 12px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #111e17 0%, #09100c 100%);
+  border: 1px solid rgba(45, 248, 121, 0.22);
+  box-shadow:
+    0 24px 52px -16px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.marketing-shell .feature-stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #7e9a89;
+}
+
+.marketing-shell .bar-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #2df879;
+  box-shadow: 0 0 8px #2df879;
+}
+
+.marketing-shell .feature-stage-canvas .stage-media-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* CYBER-STADIUM COMMAND DECK SETUP */
+.marketing-shell .marketing-setup {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      65% 80% at 88% 12%,
+      rgba(45, 248, 121, 0.14) 0%,
+      transparent 70%
+    ),
+    linear-gradient(145deg, #0b1711 0%, #070d0a 100%);
+  padding: 48px 42px;
+  border-radius: 22px;
+  margin: 96px 0;
+  border: 1px solid rgba(45, 248, 121, 0.26);
+  box-shadow:
+    0 30px 64px -20px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.marketing-shell .setup-laser-line {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #2df879 50%,
+    transparent 100%
+  );
+  box-shadow: 0 0 20px #2df879;
+}
+
+.marketing-shell .setup-pitch-motif {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 360px;
+  height: 360px;
+  color: rgba(45, 248, 121, 0.1);
+  pointer-events: none;
+}
+
+.marketing-shell .setup-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.marketing-shell .setup-lead {
+  margin: 12px 0 0;
+  max-width: 580px;
+  font-size: 15px;
+  line-height: 1.72;
+  color: #93ac9d;
+}
+
+.marketing-shell .setup-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.marketing-shell .version-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(45, 248, 121, 0.09);
+  border: 1px solid rgba(45, 248, 121, 0.32);
+  color: #5eff9c;
+  box-shadow: 0 0 14px rgba(45, 248, 121, 0.12);
+}
+
+.marketing-shell .setup-steps {
+  position: relative;
+  list-style: none;
+  padding: 0;
+  margin: 34px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.marketing-shell .setup-steps li {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  border-radius: 16px;
+  background: rgba(14, 26, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.marketing-shell .step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.marketing-shell .step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: #03150a;
+  background: #2df879;
+  box-shadow: 0 0 14px rgba(45, 248, 121, 0.5);
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.marketing-shell .step-watermark {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(45, 248, 121, 0.09);
+  user-select: none;
+}
+
+.marketing-shell .setup-steps li strong {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.marketing-shell .setup-steps li p {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #91aa9b;
+  margin: 8px 0 0;
+}
+
+.marketing-shell .setup-footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.marketing-shell .setup-note {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #7b9686;
+}
+
+/* MOBILE SHOWCASE */
+.marketing-shell .marketing-access {
+  display: grid;
+  grid-template-columns: 1.22fr 0.88fr;
+  gap: 56px;
+  align-items: center;
+  margin: 0 0 96px;
+}
+
+.marketing-shell .access-copy p {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #93ab9c;
+  margin: 16px 0 0;
+}
+
+.marketing-shell .language-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.marketing-shell .language-pill {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #cde2d4;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(45, 248, 121, 0.22);
+  padding: 5px 13px;
+  border-radius: 999px;
+}
+
+.marketing-shell .mobile-showcase {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.marketing-shell .mobile-aura-emerald {
+  position: absolute;
+  top: 46%;
+  left: 46%;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(45, 248, 121, 0.24) 0%,
+    transparent 70%
+  );
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+.marketing-shell .mobile-aura-gold {
+  position: absolute;
+  top: 62%;
+  left: 60%;
+  width: 220px;
+  height: 220px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(246, 196, 83, 0.16) 0%,
+    transparent 72%
+  );
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+.marketing-shell .phone-frame {
+  position: relative;
+  width: 280px;
+  padding: 11px;
+  border-radius: 38px;
+  background: linear-gradient(160deg, #1b2d23 0%, #09100c 100%);
+  border: 1px solid rgba(45, 248, 121, 0.35);
+  box-shadow:
+    0 30px 64px -12px rgba(0, 0, 0, 0.9),
+    0 0 40px -12px rgba(45, 248, 121, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+.marketing-shell .phone-notch {
+  width: 76px;
+  height: 16px;
+  background: #060b08;
+  border-radius: 0 0 10px 10px;
+  margin: 0 auto 7px;
+}
+
+.marketing-shell .phone-screen {
+  border-radius: 26px;
+  overflow: hidden;
+  background: #0d1511;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.marketing-shell .phone-screen img {
+  display: block;
+  width: 100%;
+  height: 492px;
+  object-fit: cover;
+  object-position: top;
+  filter: brightness(0.94) contrast(1.03);
+}
+
+/* FAQ */
+.marketing-shell .marketing-faq {
+  margin: 0 auto 92px;
+  max-width: 820px;
+}
+
+.marketing-shell .faq-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.marketing-shell .faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.marketing-shell .faq-item {
+  border-radius: 14px;
+  background: rgba(13, 22, 17, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0 22px;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.marketing-shell .faq-item:hover {
+  border-color: rgba(45, 248, 121, 0.26);
+}
+
+.marketing-shell .faq-item[open] {
+  background: rgba(15, 28, 21, 0.94);
+  border-color: rgba(45, 248, 121, 0.38);
+  box-shadow: 0 0 28px -10px rgba(45, 248, 121, 0.22);
+}
+
+.marketing-shell .faq-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  font-size: 15px;
+  font-weight: 640;
+  color: #eef7f1;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.marketing-shell .faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.marketing-shell .faq-item summary:hover {
+  color: #4aff8d;
+}
+
+.marketing-shell .faq-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #9ab5a5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.marketing-shell .faq-item[open] .faq-icon {
+  transform: rotate(45deg);
+  background: rgba(45, 248, 121, 0.16);
+  border-color: rgba(45, 248, 121, 0.4);
+  color: #2df879;
+}
+
+.marketing-shell .faq-item p {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: #94ac9d;
+  margin: 0 0 18px;
+  padding-right: 36px;
+}
+
+/* FINAL STADIUM TUNNEL CTA */
+.marketing-shell .marketing-final {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 56px 28px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #0b1610 0%, #07110c 100%);
+  border: 1px solid rgba(45, 248, 121, 0.3);
+  box-shadow:
+    0 28px 60px -18px rgba(0, 0, 0, 0.9),
+    0 0 48px -18px rgba(45, 248, 121, 0.22);
+}
+
+.marketing-shell .final-spotlight {
+  position: absolute;
+  left: 50%;
+  bottom: -140px;
+  width: 680px;
+  height: 320px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(45, 248, 121, 0.24) 0%,
+    transparent 70%
+  );
+  filter: blur(30px);
+  pointer-events: none;
+}
+
+.marketing-shell .final-badge {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  color: #f6c453;
+  background: rgba(246, 196, 83, 0.1);
+  border: 1px solid rgba(246, 196, 83, 0.35);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+.marketing-shell .marketing-final h2,
+.marketing-shell .marketing-final .marketing-actions {
+  position: relative;
+}
+
+.marketing-shell .marketing-final p {
+  position: relative;
+  color: #95ad9f;
+  font-size: 15.5px;
+  margin: 14px auto 28px;
+  max-width: 560px;
+  text-wrap: balance;
+}
+
+.marketing-shell .marketing-final .marketing-actions {
+  justify-content: center;
+}
+
+.marketing-shell .marketing-disclaimer {
+  text-align: center;
+  color: #5f7568;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 30px auto 0;
+  max-width: 680px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .marketing-shell .marketing-hero,
+  .marketing-shell .marketing-feature,
+  .marketing-shell .marketing-feature-reverse,
+  .marketing-shell .marketing-access {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .marketing-shell .marketing-hero {
+    padding: 32px 0 44px;
+  }
+
+  .marketing-shell .marketing-feature-reverse .feature-copy,
+  .marketing-shell .marketing-feature-reverse .feature-stage {
+    order: initial;
+  }
+
+  .marketing-shell .marketing-highlights {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 60px;
+  }
+
+  .marketing-shell .setup-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .marketing-shell .marketing-setup {
+    padding: 32px 22px;
+    margin: 68px 0;
+  }
+
+  .marketing-shell .hero-stat-callout {
+    position: static;
+    margin-top: 14px;
+  }
+
+  .marketing-shell .hero-sync-chip {
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-shell .marketing-button,
+  .marketing-shell .highlight-card,
+  .marketing-shell .faq-item,
+  .marketing-shell .faq-icon,
+  .marketing-shell .site-brand-mark,
+  .marketing-shell .go-to-app-button {
+    transition: none;
+  }
+}

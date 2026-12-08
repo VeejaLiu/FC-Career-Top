@@ -1,0 +1,172 @@
+/* Search is the primary control. Position buttons refine the same results. */
+.player-filter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-bottom: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--semi-color-border);
+  background: var(--app-page-bg);
+}
+.player-filter-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 320px;
+  min-width: 0;
+  max-width: 100%;
+}
+.player-filter-search {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+}
+.player-position-filters {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  flex-wrap: wrap;
+  padding: 3px;
+}
+.player-position-short {
+  display: none;
+}
+.player-position-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--semi-color-text-1);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.player-position-icon {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.player-position-icon::before {
+  position: absolute;
+  inset: 1px;
+  background: currentColor;
+  content: '';
+}
+.player-position-icon[data-position='all']::before {
+  inset: 3px auto auto 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  box-shadow: 7px 0, 0 7px, 7px 7px;
+}
+.player-position-icon[data-position='FOR']::before {
+  clip-path: polygon(4% 11%, 37% 11%, 43% 48%, 64% 66%, 84% 68%, 89% 82%, 85% 94%, 9% 94%, 0 81%);
+}
+.player-position-icon[data-position='FOR']::after {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+.player-position-icon[data-position='MID']::before,
+.player-position-icon[data-position='MID']::after {
+  position: absolute;
+  inset: 2px 1px auto;
+  height: 7px;
+  background: currentColor;
+  clip-path: polygon(0 27%, 64% 27%, 64% 0, 100% 50%, 64% 100%, 64% 73%, 0 73%);
+  content: '';
+}
+.player-position-icon[data-position='MID']::after {
+  top: 10px;
+  transform: scaleX(-1);
+}
+.player-position-icon[data-position='DEF']::before {
+  clip-path: polygon(50% 0, 94% 16%, 89% 62%, 74% 82%, 50% 100%, 26% 82%, 11% 62%, 6% 16%);
+}
+.player-position-icon[data-position='GK']::before {
+  clip-path: polygon(28% 92%, 28% 78%, 7% 56%, 3% 43%, 9% 36%, 16% 37%, 28% 51%, 25% 15%, 30% 7%, 37% 7%, 42% 14%, 44% 38%, 47% 5%, 54% 0, 62% 5%, 63% 38%, 68% 10%, 75% 6%, 82% 11%, 81% 43%, 88% 21%, 95% 20%, 100% 26%, 95% 59%, 87% 77%, 83% 92%);
+}
+.player-position-icon[data-position='GK']::after {
+  position: absolute;
+  inset-inline: 6px 3px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  content: '';
+}
+.player-position-filter[aria-pressed='true'] {
+  background: var(--semi-color-primary-light-default);
+  color: var(--app-accent);
+  font-weight: var(--weight-medium);
+}
+.player-position-filter:focus-visible {
+  outline-offset: -2px;
+}
+.player-filter-empty {
+  padding: 32px 12px;
+  color: var(--semi-color-text-2);
+  text-align: center;
+}
+@media (hover: hover) {
+  .player-position-filter:hover {
+    background: var(--semi-color-primary-light-hover);
+    color: var(--semi-color-text-0);
+  }
+}
+@media (max-width: 767px) {
+  .player-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .player-filter-inputs {
+    width: 100%;
+  }
+  .player-position-filters {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    border-radius: 10px;
+    background: var(--semi-color-fill-0);
+  }
+  .player-position-filter {
+    min-width: 0;
+    padding-inline: 2px;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .player-position-filter[aria-pressed='true'] {
+    background: var(--semi-color-bg-0);
+    box-shadow: inset 0 0 0 1px var(--app-accent);
+  }
+  .player-position-full {
+    display: none;
+  }
+  .player-position-short {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-position-filter {
+    transition: none;
+  }
+}

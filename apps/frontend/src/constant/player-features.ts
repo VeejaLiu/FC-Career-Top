@@ -1,4 +1,6 @@
+import { extendedCopy } from '../locales/extended-copy';
 import type { GameVersion } from './game-versions';
+import { featureNames, roleNames } from './player-feature-translations';
 
 // Compared against the original SoFIFA player/customize pages on 2026-10-10.
 // The reference combined mask has a 30-item first segment for FC 24/25 and
@@ -216,8 +218,11 @@ export function roleLabel(
   const label = PLAYER_ROLES[base];
   if (!label) return null;
   const [position, ...parts] = label.split(' ');
-  const translated =
-    language === 'zh' ? ROLE_NAMES_ZH[parts.join(' ')] : undefined;
+  const localizedRoles: Record<string, string> | undefined =
+    language === 'zh'
+      ? ROLE_NAMES_ZH
+      : extendedCopy(language ?? '')?.roles ?? roleNames[language ?? ''];
+  const translated = localizedRoles?.[parts.join(' ')];
   return `${translated ? `${position} ${translated}` : label} ${code > 100 ? '++' : '+'}`;
 }
 
@@ -276,9 +281,10 @@ export const FEATURE_NAMES_ZH: Record<string, string> = {
 export function featureLabel(id: string, language?: string): string {
   const plus = id.endsWith('_');
   const base = plus ? id.slice(0, -1) : id;
-  const label =
+  const localizedFeatures: Record<string, string> | undefined =
     language === 'zh_CN' || language === 'zh'
-      ? FEATURE_NAMES_ZH[base]
-      : undefined;
+      ? FEATURE_NAMES_ZH
+      : extendedCopy(language ?? '')?.features ?? featureNames[language ?? ''];
+  const label = localizedFeatures?.[base];
   return `${label || base.replace(/_/g, ' ')}${plus ? '+' : ''}`;
 }

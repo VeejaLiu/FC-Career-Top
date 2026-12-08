@@ -1,68 +1,78 @@
-import { useEffect, useState } from 'react';
-import { Select } from '@douyinfe/semi-ui';
-import {
-  Career,
-  careerRequest,
-  selectedCareer,
-  selectCareer,
-} from '../../service/CareerApis';
-import { getDefaultGameVersion } from '../../common/common';
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button, Select } from '@douyinfe/semi-ui';
+import { IconPlus } from '@douyinfe/semi-icons';
+import { type Career, createCareer, selectCareer } from '../../service/CareerApis';
 import { careerCopy } from './copy';
+import { CareerNameModal } from './CareerNameModal';
 import './career.css';
-export function CareerBar() {
+export function CareerBar({
+  careers,
+  current,
+  version,
+  loadFailed,
+  onCreated,
+}: {
+  careers: Career[];
+  current?: Career;
+  version: number;
+  loadFailed: boolean;
+  onCreated: () => void;
+}) {
   const t = careerCopy();
-  const [careers, setCareers] = useState<Career[]>([]),
-    [id, setId] = useState(''),
-    [error, setError] = useState('');
-  useEffect(() => {
-    let live = true;
-    const load = () =>
-      Promise.all([careerRequest<Career[]>(), getDefaultGameVersion()])
-        .then(([list, v]) => {
-          if (!live) return;
-          const chosen =
-            list.find((c) => String(c.id) === selectedCareer(v)) ||
-            list.find((c) => c.is_legacy) ||
-            list[0];
-          if (!chosen) {
-            setCareers([]);
-            setId('');
-            return;
-          }
-          selectCareer(v, chosen.id);
-          setId(String(chosen.id));
-          setCareers(list);
-          setError('');
-        })
-        .catch(() => {
-          if (live) setError(t.failed);
-        });
-    void load();
-    window.addEventListener('fct-careers-updated', load);
-    return () => {
-      window.removeEventListener('fct-careers-updated', load);
-      live = false;
-    };
-  }, []);
+  const navigate = useNavigate();
+  const switcher = useRef<Select>(null);
+  const [createOpen, setCreateOpen] = useState(false);
   return (
-    <div className="career-bar">
+    <div className="career-bar account-sheet-field">
+      <span>{t.career}</span>
       <Select
+        ref={switcher}
         aria-label={t.career}
-        insetLabel={t.career}
         filter
-        value={id || undefined}
+        value={current ? String(current.id) : undefined}
         className="career-switcher"
-        optionList={careers.map((c) => ({
-          value: String(c.id),
-          label: `${c.name}${c.is_archived ? ` · ${t.archive}` : ''}`,
-        }))}
-        onChange={async (value) => {
-          const nextId = String(value);
-          selectCareer(await getDefaultGameVersion(), Number(nextId));
+        optionList={careers
+          .filter((career) => !career.is_archived)
+          .map((career) => ({
+            value: String(career.id),
+            label: career.name,
+          }))}
+        outerBottomSlot={
+          <Button
+            block
+            theme="borderless"
+            icon={<IconPlus />}
+            onClick={() => {
+              switcher.current?.close();
+              setCreateOpen(true);
+            }}
+          >
+            {t.create}
+          </Button>
+        }
+        onChange={(value) => {
+          const next = careers.find(
+            (career) => !career.is_archived && String(career.id) === value,
+          );
+          if (!next || next.id === current?.id) return;
+          selectCareer(version, next.id);
           window.location.reload();
         }}
       />
-      {error && <span role="alert">{error}</span>}
+      {loadFailed && <span role="alert">{t.failed}</span>}
+      {createOpen && (
+        <CareerNameModal
+          kind="create"
+          onCancel={() => setCreateOpen(false)}
+          onSave={async (name) => {
+            await createCareer(name);
+            setCreateOpen(false);
+            onCreated();
+            navigate('/get-started');
+          }}
+        />
+      )}
     </div>
   );
 }

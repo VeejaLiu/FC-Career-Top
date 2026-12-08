@@ -4,6 +4,7 @@ import { careerCopy } from '../CareerPage/copy';
 import { activeCareer } from '../../service/CareerApis';
 import { SyncStatus } from '../CareerPage/SyncStatus';
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   Button,
   CodeHighlight,
@@ -12,7 +13,12 @@ import {
   Notification,
   Spin,
 } from '@douyinfe/semi-ui';
-import { IconCopy, IconRefresh, IconExternalOpen } from '@douyinfe/semi-icons';
+import {
+  IconCopy,
+  IconDownload,
+  IconExternalOpen,
+  IconRefresh,
+} from '@douyinfe/semi-icons';
 import { UserApis } from '../../service/UserApis.ts';
 import { createLuaScript } from '../../constant/user-script.ts';
 import { GAME_VERSIONS, isGameVersion } from '../../constant/game-versions';
@@ -23,6 +29,7 @@ const postPlayerURL =
   import.meta.env.VITE_POST_PLAYER_URL || 'http://localhost:8888';
 
 export default function GetStartedPage() {
+  const { key: locationKey } = useLocation();
   const ui = careerUiCopy(),
     t = careerCopy();
   const [liveCareer, setLiveCareer] = useState<Career>();
@@ -64,7 +71,19 @@ export default function GetStartedPage() {
     return () => {
       cancelled = true;
     };
-  }, [retryCount]);
+  }, [locationKey, retryCount]);
+
+  function downloadScript() {
+    if (status !== 'ready' || !liveCareer || liveCareer.is_archived) return;
+    const url = URL.createObjectURL(
+      new Blob([code], { type: 'text/plain;charset=utf-8' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `fc-career-top-${gameVersion}-${liveCareer.id}.lua`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   async function copyScript(locale: any) {
     if (status !== 'ready') return;
@@ -142,6 +161,13 @@ export default function GetStartedPage() {
                       {copied
                         ? locale.SUCCESS_MESSAGE
                         : locale.COPY_TO_CLIPBOARD}
+                    </Button>
+                    <Button
+                      icon={<IconDownload />}
+                      disabled={status !== 'ready' || !!liveCareer?.is_archived}
+                      onClick={downloadScript}
+                    >
+                      {ui.downloadLua}
                     </Button>
                   </div>
                   <div

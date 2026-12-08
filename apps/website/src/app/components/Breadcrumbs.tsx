@@ -5,17 +5,23 @@ import JsonLd from './JsonLd';
 export default function Breadcrumbs({
   title,
   path,
+  homeLabel = 'Home',
+  homePath = '/',
+  label = 'Breadcrumb',
 }: {
   title: string;
   path: string;
+  homeLabel?: string;
+  homePath?: string;
+  label?: string;
 }) {
   return (
     <>
-      <nav aria-label="Breadcrumb" className="breadcrumb mb-6 text-sm">
+      <nav aria-label={label} className="breadcrumb mb-6 text-sm">
         <ol className="flex flex-wrap items-center gap-2">
           <li>
-            <Link href="/" className="underline">
-              Home
+            <Link href={homePath} className="underline">
+              {homeLabel}
             </Link>
           </li>
           <li aria-hidden="true">/</li>
@@ -30,8 +36,8 @@ export default function Breadcrumbs({
             {
               '@type': 'ListItem',
               position: 1,
-              name: 'Home',
-              item: absoluteUrl('/'),
+              name: homeLabel,
+              item: absoluteUrl(homePath),
             },
             {
               '@type': 'ListItem',

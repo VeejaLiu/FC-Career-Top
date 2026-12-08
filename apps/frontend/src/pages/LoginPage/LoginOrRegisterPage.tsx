@@ -6,7 +6,7 @@ import { RegisterComponent } from './RegisterComponent.tsx';
 import { ContactUsComponent } from './ContactUsComponent.tsx';
 import {
   LANGUAGE_LOCAL_STORAGE_KEY,
-  normalizeLanguage,
+  currentLanguage,
 } from '../../common/language.ts';
 import { languageOptions } from '../../common/language-options';
 import './LoginPage.css';
@@ -16,15 +16,14 @@ const LoginOrRegisterPage = () => {
 
   return (
     <LocaleConsumer componentName={'LoginComponent'}>
-      {(localeData: any, localeCode: string, dateFnsLocale: any) => (
+      {(localeData: any) => (
         <Space className="auth-page" vertical>
           <Select
-            className={'mt-1'}
-            aria-label="Language"
+            className="auth-language-select mt-1"
+            maxHeight={320}
+            aria-label={localeData.language}
             placeholder=""
-            defaultValue={normalizeLanguage(
-              localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY),
-            )}
+            value={currentLanguage()}
             onChange={(value) => {
               if (typeof value === 'string') {
                 localStorage.setItem(LANGUAGE_LOCAL_STORAGE_KEY, value);
@@ -34,10 +33,10 @@ const LoginOrRegisterPage = () => {
           >
             {languageOptions.map((option) => (
               <Select.Option key={option.key} value={option.key}>
-                <div className="flex items-center">
-                  <img src={option.icon} alt="" width={20} />
-                  <span className="ml-4">{option.label}</span>
-                </div>
+                <span className="app-language-label" lang={option.tag}>
+                  <img src={option.icon} alt="" />
+                  <span>{option.label}</span>
+                </span>
               </Select.Option>
             ))}
           </Select>
@@ -48,15 +47,13 @@ const LoginOrRegisterPage = () => {
             <RegisterComponent setIsLogin={setIsLogin} />
           )}
           <AuthPolicyLinks />
-          <ContactUsComponent />
+          <ContactUsComponent emailLabel={localeData.usernameEmail} />
           <div className="auth-tutorial">
-            <h1 className="text-xl font-bold mb-1">
-              {localeData.VideoTutorial}
-            </h1>
+            <h1>{localeData.VideoTutorial}</h1>
             <iframe
               loading="lazy"
               src="https://www.youtube.com/embed/MELZu08Gzfw?si=46TTH44UdnOceDqj&amp;start=402"
-              title="YouTube video player"
+              title={localeData.videoPlayer}
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"

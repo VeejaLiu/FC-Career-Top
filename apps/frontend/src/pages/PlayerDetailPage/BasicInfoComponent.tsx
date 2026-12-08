@@ -66,9 +66,9 @@ const BasicInfoComponent: React.FC<BasicInfoComponentProps> = ({
           />
         </div>
         {/* Name */}
-        <div className="font-bold">{playerInfo?.player_name}</div>
+        <h1>{playerInfo.player_name}</h1>
         {/* Position */}
-        <h1
+        <div
           style={{
             color: getColorByPositionType(
               PLAYER_PRIMARY_POS_TYPE[playerInfo?.preferredposition1 || 0],
@@ -78,7 +78,7 @@ const BasicInfoComponent: React.FC<BasicInfoComponentProps> = ({
           {playerInfo.preferredposition1 == null
             ? '—'
             : PLAYER_PRIMARY_POS_NAME[playerInfo.preferredposition1] || '—'}
-        </h1>
+        </div>
         {secondaryPositions.length > 0 && (
           <div className="text-sm opacity-75 mb-2">
             {secondaryPositions
@@ -88,7 +88,7 @@ const BasicInfoComponent: React.FC<BasicInfoComponentProps> = ({
           </div>
         )}
         {/* Overall Rating -> Potential */}
-        <Space style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>
+        <Space className="font-medium tabular-nums">
           <span
             style={{
               color: getColorByOverallRating(playerInfo?.overallrating || 0),
@@ -122,10 +122,10 @@ const BasicInfoComponent: React.FC<BasicInfoComponentProps> = ({
         <span className="stat-label">{localeData.BasicInfo.Skills}</span>
         <span className="stat-info-value flex">
           {/*{playerInfo?.skillmoves}*/}
-          <span className={`font-bold text-yellow-400`}>
+          <span className={`font-bold`}>
             {playerInfo?.skillmoves == null ? '—' : playerInfo.skillmoves + 1}
           </span>
-          <StarIcon classname={'text-yellow-400'} />
+          <StarIcon classname={'app-rating-star'} />
         </span>
       </div>
       {/*Weak Foot*/}
@@ -133,10 +133,10 @@ const BasicInfoComponent: React.FC<BasicInfoComponentProps> = ({
         <span className="stat-label">{localeData.BasicInfo.WeakFoot}:</span>
         <span className="stat-info-value flex">
           {/*{playerInfo?.weakfootabilitytypecode}*/}
-          <span className={`font-bold text-yellow-400`}>
+          <span className={`font-bold`}>
             {playerInfo?.weakfootabilitytypecode ?? '—'}
           </span>
-          <StarIcon classname="text-yellow-400" />
+          <StarIcon classname="app-rating-star" />
         </span>
       </div>
       {/*Foot	Right*/}

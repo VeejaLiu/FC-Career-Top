@@ -24,7 +24,7 @@
   height: 44px;
 }
 .player-detail-content {
-  background: #f4f5f5;
+  background: var(--app-page-bg);
 }
 .player-detail-layout {
   display: grid;
@@ -46,7 +46,7 @@
 }
 .attribute-section h2 {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--weight-medium);
   margin-bottom: 8px;
 }
 .attribute-section .semi-progress {
@@ -91,7 +91,7 @@
 .player-profile-grid h3 {
   margin: 12px 0 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .player-profile-grid .player-stat > span:last-child {
   text-align: right;
@@ -121,8 +121,7 @@
   color: var(--semi-color-text-1);
   font-size: 12px;
 }
-.profile-season,
-.profile-raw {
+.profile-season {
   grid-column: 1 / -1;
 }
 .profile-stat-table-wrapper {
@@ -144,14 +143,7 @@
   cursor: pointer;
   min-height: 32px;
   font-size: 13px;
-  font-weight: 600;
-}
-.profile-raw pre {
-  max-height: 420px;
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 11px;
+  font-weight: var(--weight-medium);
 }
 .playstyle-chip {
   display: inline-flex;
@@ -176,9 +168,9 @@
   background: #465160;
 }
 .playstyle-enhanced {
-  border-color: #c5a135;
-  background: #fff5d1;
-  color: #604500;
+  border-color: var(--app-award-border);
+  background: var(--app-award-surface);
+  color: var(--app-award-text);
 }
 .playstyle-enhanced img {
   background: #5e4a20;

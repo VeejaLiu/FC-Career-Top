@@ -1,6 +1,6 @@
 import { BACKEND_URL } from '../constant';
 import { getDefaultGameVersion, getToken } from '../common/common';
-import type { PlayerOverall, PlayerTrend } from './PlayerApis';
+import type { PlayerTrend } from './PlayerApis';
 
 export interface Career {
   id: number;
@@ -16,21 +16,11 @@ export interface Career {
   last_attempt: string | null;
   last_error: string | null;
 }
-export interface CareerPlayer extends PlayerOverall {
-  archived: boolean;
-  watched: boolean;
-  baselineDate: string | null;
-  observedOn: string;
-  overallChange: number | null;
-  potentialChange: number | null;
-  attributes: Record<string, number | string | null>;
-}
-export interface Summary {
-  career: Career;
-  period: string;
-  start: string | null;
-  end: string | null;
-  players: CareerPlayer[];
+export function careerUploadDate(career: Career): Date | null {
+  const timestamp = career.last_upload?.replace(' ', 'T');
+  if (!timestamp) return null;
+  const date = new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(timestamp) ? timestamp : timestamp + 'Z');
+  return Number.isFinite(date.getTime()) ? date : null;
 }
 export interface HistoryPoint extends PlayerTrend {
   attributes: Record<string, number | string | null> | null;
@@ -43,7 +33,10 @@ export function careerQuery(version: number) {
   return id ? `&careerId=${encodeURIComponent(id)}` : '';
 }
 export function selectCareer(version: number, id: number) {
-  localStorage.setItem(`fct-career-${version}`, String(id));
+  const key = `fct-career-${version}`;
+  if (localStorage.getItem(key) === String(id)) return;
+  localStorage.setItem(key, String(id));
+  window.dispatchEvent(new Event('fct-player-scope-changed'));
 }
 export async function careerRequest<T>(path = '', body?: unknown): Promise<T> {
   const version = await getDefaultGameVersion();
@@ -58,16 +51,31 @@ export async function careerRequest<T>(path = '', body?: unknown): Promise<T> {
   );
   const result = await response.json();
   if (response.status === 401 && generation === localStorage.getItem('fct-session-generation')) window.dispatchEvent(new Event('fct-session-expired'));
-  if (!response.ok) throw new Error(result.message || 'Please try again');
+  if (!response.ok) {
+    throw Object.assign(new Error(result.message || 'Please try again'), { code: result.code });
+  }
   return result;
+}
+export async function createCareer(name: string): Promise<void> {
+  const career = await careerRequest<Career>('', { name });
+  selectCareer(career.game_version, career.id);
+  window.dispatchEvent(new Event('fct-careers-updated'));
+}
+export function chooseCareer(list: Career[], version?: number) {
+  const active = list.filter((career) => !career.is_archived);
+  const selected = version === undefined ? null : selectedCareer(version);
+  return (
+    active.find((career) => String(career.id) === selected) ||
+    active.find((career) => career.is_legacy) ||
+    active[0]
+  );
 }
 export async function activeCareer(): Promise<Career> {
   const version = await getDefaultGameVersion();
   const list = await careerRequest<Career[]>();
   const current =
-    list.find((c) => String(c.id) === selectedCareer(version)) ||
-    list.find((c) => c.is_legacy) ||
-    list[0];
+    chooseCareer(list, version) || list.find((c) => c.is_legacy) || list[0];
+  if (!current) throw new Error('No career found');
   selectCareer(version, current.id);
   return current;
 }

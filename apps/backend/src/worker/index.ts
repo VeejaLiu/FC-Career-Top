@@ -6,12 +6,22 @@ import { passwordValid, tokenId } from './auth';
 import { date, game, normalize, positions, positionType, Row, squad, trend } from './players';
 import { playerFields } from './player-fields';
 import { HttpError } from './http';
+import {
+    billingEnabled, billingSubscription, checkoutEnabled, handlePaddleWebhook, hasPaidSubscription, hasUnlimitedCareers, startCheckout,
+    type BillingMode, type PaddleBillingEnv,
+} from './paddle-billing';
 import { handleAdmin } from './admin';
 import { administrator, adminLogin, requireAdminOrigin } from './admin-auth';
 import { careerRoutes, resolveCareer, historyDetails } from './careers';
 import { luaErrorBody, saveLuaError } from './lua-errors';
+import { createCosPhotoStore, type CosPhotoEnv } from './cos-photos';
+import { encodePlayerPhoto } from './photo-codecs';
+import { preloadFc27Photos, type Fc27PhotoInput } from './photo-preload';
+import { discoverPhotos, processPhotoJobs, reconcilePhotoRosters, servePlayerPhoto, userPhotoCatalog } from './player-photos';
+import { logD1Error, logD1Usage } from './d1-observability';
 
-interface Env {
+interface Env extends CosPhotoEnv, PaddleBillingEnv {
+    PHOTO_MAINTENANCE_PAUSE_UNTIL?: string;
     DB: D1Database;
     BACKEND: DurableObjectNamespace<Backend>;
     SECRET_JWT: string;
@@ -47,8 +57,31 @@ const settingsNames: Record<string, string> = {
     PlayerUpdate_PlayStyles: notificationKinds[3],
 };
 
+type SnapshotReceipt = { id: string; hash: string; archived: boolean };
+
 export class Backend extends DurableObject<Env> {
     private queue: Promise<unknown> = Promise.resolve();
+
+    async preloadFc27(entries: Fc27PhotoInput[]) {
+        return preloadFc27Photos({DB:this.env.DB,PHOTO_STORE:createCosPhotoStore(this.env)},entries);
+    }
+
+    async prepareFc27Preload(total: number) {
+        if (!Number.isSafeInteger(total) || total < 1 || total > 30_000) throw new Error('Invalid official roster size');
+        const used = await this.env.DB.prepare("SELECT COALESCE(sum(byte_size),0) AS bytes FROM player_photo WHERE status='ready'").first<{bytes:number}>();
+        if ((used?.bytes || 0) + total*128*1024 > 50*1024*1024*1024) throw new Error('Preload exceeds photo storage guard');
+        return (await this.env.DB.prepare("SELECT player_id AS id FROM player_photo WHERE game_version=27 AND status='ready' AND content_type='image/webp'").all<{id:number}>()).results.map(p=>p.id);
+    }
+
+    async photoMaintenance() {
+        const store = createCosPhotoStore(this.env);
+        if (!store) return 0;
+        const now = Math.floor(Date.now() / 1000);
+        const reconcile = await this.env.DB.prepare('UPDATE player_photo_control SET last_reconcile=? WHERE id=1 AND last_reconcile<?')
+            .bind(now, now - 900).run();
+        if (reconcile.meta.changes) await reconcilePhotoRosters(this.env.DB);
+        return processPhotoJobs({ DB: this.env.DB, PHOTO_STORE: store, PHOTO_ENCODER: encodePlayerPhoto }, 6);
+    }
 
     constructor(ctx: DurableObjectState, env: Env) {
         super(ctx, env);
@@ -220,7 +253,10 @@ export class Backend extends DurableObject<Env> {
                     { success: false, message: error.message, ...(error.code ? { code: error.code } : {}) },
                     error.status,
                 );
-            console.error('Backend request failed', error instanceof Error ? error.message : 'Unknown error');
+            const [, , , resource] = new URL(request.url).pathname.split('/');
+            const operation = ['admin', 'user', 'player', 'career', 'notification', 'lua'].includes(resource) ? resource : 'other';
+            if (!logD1Error(`api.${operation}`, error))
+                console.error('Backend request failed', error instanceof Error ? error.message : 'Unknown error');
             return json({ success: false, message: 'Request failed. Please try again.' }, 500);
         }
     }
@@ -416,44 +452,109 @@ export class Backend extends DurableObject<Env> {
             this.rate(request, `upload:${owner.user_id}`, 120, 600);
             const input = await this.body(request);
             const version = game(url.searchParams.get('gameVersion'));
-            if (!Array.isArray(input) || input.length < 1 || input.length > 200)
+            const snapshots = !Array.isArray(input) && input?.snapshots;
+            if (snapshots) {
+                if (!Array.isArray(snapshots) || snapshots.length < 1 || snapshots.length > 4 ||
+                    snapshots.some(s => !s || typeof s.id !== 'string' || !/^[a-zA-Z0-9_-]{8,80}$/.test(s.id)) ||
+                    new Set(snapshots.map(s => s.id)).size !== snapshots.length)
+                    throw new HttpError(400, 'Upload must contain 1-4 uniquely identified snapshots');
+                const snapshotDate = (snapshot: Row) => {
+                    try { return date(snapshot.players?.[0]?.currentDate); }
+                    catch { return ''; } // Invalid items receive their own result; valid siblings still run.
+                };
+                snapshots.sort((a, b) => snapshotDate(a).localeCompare(snapshotDate(b)));
+            } else if (!Array.isArray(input) || input.length < 1 || input.length > 200)
                 throw new HttpError(400, 'Upload must contain 1-200 players');
-            const career = await resolveCareer(this.env.DB, owner.user_id, version, url.searchParams.get('careerId'));
+            const career = await resolveCareer(this.env.DB, owner.user_id, version, url.searchParams.get('careerId'),
+                () => hasUnlimitedCareers(this.env, owner.user_id));
             const scriptVersion = (url.searchParams.get('scriptVersion') || 'legacy')
                 .slice(0, 80)
                 .replace(/[^a-zA-Z0-9._-]/g, '');
             const editorVersion = (url.searchParams.get('editorVersion') || '')
                 .slice(0, 80)
                 .replace(/[^a-zA-Z0-9._ -]/g, '');
-            try {
-                if (career.is_archived)
-                    throw new HttpError(
-                        409,
-                        'This career is archived. Restore it before uploading.',
-                        'CAREER_ARCHIVED',
-                    );
-                await this.upload(owner.user_id, version, input, career.id, scriptVersion, editorVersion);
-            } catch (error) {
-                const message = error instanceof HttpError ? error.message : 'Upload failed. Please try again.';
-                await this.env.DB.batch([
-                    this.statement(
-                        'UPDATE career SET last_attempt=CURRENT_TIMESTAMP,last_error=? WHERE user_id=? AND id=?',
-                        message,
-                        owner.user_id,
-                        career.id,
-                    ),
-                    this.statement(
-                        "INSERT INTO career_upload_daily(user_id,day,script_version,failures) VALUES (?,date('now'),?,1) ON CONFLICT(user_id,day,script_version) DO UPDATE SET failures=failures+1",
-                        owner.user_id,
-                        scriptVersion,
-                    ),
-                ]);
-                throw error;
+            const ingest = async (players: Row[], receipt?: SnapshotReceipt) => {
+                try {
+                    if (career.is_archived && !receipt)
+                        throw new HttpError(
+                            409,
+                            'This career is archived. Restore it before uploading.',
+                            'CAREER_ARCHIVED',
+                        );
+                    await this.upload(owner.user_id, version, players, career.id, scriptVersion, editorVersion, receipt);
+                } catch (error) {
+                    const message = error instanceof HttpError ? error.message : 'Upload failed. Please try again.';
+                    await this.env.DB.batch([
+                        this.statement(
+                            'UPDATE career SET last_attempt=CURRENT_TIMESTAMP,last_error=? WHERE user_id=? AND id=?',
+                            message,
+                            owner.user_id,
+                            career.id,
+                        ),
+                        this.statement(
+                            "INSERT INTO career_upload_daily(user_id,day,script_version,failures) VALUES (?,date('now'),?,1) ON CONFLICT(user_id,day,script_version) DO UPDATE SET failures=failures+1",
+                            owner.user_id,
+                            scriptVersion,
+                        ),
+                    ]);
+                    throw error;
+                }
+            };
+            if (snapshots) {
+                const results: { id: string; success: boolean; status?: number; code?: string; message?: string }[] = [];
+                for (const snapshot of snapshots) {
+                    try {
+                        if (!Array.isArray(snapshot.players) || snapshot.players.length < 1 || snapshot.players.length > 200)
+                            throw new HttpError(400, 'Snapshot must contain 1-200 players');
+                        await ingest(snapshot.players, { id: snapshot.id,
+                            hash: await this.hash(JSON.stringify(snapshot.players)), archived: Boolean(career.is_archived) });
+                        results.push({ id: snapshot.id, success: true });
+                    } catch (error) {
+                        logD1Error('career.snapshot_upload', error);
+                        const status = error instanceof HttpError ? error.status : 500;
+                        results.push({ id: snapshot.id, success: false, status,
+                            ...(error instanceof HttpError ? { code: error.code, message: error.message } : {}) });
+                        // Do not let a later date overtake an earlier transient failure.
+                        if ([408, 429].includes(status) || status >= 500) break;
+                    }
+                }
+                return json({ success: true, results });
             }
+            await ingest(input);
             return json({ success: true, message: 'Snapshot saved' });
         }
 
+        const billingRoute = /^\/api\/v1\/billing\/(sandbox|live)\/(status|checkout)$/.exec(path);
+        const billingMode = billingRoute?.[1] as BillingMode | undefined;
+        const billingAction = billingRoute?.[2];
+        if (billingMode && (!billingEnabled(this.env, billingMode) ||
+            (billingAction === 'checkout' && !checkoutEnabled(this.env, billingMode))))
+            throw new HttpError(404, 'Not found');
+        const photoAccess = path === '/api/v1/player/photo-access' && method === 'GET';
+        const photosRestricted = this.env.PLAYER_PHOTO_ENTITLEMENT_ENABLED === 'true';
+        if (photoAccess && !photosRestricted) return json({ allowed: true, restricted: false });
         const user = await this.user(request);
+        if (photoAccess) return json({ allowed: await hasPaidSubscription(this.env, user.id), restricted: true });
+        const protectedPhoto = photosRestricted && /^\/api\/v1\/player\/photo\/(24|25|26|27)\/([1-9]\d{0,8})$/.exec(path);
+        if (protectedPhoto && ['GET', 'HEAD'].includes(method)) {
+            if (!(await hasPaidSubscription(this.env, user.id))) throw new HttpError(403, 'Player photos require a subscription');
+            const response = await servePlayerPhoto(request, { DB: this.env.DB, PHOTO_STORE: createCosPhotoStore(this.env) },
+                Number(protectedPhoto[1]), Number(protectedPhoto[2]));
+            const headers = new Headers(response.headers);
+            headers.set('Cache-Control', 'private, no-store');
+            return new Response(response.body, { status: response.status, headers });
+        }
+        if (billingMode && billingAction === 'status' && method === 'GET')
+            return json(await billingSubscription(this.env, user.id, billingMode));
+        if (billingMode && billingAction === 'checkout' && method === 'POST') {
+            this.rate(request, `paddle-checkout:${billingMode}:${user.id}`, 10, 60);
+            return json({ transactionId: await startCheckout(this.env, user.id, billingMode) });
+        }
+        if (path === '/api/v1/player/photos' && method === 'GET') {
+            const allowed = !photosRestricted || await hasPaidSubscription(this.env, user.id);
+            const catalog = allowed ? await userPhotoCatalog(this.env.DB, user.id, game(url.searchParams.get('gameVersion'))) : { photos: [] };
+            return json({ ...catalog, allowed });
+        }
         if (path === '/api/v1/user/session/migrate' && method === 'POST') {
             if (user.session_id) return json(ok());
             const token = request.headers.get('token');
@@ -566,13 +667,14 @@ export class Backend extends DurableObject<Env> {
 
         if (path.startsWith('/api/v1/careers')) {
             this.rate(request, `careers:${user.id}`, 180, 60);
-            return careerRoutes(request, this.env.DB, user.id, game(url.searchParams.get('gameVersion')), () =>
-                this.body(request),
+            return careerRoutes(request, this.env.DB, user.id, game(url.searchParams.get('gameVersion')), () => this.body(request),
+                () => hasUnlimitedCareers(this.env, user.id),
             );
         }
         if (path.startsWith('/api/v1/player')) {
             const version = game(url.searchParams.get('gameVersion'));
-            const career = await resolveCareer(this.env.DB, user.id, version, url.searchParams.get('careerId'));
+            const career = await resolveCareer(this.env.DB, user.id, version, url.searchParams.get('careerId'),
+                () => hasUnlimitedCareers(this.env, user.id));
             if (method !== 'GET') throw new HttpError(405, 'Method not allowed');
             const players = await this.rows(
                 `SELECT * FROM player WHERE user_id=? AND game_version=? AND save_id=? AND is_deleted=0 ${url.searchParams.get('includeArchived') === 'true' ? '' : 'AND is_archived=0'}`,
@@ -633,6 +735,7 @@ export class Backend extends DurableObject<Env> {
                 user.id,
                 version,
                 input?.careerId ?? url.searchParams.get('careerId'),
+                () => hasUnlimitedCareers(this.env, user.id),
             );
             if (path.endsWith('/unread-count') && method === 'GET')
                 return json({
@@ -678,6 +781,28 @@ export class Backend extends DurableObject<Env> {
                     where += ' AND n.message_subtype=?';
                     values.push(filter);
                 }
+                if (url.searchParams.get('pagination') === 'cursor') {
+                    const beforeDate = url.searchParams.get('beforeDate');
+                    const beforeId = url.searchParams.get('beforeId');
+                    if (beforeDate !== null || beforeId !== null) {
+                        const id = Number(beforeId);
+                        if (beforeDate === null || beforeDate.length > 64 || !Number.isSafeInteger(id) || id < 1)
+                            throw new HttpError(400, 'Invalid notification cursor');
+                        where += ' AND (n.in_game_date,n.id) < (?,?)';
+                        values.push(beforeDate, id);
+                    }
+                    const rows = await this.rows(
+                        `SELECT n.*,p.player_name,p.preferredposition1 FROM user_notification n LEFT JOIN player p ON p.user_id=n.user_id AND p.game_version=n.game_version AND p.save_id=n.save_id AND p.player_id=n.player_id WHERE ${where} ORDER BY n.in_game_date DESC,n.id DESC LIMIT ?`,
+                        ...values,
+                        limit + 1,
+                    );
+                    const items = rows.slice(0, limit);
+                    const last = items[items.length - 1];
+                    return json({
+                        items: items.map((n) => ({ ...n, player_position: positions[Number(n.preferredposition1)] })),
+                        nextCursor: rows.length > limit ? { date: last.in_game_date, id: last.id } : null,
+                    });
+                }
                 const total = (await this.first(
                     `SELECT count(*) AS count FROM user_notification n WHERE ${where}`,
                     ...values,
@@ -704,7 +829,34 @@ export class Backend extends DurableObject<Env> {
         careerId: number,
         scriptVersion: string,
         editorVersion: string,
+        receipt?: SnapshotReceipt,
     ) {
+        if (receipt) {
+            const saved = await this.first(
+                'SELECT payload_hash FROM career_snapshot_receipt WHERE user_id=? AND save_id=? AND snapshot_id=?',
+                userId, careerId, receipt.id,
+            );
+            if (saved) {
+                if (saved.payload_hash !== receipt.hash)
+                    throw new HttpError(409, 'Snapshot ID belongs to different data.', 'SNAPSHOT_ID_CONFLICT');
+                // Receipt acknowledgment is a successful sync attempt, but must
+                // not rewrite newer player/history data or increment uploads.
+                await this.run(
+                    'UPDATE career SET last_attempt=CURRENT_TIMESTAMP,last_error=NULL WHERE user_id=? AND id=?',
+                    userId, careerId,
+                );
+                return;
+            }
+            if (receipt.archived) throw new HttpError(409, 'This career is archived. Restore it before uploading.', 'CAREER_ARCHIVED');
+        }
+        if (this.env.CAREER_LIMIT_ENABLED === 'true') {
+            const primary = await this.first(
+                'SELECT id FROM career WHERE user_id=? AND is_archived=0 ORDER BY last_upload DESC,id LIMIT 1',
+                userId,
+            );
+            if (primary?.id !== careerId && !(await hasUnlimitedCareers(this.env, userId)))
+                throw new HttpError(409, 'Free accounts can sync one active save. Archive the current syncing save to switch.', 'ACTIVE_CAREER_LIMIT');
+        }
         let players: Row[];
         try {
             players = input.map((p) => {
@@ -881,7 +1033,20 @@ export class Backend extends DurableObject<Env> {
                 scriptVersion,
             ),
         );
-        await this.env.DB.batch(batch);
+        if (receipt) batch.push(this.statement(
+            'INSERT INTO career_snapshot_receipt(user_id,save_id,snapshot_id,payload_hash) VALUES (?,?,?,?)',
+            userId, careerId, receipt.id, receipt.hash,
+        ));
+        logD1Usage('career.snapshot_upload', ...await this.env.DB.batch(batch));
+        if (createCosPhotoStore(this.env)) {
+            this.ctx.waitUntil(
+                discoverPhotos(this.env.DB, version, players.map(p => Number(p.player_id)))
+                    .then(() => processPhotoJobs({ DB: this.env.DB, PHOTO_STORE: createCosPhotoStore(this.env), PHOTO_ENCODER: encodePlayerPhoto }, 3))
+                    .catch(error => {
+                        if (!logD1Error('photo.discovery', error)) console.error('player_photo_discovery', String(error));
+                    }),
+            );
+        }
         messages.push({ type: 'Snapshot.Saved', payload: { gameVersion: version, careerId } });
         await this.validateSockets(userId);
         for (const socket of this.ctx.getWebSockets(String(userId)))
@@ -906,7 +1071,27 @@ export class Backend extends DurableObject<Env> {
 }
 
 export default {
-    async fetch(request: Request, env: Env): Promise<Response> {
+    async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+        if (Date.now() < Date.parse(env.PHOTO_MAINTENANCE_PAUSE_UNTIL ?? '')) return;
+        if (!createCosPhotoStore(env)) return;
+        ctx.waitUntil(env.BACKEND.getByName('fc-career-top').photoMaintenance()
+            .catch(error => {
+                if (!logD1Error('photo.scheduled', error)) console.error('player_photo_scheduled', String(error));
+            }));
+    },
+    async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+        const photo = /^\/api\/v1\/player\/photo\/(24|25|26|27)\/([1-9]\d{0,8})$/.exec(new URL(request.url).pathname);
+        if (photo && env.PLAYER_PHOTO_ENTITLEMENT_ENABLED !== 'true') {
+            if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { 'Cache-Control': 'no-store' } });
+            const imageUrl = new URL(request.url);
+            const revision = imageUrl.searchParams.get('v') || '';
+            const cacheKey = new Request(imageUrl.origin + imageUrl.pathname + '?format=webp-v1' + (/^[a-f0-9]{64}$/.test(revision) ? '&v=' + revision : ''));
+            const cached = await caches.default.match(cacheKey);
+            const response = cached || await servePlayerPhoto(cacheKey, { DB: env.DB, PHOTO_STORE: createCosPhotoStore(env) }, Number(photo[1]), Number(photo[2]));
+            if (!cached && response.status === 200 && response.headers.get('Content-Type') === 'image/webp') ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
+            if (request.headers.get('If-None-Match') === response.headers.get('ETag') && response.headers.has('ETag')) return new Response(null, { status: 304, headers: response.headers });
+            return request.method === 'HEAD' ? new Response(null, response) : response;
+        }
         // Buffer a bounded upload before forwarding it. This also lets the actor
         // reject authentication without leaving the caller's stream unread.
         if (request.body) {
@@ -943,6 +1128,19 @@ export default {
             .filter(Boolean);
         if (origin && !allowed.includes(origin)) return json({ success: false, message: 'Origin is not allowed' }, 403);
         const path = new URL(request.url).pathname;
+        const webhookMode = /^\/api\/v1\/billing\/(sandbox|live)\/webhook$/.exec(path)?.[1] as BillingMode | undefined;
+        if (webhookMode) {
+            if (!billingEnabled(env, webhookMode)) return json({ message: 'Not found' }, 404);
+            if (request.method !== 'POST') return json({ message: 'Method not allowed' }, 405);
+            try {
+                await handlePaddleWebhook(env, request, webhookMode);
+                return json({ success: true });
+            } catch (error) {
+                if (error instanceof HttpError) return json({ message: error.message }, error.status);
+                logD1Error(`api.billing.${webhookMode}_webhook`, error);
+                return json({ message: 'Webhook processing failed' }, 500);
+            }
+        }
         const cookieAuth = request.headers.has('Cookie') && !path.startsWith('/api/v1/admin/');
         if ((cookieAuth && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) || path === '/ws' || path === '/api/v1/user/session/migrate' || path === '/api/v1/user/login' || path === '/api/v1/user/google') {
             const local = Boolean(origin && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin));

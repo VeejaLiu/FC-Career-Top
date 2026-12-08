@@ -1,18 +1,30 @@
 import { HttpError } from './http';
-import { Row, squad } from './players';
+import { Row } from './players';
 
-export async function resolveCareer(db: D1Database, userId: number, version: number, value: unknown): Promise<Row> {
+const hasActiveCareer = 'EXISTS (SELECT 1 FROM career WHERE user_id = ? AND is_archived = 0)';
+const unlimitedByDefault = async () => true;
+
+const limitReached = () => new HttpError(409,
+    'Free accounts can have one active save. Archive your active save to use another, or subscribe for multiple saves.',
+    'ACTIVE_CAREER_LIMIT');
+
+export async function resolveCareer(
+    db: D1Database, userId: number, version: number, value: unknown,
+    hasUnlimited = unlimitedByDefault,
+): Promise<Row> {
     if (value == null || value === '') {
+        const legacy = db.prepare('SELECT * FROM career WHERE user_id=? AND game_version=? AND is_legacy=1')
+            .bind(userId, version);
+        const existing = await legacy.first<Row>();
+        if (existing) return existing;
         await db
             .prepare(
-                "INSERT OR IGNORE INTO career(user_id,game_version,name,is_legacy) VALUES (?,?,'Default career',1)",
+                `INSERT OR IGNORE INTO career(user_id,game_version,name,is_legacy,is_archived)
+                 VALUES (?,?,'Default career',1,CASE WHEN ? = 0 AND ${hasActiveCareer} THEN 1 ELSE 0 END)`,
             )
-            .bind(userId, version)
+            .bind(userId, version, Number(await hasUnlimited()), userId)
             .run();
-        return (await db
-            .prepare('SELECT * FROM career WHERE user_id=? AND game_version=? AND is_legacy=1')
-            .bind(userId, version)
-            .first<Row>())!;
+        return (await legacy.first<Row>())!;
     }
     const id = Number(value);
     if (!Number.isSafeInteger(id) || id < 1) throw new HttpError(400, 'Invalid career');
@@ -76,76 +88,20 @@ export function historyDetails(player: Row) {
     return JSON.stringify(Object.fromEntries(historyFields.map((key) => [key, player[key] ?? null])));
 }
 
-export async function careerSummary(db: D1Database, userId: number, career: Row, period: string) {
-    if (!['month', 'season', 'all'].includes(period)) throw new HttpError(400, 'Invalid period');
-    const end = career.last_game_date as string | null;
-    let start = end;
-    if (end) {
-        const anchor = new Date(end + 'T00:00:00Z');
-        if (period === 'month') anchor.setUTCDate(anchor.getUTCDate() - 30);
-        if (period === 'season') {
-            anchor.setUTCFullYear(anchor.getUTCFullYear() - (anchor.getUTCMonth() < 6 ? 1 : 0));
-            anchor.setUTCMonth(6, 1);
-        }
-        start = period === 'all' ? '0001-01-01' : anchor.toISOString().slice(0, 10);
-    }
-    const players = (
-        await db
-            .prepare(
-                `SELECT p.*,w.player_id IS NOT NULL AS watched,
-      (SELECT max(c.in_game_date) FROM player_status_history c WHERE c.user_id=p.user_id AND c.save_id=p.save_id AND c.player_id=p.player_id AND c.is_deleted=0) AS observed_on,
-      h.overallrating AS baseline_overall,h.potential AS baseline_potential,h.in_game_date AS baseline_date
-      FROM player p LEFT JOIN player_watch w ON w.user_id=p.user_id AND w.save_id=p.save_id AND w.player_id=p.player_id
-      LEFT JOIN player_status_history h ON h.id=(SELECT b.id FROM player_status_history b WHERE b.user_id=p.user_id AND b.save_id=p.save_id AND b.player_id=p.player_id AND b.is_deleted=0 AND b.in_game_date>=? ORDER BY b.in_game_date LIMIT 1)
-      WHERE p.user_id=? AND p.save_id=? AND p.is_deleted=0 ORDER BY p.is_archived,p.player_name`,
-            )
-            .bind(start, userId, career.id)
-            .all<Row>()
-    ).results;
-    const overviews = squad(players);
-    return {
-        career,
-        period,
-        start: period === 'all' ? null : start,
-        end,
-        players: players.map((p, i) => ({
-            ...overviews[i],
-            archived: Boolean(p.is_archived),
-            watched: Boolean(p.watched),
-            baselineDate: p.baseline_date,
-            observedOn: p.observed_on,
-            overallChange:
-                p.baseline_date &&
-                p.baseline_date < p.observed_on &&
-                p.overallrating != null &&
-                p.baseline_overall != null
-                    ? p.overallrating - p.baseline_overall
-                    : null,
-            potentialChange:
-                p.baseline_date &&
-                p.baseline_date < p.observed_on &&
-                p.potential != null &&
-                p.baseline_potential != null
-                    ? p.potential - p.baseline_potential
-                    : null,
-            attributes: JSON.parse(historyDetails(p)),
-        })),
-    };
-}
-
 export async function careerRoutes(
     request: Request,
     db: D1Database,
     userId: number,
     version: number,
     body: () => Promise<Row>,
+    hasUnlimited = unlimitedByDefault,
 ): Promise<Response> {
     const url = new URL(request.url),
         path = url.pathname.replace(/\/$/, '');
     const reply = (data: unknown) => Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
     if (path === '/api/v1/careers') {
         if (request.method === 'GET') {
-            await resolveCareer(db, userId, version, null);
+            await resolveCareer(db, userId, version, null, hasUnlimited);
             return reply(
                 (
                     await db
@@ -162,48 +118,24 @@ export async function careerRoutes(
             if (!input || typeof input !== 'object' || Array.isArray(input))
                 throw new HttpError(400, 'JSON object is required');
             const name = careerName(input.name);
-            const count = await db
-                .prepare('SELECT count(*) AS n FROM career WHERE user_id=?')
-                .bind(userId)
-                .first<{ n: number }>();
-            if (count!.n >= 100) throw new HttpError(400, 'Career limit reached');
-            return reply(
-                await db
-                    .prepare('INSERT INTO career(user_id,game_version,name) VALUES (?,?,?) RETURNING *')
-                    .bind(userId, version, name)
-                    .first(),
-            );
+            const unlimited = await hasUnlimited();
+            const created = await db.prepare(
+                `INSERT INTO career(user_id,game_version,name)
+                 SELECT ?,?,? WHERE (SELECT count(*) FROM career WHERE user_id=?) < 100
+                 AND (? = 1 OR NOT ${hasActiveCareer}) RETURNING *`,
+            ).bind(userId, version, name, userId, Number(unlimited), userId).first();
+            if (!created) {
+                const active = await db.prepare(`SELECT ${hasActiveCareer} AS active`).bind(userId).first('active');
+                if (!unlimited && active) throw limitReached();
+                throw new HttpError(400, 'Career limit reached');
+            }
+            return reply(created);
         }
     }
-    const match = path.match(/^\/api\/v1\/careers\/(\d+)(?:\/(summary|watch))?$/);
+    const match = path.match(/^\/api\/v1\/careers\/(\d+)$/);
     if (!match) throw new HttpError(404, 'Not found');
     const career = await resolveCareer(db, userId, version, match[1]);
-    if (match[2] === 'summary' && request.method === 'GET')
-        return reply(await careerSummary(db, userId, career, url.searchParams.get('period') || 'month'));
-    if (match[2] === 'watch' && request.method === 'POST') {
-        const input = await body();
-        if (!input || typeof input !== 'object' || Array.isArray(input))
-            throw new HttpError(400, 'JSON object is required');
-        if (!Number.isSafeInteger(input.playerId) || typeof input.watched !== 'boolean')
-            throw new HttpError(400, 'Invalid watch preference');
-        if (
-            !(await db
-                .prepare('SELECT id FROM player WHERE user_id=? AND save_id=? AND player_id=? AND is_deleted=0')
-                .bind(userId, career.id, input.playerId)
-                .first())
-        )
-            throw new HttpError(404, 'Player not found');
-        await db
-            .prepare(
-                input.watched
-                    ? 'INSERT OR IGNORE INTO player_watch(user_id,save_id,player_id) VALUES (?,?,?)'
-                    : 'DELETE FROM player_watch WHERE user_id=? AND save_id=? AND player_id=?',
-            )
-            .bind(userId, career.id, input.playerId)
-            .run();
-        return reply({ success: true });
-    }
-    if (!match[2] && request.method === 'POST') {
+    if (request.method === 'POST') {
         const input = await body();
         if (!input || typeof input !== 'object' || Array.isArray(input))
             throw new HttpError(400, 'JSON object is required');
@@ -212,11 +144,14 @@ export async function careerRoutes(
                 .prepare('UPDATE career SET name=? WHERE user_id=? AND id=?')
                 .bind(careerName(input.name), userId, career.id)
                 .run();
-        else if (typeof input.archived === 'boolean')
-            await db
-                .prepare('UPDATE career SET is_archived=? WHERE user_id=? AND id=?')
-                .bind(Number(input.archived), userId, career.id)
-                .run();
+        else if (typeof input.archived === 'boolean') {
+            const unrestricted = input.archived || await hasUnlimited();
+            const update = await db.prepare(
+                `UPDATE career SET is_archived=? WHERE user_id=? AND id=?
+                 AND (? = 1 OR is_archived=0 OR NOT ${hasActiveCareer})`,
+            ).bind(Number(input.archived), userId, career.id, Number(unrestricted), userId).run();
+            if (!update.meta.changes) throw limitReached();
+        }
         else throw new HttpError(400, 'Invalid career update');
         return reply({ success: true });
     }

@@ -4,15 +4,26 @@ import {
   getDefaultGameVersionFromLocalStorage,
   removeToken,
 } from '../common/common.ts';
-import { getAvatarUrl, getColorByDiff } from '../common/player-helper.ts';
-import { Notification } from '@douyinfe/semi-ui';
+import { getColorByDiff } from '../common/player-helper.ts';
+import { PlayerAvatar } from './PlayerAvatar';
+import { LocaleConsumer, Notification } from '@douyinfe/semi-ui';
 import { StarIcon } from '../common/icons.tsx';
+
+type NotificationLabels = {
+  Overall: string;
+  Potential: string;
+  SkillMove: string;
+  WeakFoot: string;
+};
 
 /**
  * Send notification when player overall rating updated
  * @param payload
  */
-function overratingChangeNotification(payload: any) {
+function overratingChangeNotification(
+  payload: any,
+  labels: NotificationLabels,
+) {
   // {
   //     "playerID": 276839,
   //     "playerName": "Sebastiano Desplanches",
@@ -34,7 +45,7 @@ function overratingChangeNotification(payload: any) {
       <div className="flex">
         {/* Avatar */}
         <div>
-          <img className="h-20 w-20" src={getAvatarUrl(playerID)} alt="" />
+          <PlayerAvatar playerID={playerID} name="" size={80} />
         </div>
 
         {/* Notification */}
@@ -46,7 +57,7 @@ function overratingChangeNotification(payload: any) {
           </div>
           {/* Ovr / Pot */}
           <div className="flex mt-2 font-mono items-center">
-            <div className="font-bold text-gray-400">Ovr</div>
+            <div className="font-bold text-gray-400">{labels.Overall}</div>
             <div className="ml-4">{oldOverallrating}</div>
             <div className="w-10 text-center">{'→'}</div>
             <div
@@ -59,7 +70,7 @@ function overratingChangeNotification(payload: any) {
             </div>
           </div>
           <div className="flex mt-1 font-mono items-center">
-            <div className="font-bold text-gray-400">Pot</div>
+            <div className="font-bold text-gray-400">{labels.Potential}</div>
             <div className="ml-4">{oldPotential}</div>
             <div className="w-10 text-center">{'→'}</div>
             <div
@@ -76,7 +87,10 @@ function overratingChangeNotification(payload: any) {
   });
 }
 
-function skillMoveChangeNotification(payload: any) {
+function skillMoveChangeNotification(
+  payload: any,
+  labels: NotificationLabels,
+) {
   // {
   //     "playerID": 276839,
   //     "playerName": "Sebastiano Desplanches",
@@ -89,7 +103,7 @@ function skillMoveChangeNotification(payload: any) {
       <div className="flex">
         {/* Avatar */}
         <div>
-          <img className="h-20 w-20" src={getAvatarUrl(playerID)} alt="" />
+          <PlayerAvatar playerID={playerID} name="" size={80} />
         </div>
 
         {/* Notification */}
@@ -101,7 +115,7 @@ function skillMoveChangeNotification(payload: any) {
           </div>
           {/* Ovr / Pot */}
           <div className="flex mt-2 font-mono items-center">
-            <div className="font-bold text-gray-400">Skill moves</div>
+            <div className="font-bold text-gray-400">{labels.SkillMove}</div>
             <div className="ml-4">{oldSkillMoves}</div>
             <StarIcon classname={'text-yellow-400 h-4'} />
             <div className="w-10 text-center">{'→'}</div>
@@ -122,7 +136,10 @@ function skillMoveChangeNotification(payload: any) {
   });
 }
 
-function weakFootChangeNotification(payload: any) {
+function weakFootChangeNotification(
+  payload: any,
+  labels: NotificationLabels,
+) {
   // {
   //     "playerID": 276839,
   //     "playerName": "Sebastiano Desplanches",
@@ -140,7 +157,7 @@ function weakFootChangeNotification(payload: any) {
       <div className="flex">
         {/* Avatar */}
         <div>
-          <img className="h-20 w-20" src={getAvatarUrl(playerID)} alt="" />
+          <PlayerAvatar playerID={playerID} name="" size={80} />
         </div>
 
         {/* Notification */}
@@ -152,7 +169,7 @@ function weakFootChangeNotification(payload: any) {
           </div>
           {/* Ovr / Pot */}
           <div className="flex mt-2 font-mono items-center">
-            <div className="font-bold text-gray-400">Weak foot</div>
+            <div className="font-bold text-gray-400">{labels.WeakFoot}</div>
             <div className="ml-4">{oldWeakFootAbilityTypeCode}</div>
             <StarIcon classname={'text-yellow-400 h-4'} />
             <div className="w-10 text-center">{'→'}</div>
@@ -175,7 +192,7 @@ function weakFootChangeNotification(payload: any) {
   });
 }
 
-export const WebsocketNotification = () => {
+function NotificationConnection({ labels }: { labels: NotificationLabels }) {
   useEffect(() => {
     let stopped = false;
     let socket: WebSocket | undefined;
@@ -222,11 +239,11 @@ export const WebsocketNotification = () => {
           if (type === 'Snapshot.Saved')
             window.dispatchEvent(new Event('fct-snapshot-saved'));
           if (type === 'PlayerUpdate.Overall')
-            overratingChangeNotification(payload);
+            overratingChangeNotification(payload, labels);
           else if (type === 'PlayerUpdate.SkillMove')
-            skillMoveChangeNotification(payload);
+            skillMoveChangeNotification(payload, labels);
           else if (type === 'PlayerUpdate.WeakFoot')
-            weakFootChangeNotification(payload);
+            weakFootChangeNotification(payload, labels);
           window.dispatchEvent(new Event('fct-notifications-updated'));
         } catch {
           /* Ignore malformed or unrelated messages. */
@@ -282,6 +299,14 @@ export const WebsocketNotification = () => {
       if (heartbeat) clearInterval(heartbeat);
       socket?.close(1000, 'Page closed');
     };
-  }, []);
+  }, [labels]);
   return null;
-};
+}
+
+export function WebsocketNotification() {
+  return (
+    <LocaleConsumer componentName="NotificationItem">
+      {(labels: NotificationLabels) => <NotificationConnection labels={labels} />}
+    </LocaleConsumer>
+  );
+}

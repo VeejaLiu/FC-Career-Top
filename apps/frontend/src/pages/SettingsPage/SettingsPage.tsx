@@ -1,12 +1,64 @@
-import { Button } from '@douyinfe/semi-ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LocaleConsumer, Notification, Switch } from '@douyinfe/semi-ui';
+import {
+  Button,
+  LocaleConsumer,
+  Notification,
+  Select,
+  Switch,
+} from '@douyinfe/semi-ui';
 import { UserApis } from '../../service/UserApis';
+import {
+  currentLanguage,
+  LANGUAGE_LOCAL_STORAGE_KEY,
+} from '../../common/language';
+import {
+  getAppearance,
+  setAppearance,
+  type Appearance,
+} from '../../common/appearance';
+import { languageOptions } from '../../common/language-options';
 import ApiSecretKeyComponent from './ApiSecretKeyComponent';
 import AccountSettingComponent from './AccountSettingComponent';
+import ArchivedSaves from './ArchivedSaves';
 import './SettingsPage.css';
 
+function LanguageSettings() {
+  const selected = currentLanguage();
+  return (
+    <LocaleConsumer componentName="Navbar">
+      {(copy: { Language: string }) => (
+        <section
+          className="settings-section settings-choice settings-language"
+          aria-labelledby="language-heading"
+        >
+          <h2 id="language-heading">{copy.Language}</h2>
+          <Select
+            aria-label={copy.Language}
+            value={selected}
+            maxHeight={320}
+            optionList={languageOptions.map((option) => ({
+              value: option.key,
+              label: (
+                <span className="app-language-label" lang={option.tag}>
+                  <img src={option.icon} alt="" />
+                  <span>{option.label}</span>
+                </span>
+              ),
+            }))}
+            onChange={(value) => {
+              if (typeof value !== 'string' || value === selected) return;
+              localStorage.setItem(LANGUAGE_LOCAL_STORAGE_KEY, value);
+              window.location.reload();
+            }}
+          />
+        </section>
+      )}
+    </LocaleConsumer>
+  );
+}
+
 function SettingsContent({ copy }: { copy: any }) {
+  const [appearance, setSelectedAppearance] = useState(getAppearance);
   const [settings, setSettings] =
     useState<Awaited<ReturnType<typeof UserApis.getUserSetting>>>(null);
   const [loading, setLoading] = useState(true);
@@ -66,14 +118,43 @@ function SettingsContent({ copy }: { copy: any }) {
         <h1>{copy.Settings}</h1>
         <p>{copy.SettingsDescription}</p>
       </header>
-      <AccountSettingComponent localeData={copy} />
+      <LanguageSettings />
+      <section
+        className="settings-section settings-choice settings-appearance"
+        aria-labelledby="appearance-heading"
+      >
+        <h2 id="appearance-heading">{copy.Appearance}</h2>
+        <Select
+          aria-label={copy.Appearance}
+          value={appearance}
+          optionList={[
+            { value: 'system', label: copy.AppearanceSystem },
+            { value: 'light', label: copy.AppearanceLight },
+            { value: 'dark', label: copy.AppearanceDark },
+          ]}
+          onChange={(value) => {
+            const next = value as Appearance;
+            setAppearance(next);
+            setSelectedAppearance(next);
+          }}
+        />
+      </section>
       <section
         className="settings-section"
         aria-labelledby="notifications-heading"
       >
-        <div className="settings-section-heading">
-          <h2 id="notifications-heading">{copy.Notifications}</h2>
-          <p>{copy.NotificationsDescription}</p>
+        <div className="settings-section-heading settings-notifications-heading">
+          <div>
+            <h2 id="notifications-heading">{copy.Notifications}</h2>
+            <p>{copy.NotificationsDescription}</p>
+          </div>
+          <Switch
+            aria-label={copy.EnableNotifications}
+            checked={Boolean(settings?.enableNotification)}
+            loading={loading}
+            disabled={loading || !settings}
+            onChange={(value) => void update('enable_notification', value)}
+          />
         </div>
         {!loading && !settings && (
           <div className="settings-load-error" role="alert">
@@ -88,18 +169,6 @@ function SettingsContent({ copy }: { copy: any }) {
             </Button>
           </div>
         )}
-        <div className="settings-switch-row settings-switch-master">
-          <div className="settings-field-label">
-            <strong>{copy.EnableNotifications}</strong>
-          </div>
-          <Switch
-            aria-label={copy.EnableNotifications}
-            checked={Boolean(settings?.enableNotification)}
-            loading={loading}
-            disabled={loading || !settings}
-            onChange={(value) => void update('enable_notification', value)}
-          />
-        </div>
         {notificationItems.map((item) => (
           <div className="settings-switch-row" key={item.setting}>
             <div className="settings-field-label">{item.label}</div>
@@ -118,7 +187,9 @@ function SettingsContent({ copy }: { copy: any }) {
           </div>
         ))}
       </section>
+      <AccountSettingComponent localeData={copy} />
       <ApiSecretKeyComponent localeData={copy} />
+      <ArchivedSaves />
       <section className="settings-session">
         <div>
           <h2>{copy.Logout}</h2>
@@ -131,7 +202,7 @@ function SettingsContent({ copy }: { copy: any }) {
           disabled={loggingOut}
           onClick={() => void logout()}
         >
-          {copy.ClickToLogout}
+          {copy.Logout}
         </Button>
       </section>
     </div>

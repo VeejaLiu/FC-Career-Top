@@ -18,7 +18,7 @@
     "prettier-format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test:lua": "node tests/lua-diagnostics.mjs",
-    "test:ui": "node --test tests/trend-data.test.mjs tests/navigation.test.mjs tests/career-navigation.test.mjs tests/notification-errors.test.mjs"
+    "test:ui": "node --test tests/trend-data.test.mjs tests/navigation.test.mjs tests/career-navigation.test.mjs tests/notification-errors.test.mjs tests/player-avatar.test.mjs tests/photo-catalog.test.mjs tests/locales.test.mjs tests/player-resource-cache.test.mjs"
   },
   "dependencies": {
     "@douyinfe/semi-icons": "^2.63.1",
@@ -28,6 +28,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.26.0",
+    "react-virtuoso": "^4.18.24",
     "recharts": "^2.12.7"
   },
   "devDependencies": {

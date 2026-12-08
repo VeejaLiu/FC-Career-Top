@@ -1,3 +1,41 @@
+/* Semi sets its own font family on components, including body-level portals. */
+html body[theme-mode],
+body :is([class^='semi-'], [class*=' semi-']):not(code, pre, .semi-typography-code) {
+  font-family: var(--font-ui);
+}
+
+body .semi-input,
+body .semi-select-selection-text {
+  font-size: var(--type-body);
+}
+
+body .semi-table :is(th, td) {
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+}
+body .semi-table th {
+  font-weight: var(--weight-medium);
+}
+body .semi-table td {
+  font-weight: var(--weight-regular);
+}
+
+.app-language-label {
+  display: inline-flex;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.app-language-label img {
+  flex: none;
+  width: 20px;
+  height: 16px;
+  object-fit: contain;
+}
+
 /* Shared product palette, including Semi controls. */
 body {
   --semi-color-primary: #20824d;
@@ -15,9 +53,31 @@ body {
   --semi-color-fill-0: #f2f6f3;
   --semi-color-success: #20824d;
   --semi-color-success-light-active: #cce4d5;
+  --app-position-forward: #2458ba;
+  --app-position-midfield: #246638;
+  --app-position-defence: #785600;
+  --app-position-goalkeeper: #91410a;
+  --app-rating-low: #a42c36;
+  --app-rating-fair: #91410a;
+  --app-rating-average: #785600;
+  --app-rating-good: #456818;
+  --app-rating-high: #236438;
+  --app-rating-badge-text: #fff;
+  --app-award-surface: #fff5d1;
+  --app-award-text: #604500;
+  --app-award-border: #c5a135;
   --app-accent: #20824d;
-  background: #f7f9f7;
-  color: #202d26;
+  --app-action-bg: #20824d;
+  --app-action-hover: #196a3e;
+  --app-chart-potential: #7753a7;
+  --app-chart-grid: #e7ede9;
+  color-scheme: light;
+  --app-page-bg: #f7f9f7;
+  background: var(--app-page-bg);
+  color: var(--semi-color-text-0);
+}
+.app-rating-star {
+  color: var(--app-position-defence);
 }
 button,
 input,
@@ -35,7 +95,7 @@ a:focus-visible,
 input:not(.semi-input):focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #20824d;
+  outline: 2px solid var(--semi-color-focus-border);
   outline-offset: 3px;
 }
 .app-header {
@@ -43,5 +103,151 @@ summary:focus-visible {
   border-bottom: 1px solid var(--semi-color-border);
 }
 .auth-page {
-  background: #fff;
+  background: var(--semi-color-bg-0);
+}
+
+
+body[theme-mode='dark'] {
+  color-scheme: dark;
+  --app-page-bg: #202124;
+  --semi-color-bg-0: #2d2e30;
+  --semi-color-bg-1: #303134;
+  --semi-color-bg-2: #35363a;
+  --semi-color-bg-3: #3b3c40;
+  --semi-color-bg-4: #44464a;
+  --semi-color-text-0: #e8eaed;
+  --semi-color-text-1: #bdc1c6;
+  --semi-color-text-2: #a5a9af;
+  --semi-color-border: #45474b;
+  --semi-color-fill-0: #303134;
+  --semi-color-fill-1: #393a3e;
+  --semi-color-fill-2: #434549;
+  --semi-color-primary: #e8eaed;
+  --semi-color-primary-hover: #f1f3f4;
+  --semi-color-primary-active: #fff;
+  --semi-color-primary-disabled: #676a70;
+  --semi-color-primary-light-default: var(--semi-color-fill-0);
+  --semi-color-primary-light-hover: var(--semi-color-fill-1);
+  --semi-color-primary-light-active: var(--semi-color-fill-2);
+  --semi-color-focus-border: #bdc1c6;
+  --semi-color-success: #26783a;
+  --semi-color-success-hover: #2b803f;
+  --semi-color-success-light-active: #2e4332;
+  --app-position-forward: #78b6f1;
+  --app-position-midfield: #a3c96d;
+  --app-position-defence: #f1ac59;
+  --app-position-goalkeeper: #f38c8c;
+  --app-rating-low: #f38c8c;
+  --app-rating-fair: #f1ac59;
+  --app-rating-average: #ebc56d;
+  --app-rating-good: #a3c96d;
+  --app-rating-high: #79c788;
+  --app-rating-badge-text: var(--app-page-bg);
+  --app-award-surface: #3d321c;
+  --app-award-text: #f3d68a;
+  --app-award-border: #836b37;
+  --app-accent: #79c788;
+  --app-action-bg: #26783a;
+  --app-action-hover: #2b803f;
+  --app-chart-potential: #8ab4f8;
+  --app-chart-grid: var(--semi-color-border);
+}
+body[theme-mode='dark'] .semi-button-primary:not(:is(.semi-button-light, .semi-button-outline, .semi-button-borderless, :disabled)) {
+  background-color: var(--app-action-bg);
+}
+body[theme-mode='dark'] .semi-button-primary:not(:is(.semi-button-light, .semi-button-outline, .semi-button-borderless, :disabled)):hover {
+  background-color: var(--app-action-hover);
+}
+body[theme-mode='dark'] .semi-button-primary:not(:is(.semi-button-light, .semi-button-outline, .semi-button-borderless, :disabled)):active {
+  background-color: var(--app-action-bg);
+}
+body[theme-mode='dark'] :is(
+  .semi-checkbox-inner-checked .semi-checkbox-inner-display,
+  .semi-radio-inner-checked .semi-radio-inner-display
+) {
+  color: var(--app-page-bg);
+}
+body[theme-mode='dark'] img[alt='FC Career Top'] {
+  filter: invert(1);
+}
+body[theme-mode='dark'] :is(.text-black, .text-gray-700) {
+  color: var(--semi-color-text-0);
+}
+body[theme-mode='dark'] :is(.text-gray-300, .text-gray-400, .text-gray-500) {
+  color: var(--semi-color-text-2);
+}
+
+/* Shared interaction feedback for custom links and disclosure controls. */
+:is(
+  .app-brand,
+  .app-navigation-link,
+  .player-section-nav a,
+  .squad-section-nav a,
+  .trend-player,
+  .player-mobile-card,
+  .account-sheet-action,
+  .notification-item,
+  .settings-language-summary,
+  .profile-details summary,
+  .setup-step .semi-collapse-header,
+  .get-started-sidebar .semi-collapse-header
+) {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.app-brand {
+  border-radius: 8px;
+}
+.app-navigation-link:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(
+    .app-brand,
+    .player-section-nav a:not([aria-current='page']),
+    .squad-section-nav a:not([aria-current='page']),
+    .trend-player,
+    .settings-language-summary,
+    .profile-details summary,
+    .setup-step .semi-collapse-header,
+    .get-started-sidebar .semi-collapse-header
+  ):hover {
+    background-color: var(--semi-color-primary-light-default);
+    color: var(--semi-color-text-0);
+  }
+  :is(
+    .player-section-nav a[aria-current='page'],
+    .squad-section-nav a[aria-current='page']
+  ):hover {
+    background-color: var(--semi-color-primary-light-hover);
+  }
+  .player-mobile-card:hover {
+    background-color: var(--semi-color-primary-light-default);
+  }
+  :is(.auth-policy-links, .auth-contact) a:hover {
+    color: var(--app-accent);
+    text-decoration: underline;
+  }
+  .account-sheet-career .semi-select:not(.semi-select-disabled):hover,
+  .career-save-actions .semi-button-borderless:not(:disabled):hover {
+    background-color: var(--semi-color-primary-light-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .app-brand,
+    .header-icon-button,
+    .app-navigation-link,
+    .player-section-nav a,
+    .squad-section-nav a,
+    .trend-player,
+    .player-mobile-card,
+    .account-sheet-action,
+    .notification-item,
+    .settings-language-summary,
+    .profile-details summary,
+    .setup-step .semi-collapse-header,
+    .get-started-sidebar .semi-collapse-header
+  ) {
+    transition: none;
+  }
 }

@@ -8,9 +8,6 @@
 }
 .settings-page-heading h1 {
   margin: 0;
-  font-size: 28px;
-  font-weight: 650;
-  letter-spacing: -0.6px;
 }
 .settings-page-heading p,
 .settings-section-heading p,
@@ -35,8 +32,7 @@
 .settings-session h2 {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.15px;
+  font-weight: var(--weight-medium);
 }
 .settings-details {
   margin: 0;
@@ -45,7 +41,7 @@
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
   gap: 20px;
-  padding: 14px 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--semi-color-border);
 }
 .settings-detail-row dt {
@@ -75,7 +71,7 @@
 }
 .settings-method-name strong {
   font-size: 14px;
-  font-weight: 550;
+  font-weight: var(--weight-medium);
 }
 .settings-status {
   display: inline-flex;
@@ -97,11 +93,11 @@
 }
 .settings-status-active {
   color: var(--app-accent, #20824d);
-  background: rgba(32, 130, 77, 0.08);
+  background: var(--semi-color-primary-light-default);
 }
 .settings-google-connect {
   max-width: 400px;
-  padding: 4px 0 14px;
+  grid-column: 1 / -1;
 }
 .settings-google-connect .google-auth-button {
   justify-content: flex-start;
@@ -111,16 +107,25 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 54px;
-  padding: 12px 0;
+  min-height: 44px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--semi-color-border);
 }
 .settings-switch-row:last-child {
   border: 0;
   padding-bottom: 0;
 }
-.settings-switch-master {
-  padding-top: 4px;
+.settings-notifications-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.settings-notifications-heading .semi-switch {
+  flex: none;
+}
+.settings-switch-row:first-of-type {
+  border-top: 1px solid var(--semi-color-border);
 }
 .settings-field-label {
   min-width: 0;
@@ -188,12 +193,12 @@
   cursor: default;
 }
 .settings-button-primary {
-  background: var(--app-accent, #20824d);
+  background: var(--app-action-bg);
   color: #fff;
   border-color: transparent;
 }
 .settings-button-primary:hover {
-  background: #196b3e;
+  background: var(--app-action-hover);
 }
 .settings-button-danger {
   color: var(--semi-color-danger);
@@ -228,9 +233,6 @@
     gap: 18px;
     padding-top: 24px;
   }
-  .settings-page-heading h1 {
-    font-size: 24px;
-  }
   .settings-section {
     padding: 20px 18px;
     border-radius: 9px;
@@ -256,6 +258,8 @@
   }
   .settings-session {
     align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 }
 
@@ -271,9 +275,6 @@
 }
 .password-card h1 {
   margin: 0 0 24px;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.4;
 }
 .password-field {
   margin-bottom: 18px;
@@ -375,8 +376,8 @@
   cursor: pointer;
 }
 .password-button-primary {
-  border-color: var(--app-accent, #20824d);
-  background: var(--app-accent, #20824d);
+  border-color: var(--app-action-bg);
+  background: var(--app-action-bg);
   color: #fff;
 }
 .password-button:disabled,
@@ -422,7 +423,7 @@
 }
 .fct-dialog .semi-modal-title {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   line-height: 1.5;
 }
 .fct-dialog .semi-modal-body {
@@ -468,4 +469,93 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.settings-language-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: var(--weight-medium);
+  list-style: none;
+}
+.settings-language-summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-google-method {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.settings-login-methods .settings-language-summary {
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: 14px;
+}
+.settings-login-methods[open] .settings-language-summary > .semi-icon {
+  transform: rotate(180deg);
+}
+
+.settings-section.settings-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-height: 62px;
+  padding-block: 10px;
+}
+.settings-choice h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: var(--weight-medium);
+}
+.settings-choice .semi-select {
+  width: 180px;
+  max-width: 100%;
+  min-height: 40px;
+}
+
+.settings-language .semi-select {
+  width: 224px;
+}
+
+.settings-section.settings-archive {
+  padding-block: 0;
+}
+.settings-archive-version {
+  margin-inline-start: auto;
+  color: var(--semi-color-text-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+.settings-archive .settings-language-summary > .semi-icon {
+  margin-inline-start: auto;
+}
+.settings-archive-version + .semi-icon {
+  margin-inline-start: 0;
+}
+.settings-archive[open] summary > .semi-icon {
+  transform: rotate(180deg);
+}
+.settings-archive-content {
+  border-top: 1px solid var(--semi-color-border);
+  padding-bottom: 16px;
+}
+.settings-archive-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.settings-archive-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.settings-archive-date {
+  margin-top: 4px;
+  color: var(--semi-color-text-2);
+  font-size: 13px;
 }

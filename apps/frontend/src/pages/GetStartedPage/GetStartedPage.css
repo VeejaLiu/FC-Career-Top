@@ -8,9 +8,6 @@
   margin-bottom: 26px;
 }
 .get-started-heading h1 {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
   margin: 0 0 8px;
 }
 .get-started-heading p {
@@ -34,7 +31,7 @@
   gap: 16px;
   padding: 22px;
   margin-bottom: 16px;
-  background: #fff;
+  background: var(--semi-color-bg-0);
   border: 1px solid var(--semi-color-border);
   border-radius: 14px;
 }
@@ -43,11 +40,11 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  background: #edf2ef;
+  background: var(--semi-color-fill-0);
   color: var(--semi-color-text-2);
   border-radius: 50%;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: var(--weight-medium);
   flex: none;
 }
 .is-complete .setup-number {
@@ -59,8 +56,6 @@
   flex: 1;
 }
 .setup-step h2 {
-  font-size: 17px;
-  font-weight: 650;
   margin: 2px 0 8px;
 }
 .setup-step-body > p {
@@ -90,7 +85,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: #f3f7f4;
+  background: var(--semi-color-fill-0);
   border: 1px solid var(--semi-color-border);
   border-radius: 10px 10px 0 0;
 }
@@ -110,7 +105,7 @@
   border: 1px solid var(--semi-color-border);
   border-top: 0;
   border-radius: 0 0 10px 10px;
-  background: #fff;
+  background: var(--semi-color-bg-0);
   font-size: 13px;
 }
 .get-started-code .semi-collapse-header {
@@ -133,7 +128,7 @@
 }
 .setup-private {
   display: block;
-  color: #8c6b32;
+  color: var(--semi-color-warning);
   font-size: 12px;
   margin-top: 10px;
 }
@@ -143,7 +138,7 @@
 }
 .get-started-sidebar {
   border: 1px solid var(--semi-color-border);
-  background: #fff;
+  background: var(--semi-color-bg-0);
   border-radius: 14px;
   padding: 20px;
   font-size: 13px;
@@ -152,7 +147,7 @@
 .get-started-tutorial .semi-collapse-header,
 .get-started-details .semi-collapse-header {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 .get-started-video {
   width: 100%;
@@ -194,9 +189,6 @@
   .get-started-page {
     padding: 20px 12px 32px;
   }
-  .get-started-heading h1 {
-    font-size: 25px;
-  }
   .setup-step {
     padding: 16px 12px;
     gap: 10px;
@@ -205,9 +197,6 @@
     width: 26px;
     height: 26px;
     font-size: 12px;
-  }
-  .setup-step h2 {
-    font-size: 16px;
   }
   .setup-step-body > p {
     font-size: 13px;

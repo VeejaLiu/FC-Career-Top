@@ -1,10 +1,7 @@
 import { Button, Popover } from '@douyinfe/semi-ui';
 import { IconInfoCircle } from '@douyinfe/semi-icons';
 import { careerUiCopy } from './ui-copy';
-import {
-  normalizeLanguage,
-  LANGUAGE_LOCAL_STORAGE_KEY,
-} from '../../common/language';
+import { currentLanguage, languages } from '../../common/language';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { activeCareer, Career } from '../../service/CareerApis';
@@ -59,9 +56,7 @@ export function SyncStatus({
   useEffect(() => {
     if (data) onUpdate?.(data);
   }, [data, onUpdate]);
-  const language = normalizeLanguage(
-    localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY) || navigator.language,
-  );
+  const language = languages[currentLanguage()].tag;
   const problem = data?.last_error;
   const hint =
     problem && /older snapshot|earlier save/i.test(problem)
@@ -152,7 +147,7 @@ export function SyncStatus({
               {t.restore}
             </Button>
           ) : (
-            <Link to="/career">{t.restore} →</Link>
+            <Link to="/settings#archived-saves">{t.restore} →</Link>
           )
         ) : data?.last_upload ? (
           <Link to="/players">{t.current} →</Link>

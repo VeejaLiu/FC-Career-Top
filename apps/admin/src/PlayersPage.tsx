@@ -187,8 +187,8 @@ export function PlayersPage() {
             </Button>
           </div>
         )}
-        <DataState {...state} />
-        {!state.error && (
+        <DataState {...state} loading={state.loading && !state.data} />
+        {!state.error && state.data && (
           <Table
             dataSource={state.data?.items || []}
             loading={state.loading}

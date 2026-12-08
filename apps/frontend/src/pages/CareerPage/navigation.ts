@@ -1,7 +1,6 @@
 import { gameDateTime } from '../../components/trend-data.ts';
 
 export type DateRange = { from?: string | null; to?: string | null };
-export type CareerPeriod = 'month' | 'season' | 'all';
 
 export function historyLocation(
   location: { pathname: string; search: string; hash: string },
@@ -17,22 +16,6 @@ export function historyLocation(
     search: query.toString(),
     hash: location.hash,
   };
-}
-
-export function careerPeriod(search: string): CareerPeriod {
-  const value = new URLSearchParams(search).get('period');
-  return value === 'season' || value === 'all' ? value : 'month';
-}
-
-export function careerHistoryHref(playerId: number, range: DateRange = {}) {
-  const query = new URLSearchParams({
-    id: String(playerId),
-    view: 'history',
-  });
-  if (range.from && gameDateTime(range.from) != null)
-    query.set('from', range.from);
-  if (range.to && gameDateTime(range.to) != null) query.set('to', range.to);
-  return `/players-detail?${query}`;
 }
 
 export function historyInRange<T extends { inGameDate: string }>(
