@@ -1,57 +1,193 @@
 .pro-access-dialog {
-  width: min(420px, calc(100vw - 32px));
+  --pro-pitch: #174b38;
+  --pro-pitch-line: #d0edc3;
+  --pro-panel: #fbfdf9;
+  --pro-ink: #172f25;
+  --pro-muted: #4e6257;
+  --pro-rule: #dce6dc;
+  position: fixed;
+  width: min(480px, calc(100vw - 32px));
   max-width: 100%;
-  padding: 24px;
-  border: 1px solid var(--semi-color-border);
-  border-radius: var(--app-radius);
-  background: var(--semi-color-bg-0);
-  color: var(--semi-color-text-0);
-  box-shadow: 0 16px 48px rgb(0 0 0 / 20%);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--pro-rule);
+  border-radius: 20px;
+  background: var(--pro-panel);
+  color: var(--pro-ink);
+  box-shadow: 0 24px 84px rgb(15 38 27 / 30%);
 }
 
 .pro-access-dialog::backdrop {
-  background: rgb(0 0 0 / 48%);
+  background: rgb(18 34 28 / 54%);
 }
 
-.pro-access-dialog h2 {
-  margin: 0 0 12px;
-  font-size: 1.25rem;
+.pro-access-header {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 124px;
+  overflow: hidden;
+  padding: 22px 28px;
+  background: var(--pro-pitch);
+  color: #f7fcf2;
+}
+
+.pro-access-header h2 {
+  margin: 0;
+  padding-inline-end: 40px;
+  font-size: clamp(1.75rem, 5vw, 2.375rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.pro-access-pitch {
+  position: absolute;
+  z-index: -1;
+  inset: 14px -24px 14px auto;
+  width: 50%;
+  min-width: 154px;
+  border: 1px solid var(--pro-pitch-line);
+  border-radius: 5px;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.pro-access-pitch::before,
+.pro-access-pitch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.pro-access-pitch::before {
+  height: 100%;
+  border-left: 1px solid var(--pro-pitch-line);
+}
+
+.pro-access-pitch::after {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--pro-pitch-line);
+  border-radius: 50%;
+}
+
+.pro-access-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgb(247 252 242 / 24%);
+  border-radius: 50%;
+  background: var(--pro-pitch);
+  color: inherit;
+  cursor: pointer;
+}
+
+.pro-access-close:hover {
+  background: #256347;
+}
+
+.pro-access-benefits {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 22px 28px;
+  list-style: none;
+}
+
+.pro-access-benefits li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.pro-access-benefits li + li {
+  border-top: 1px solid var(--pro-rule);
+  padding-top: 16px;
+}
+
+.pro-access-benefit-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  background: #e6f0e3;
+  color: var(--pro-pitch);
+  font-size: 20px;
+}
+
+.pro-access-benefits h3 {
+  margin: 0 0 3px;
+  font-size: 1rem;
   font-weight: var(--weight-semibold);
 }
 
 .pro-access-dialog p {
-  margin: 0 0 24px;
+  margin: 0;
+  color: var(--pro-muted);
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
 .pro-access-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  gap: 12px;
+  padding: 16px 28px 22px;
+  border-top: 1px solid var(--pro-rule);
+  background: #f0f5ee;
 }
 
 .pro-access-discord {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  gap: 10px;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: var(--semi-border-radius-small);
-  background: var(--semi-color-primary);
-  color: var(--semi-color-white);
-  font-weight: var(--weight-medium);
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #174b38;
+  color: #f7fcf2;
+  text-align: center;
+  font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
-.pro-access-discord:hover,
+.pro-access-discord svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.pro-access-external {
+  justify-self: end;
+}
+
+.pro-access-discord:hover {
+  background: #103c2c;
+  color: #fff;
+}
+
+.pro-access-close:focus-visible,
 .pro-access-discord:focus-visible {
-  background: var(--semi-color-primary-hover);
-  color: var(--semi-color-white);
-  text-decoration: none;
+  outline: 2px solid #72ac7d;
+  outline-offset: 2px;
 }
 
-.pro-access-actions .semi-button {
-  min-height: 44px;
+@media (max-width: 480px) {
+  .pro-access-header,
+  .pro-access-benefits,
+  .pro-access-actions {
+    padding-inline: 18px;
+  }
 }
