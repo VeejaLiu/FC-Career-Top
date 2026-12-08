@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Dropdown, Modal, Spin } from '@douyinfe/semi-ui';
+import { Banner, Button, Dropdown, Spin } from '@douyinfe/semi-ui';
 import { IconMore, IconPlus } from '@douyinfe/semi-icons';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import {
@@ -28,6 +28,7 @@ export default function CareerPage() {
   );
   const [nameForm, setNameForm] = useState<'create' | Career | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<Career>();
+  const archiveDialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [actionError, setActionError] = useState('');
@@ -39,6 +40,13 @@ export default function CareerPage() {
     window.addEventListener('fct-careers-updated', reload);
     return () => window.removeEventListener('fct-careers-updated', reload);
   }, [reload]);
+
+  useLayoutEffect(() => {
+    const dialog = archiveDialog.current;
+    if (!archiveTarget || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [archiveTarget]);
 
   function updateCareers() {
     window.dispatchEvent(new Event('fct-careers-updated'));
@@ -206,36 +214,49 @@ export default function CareerPage() {
         />
       )}
       {archiveTarget && (
-        <Modal
-          title={t.archive}
-          className="career-action-modal"
-          visible
-          centered
-          width={420}
-          style={{ maxWidth: 'calc(100vw - 32px)' }}
-          okText={t.archive}
-          cancelText={t.cancel}
-          okType="warning"
-          confirmLoading={busy}
-          cancelButtonProps={{ disabled: busy }}
-          maskClosable={!busy}
-          closeOnEsc={!busy}
-          closable={!busy}
-          onCancel={() => {
+        <dialog
+          ref={archiveDialog}
+          className="career-name-modal"
+          aria-labelledby="career-archive-title"
+          aria-describedby="career-archive-description"
+          onCancel={(event) => {
+            event.preventDefault();
             if (!pending.current) setArchiveTarget(undefined);
           }}
-          onOk={() => void archiveCareer(archiveTarget)}
         >
+          <div className="career-name-modal-heading">
+            <h2 id="career-archive-title">{t.archive}</h2>
+          </div>
           <p>
             <strong>{archiveTarget.name}</strong>
           </p>
-          <p>{careerUiCopy().archiveHint}</p>
+          <p id="career-archive-description">{careerUiCopy().archiveHint}</p>
           {actionError && (
             <p className="career-form-error" role="alert">
               {actionError}
             </p>
           )}
-        </Modal>
+          <div className="career-name-modal-actions">
+            <Button
+              htmlType="button"
+              disabled={busy}
+              onClick={() => {
+                if (!pending.current) setArchiveTarget(undefined);
+              }}
+            >
+              {t.cancel}
+            </Button>
+            <Button
+              htmlType="button"
+              theme="solid"
+              type="warning"
+              loading={busy}
+              onClick={() => void archiveCareer(archiveTarget)}
+            >
+              {t.archive}
+            </Button>
+          </div>
+        </dialog>
       )}
     </div>
   );

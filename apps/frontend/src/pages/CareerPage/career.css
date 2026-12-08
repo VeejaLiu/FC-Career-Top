@@ -362,16 +362,6 @@
   background: var(--semi-color-text-2);
 }
 
-@media (max-width: 700px) {
-  .career-action-modal .semi-modal-footer .semi-button {
-    min-height: 44px;
-  }
-  .career-action-modal .semi-modal-close {
-    width: 44px;
-    height: 44px;
-  }
-}
-
 .career-page.career-saves {
   max-width: 900px;
 }
