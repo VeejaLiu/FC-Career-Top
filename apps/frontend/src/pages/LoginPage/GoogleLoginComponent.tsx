@@ -253,7 +253,7 @@ export function AuthPolicyLinks() {
   return (
     <div className="auth-policy-links">
       <a href="https://www.fccareer.top/pricing" target="_blank" rel="noopener noreferrer">
-        {language === 'zh' ? '价格' : language === 'zh-TW' ? '價格' : 'Pricing'}
+        Pro
       </a>
       <a
         href={`${website}/privacy`}

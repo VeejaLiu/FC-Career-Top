@@ -6,6 +6,7 @@ const destinations = new Set([
   '/get-started',
   '/settings',
   '/settings/password',
+  '/pro',
   '/billing/sandbox',
   '/billing/checkout',
 ]);

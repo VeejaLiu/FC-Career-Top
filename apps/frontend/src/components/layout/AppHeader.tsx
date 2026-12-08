@@ -25,6 +25,7 @@ import { preloadPlayerListPage } from '../../pages/player-route-loaders';
 import { navigationItems } from './navigation';
 import { ResponsivePopover } from '../ResponsivePopover';
 import { HeaderIconButton } from './HeaderIconButton';
+import { ProAccessDialog, proAccessCopy } from '../ProAccessDialog';
 import logo from '../../assets/image/logo.svg';
 import { CareerBar } from '../../pages/CareerPage/CareerBar';
 import { GAME_VERSIONS } from '../../constant/game-versions';
@@ -84,6 +85,7 @@ export function AppHeader() {
   const { pathname } = useLocation();
   const [playerCount, setPlayerCount] = useState(0);
   const [username, setUsername] = useState('');
+  const [proOpen, setProOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [version, setVersion] = useState<number>();
@@ -173,6 +175,16 @@ export function AppHeader() {
             </div>
           )}
           <div className="app-header-actions">
+            <Button
+              htmlType="button"
+              className="app-pro-button"
+              aria-label={proAccessCopy().title}
+              aria-haspopup="dialog"
+              onClick={() => setProOpen(true)}
+            >
+              Pro
+            </Button>
+            {proOpen && <ProAccessDialog onClose={() => setProOpen(false)} />}
             <LocaleConsumer componentName="NotificationPopover">
               {(notificationLocale: any) => (
                 <ResponsivePopover

@@ -68,6 +68,10 @@
   gap: 8px;
   flex-shrink: 0;
 }
+.app-pro-button.semi-button {
+  min-height: 44px;
+  min-width: 44px;
+}
 .header-icon-button {
   display: inline-grid;
   place-items: center;

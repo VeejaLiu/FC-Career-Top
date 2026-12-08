@@ -1,0 +1,57 @@
+.pro-access-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-width: 100%;
+  padding: 24px;
+  border: 1px solid var(--semi-color-border);
+  border-radius: var(--app-radius);
+  background: var(--semi-color-bg-0);
+  color: var(--semi-color-text-0);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 20%);
+}
+
+.pro-access-dialog::backdrop {
+  background: rgb(0 0 0 / 48%);
+}
+
+.pro-access-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  font-weight: var(--weight-semibold);
+}
+
+.pro-access-dialog p {
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+.pro-access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.pro-access-discord {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--semi-border-radius-small);
+  background: var(--semi-color-primary);
+  color: var(--semi-color-white);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.pro-access-discord:hover,
+.pro-access-discord:focus-visible {
+  background: var(--semi-color-primary-hover);
+  color: var(--semi-color-white);
+  text-decoration: none;
+}
+
+.pro-access-actions .semi-button {
+  min-height: 44px;
+}

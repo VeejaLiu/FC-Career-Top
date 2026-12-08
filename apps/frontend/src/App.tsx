@@ -6,6 +6,7 @@ import { AppHeader } from './components/layout/AppHeader';
 import { LoadingComponent, PlayerLoadingComponent } from './components/Other';
 import { WebsocketNotification } from './components/WebsocketNotification';
 import { PlayerPhotoSync } from './components/PlayerPhotoSync';
+import { ProAccessDialog } from './components/ProAccessDialog';
 import { loadPlayerListPage, loadPlayerTrendsPage } from './pages/player-route-loaders';
 import './App.css';
 
@@ -61,7 +62,16 @@ export default function App() {
           />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="billing/sandbox" element={<BillingPage />} />
-          <Route path="billing/checkout" element={<BillingPage mode="live" />} />
+          <Route
+            path="pro"
+            element={
+              <ProAccessDialog onClose={() => navigate('/career', { replace: true })} />
+            }
+          />
+          <Route
+            path="billing/checkout"
+            element={<Navigate to="/pro" replace />}
+          />
           <Route path="settings/password" element={<ChangePasswordPage />} />
           <Route path="get-started" element={<GetStartedPage />} />
           <Route
