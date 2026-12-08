@@ -244,7 +244,7 @@ export function App() {
           <Routes>
           <Route path="/growth" element={<GrowthPage />} />
             <Route path="/" element={<OverviewPage />} />
-            <Route path="/users" element={<UsersPage />} />
+            <Route path="/users" element={<UsersPage canManagePro={actor.role === "owner"} />} />
             <Route path="/players" element={<PlayersPage />} />
             <Route path="/lua-errors" element={<LuaErrorsPage />} />
             <Route path="/audit" element={<AuditPage />} />

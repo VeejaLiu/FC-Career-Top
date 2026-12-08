@@ -135,7 +135,7 @@ export async function handleAdmin(
         );
         return response({ items, total, page, limit });
     }
-    const userMatch = path.match(/^\/api\/v1\/admin\/users\/(\d+)(?:\/(status|revoke-session|rotate-key))?$/);
+    const userMatch = path.match(/^\/api\/v1\/admin\/users\/(\d+)(?:\/(status|revoke-session|rotate-key|pro))?$/);
     if (userMatch) {
         const id = integer(userMatch[1], 1);
         const target = await first(`SELECT ${userColumns} FROM user u WHERE u.id=? AND u.is_deleted=0`, id);
@@ -153,11 +153,40 @@ export async function handleAdmin(
                 'SELECT count(*) AS count FROM player_status_history WHERE user_id=? AND is_deleted=0',
                 id,
             );
-            return response({ ...target, versions, settings, snapshots: history!.count });
+            const grant = await first(
+                `SELECT granted_at,expires_at,
+                 (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP) AS active
+                 FROM manual_pro_grant WHERE user_id=?`,
+                id,
+            );
+            return response({
+                ...target, versions, settings, snapshots: history!.count,
+                manualPro: grant ? { expiresAt: grant.expires_at, active: Boolean(grant.active) } : null,
+            });
         }
         if (request.method !== 'POST' || !userMatch[2]) throw new HttpError(405, 'Method not allowed');
         const action = userMatch[2];
-        if (action === 'status') {
+        if (action === 'pro') {
+            if (actor.role !== 'owner') throw new HttpError(403, '仅所有者可以管理 Pro 权限');
+            const input = await body();
+            if (!input || typeof input !== 'object' || !('granted' in input) || typeof input.granted !== 'boolean')
+                throw new HttpError(400, 'granted must be boolean');
+            const duration = 'durationDays' in input ? input.durationDays : null;
+            if (input.granted && duration !== null &&
+                (typeof duration !== 'number' || !Number.isSafeInteger(duration) || duration < 1 || duration > 3650))
+                throw new HttpError(400, '有效期必须为 1 到 3650 天，长期有效请留空');
+            const durationDays = typeof duration === 'number' ? duration : null;
+            await db.batch([
+                input.granted
+                    ? sql(
+                        `INSERT INTO manual_pro_grant(user_id,expires_at) VALUES (?,datetime('now', '+' || ? || ' days'))
+                         ON CONFLICT(user_id) DO UPDATE SET granted_at=CURRENT_TIMESTAMP,expires_at=excluded.expires_at`,
+                        id, durationDays,
+                    )
+                    : sql('DELETE FROM manual_pro_grant WHERE user_id=?', id),
+                audit(input.granted ? 'grant-pro' : 'revoke-pro', id),
+            ]);
+        } else if (action === 'status') {
             const input = await body();
             if (!input || typeof input !== 'object' || !('disabled' in input) || typeof input.disabled !== 'boolean')
                 throw new HttpError(400, 'disabled must be boolean');

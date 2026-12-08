@@ -147,8 +147,8 @@ assert.notEqual(newSecret, secret);
 assert.match(newSecret, /^fct-[a-f0-9]{64}$/);
 await call('/api/v1/player/bulk?gameVersion=25', { key: legacySecret, body: [snapshot[0]], status: 401 });
 await call('/api/v1/player/bulk?gameVersion=25', { key: secret, body: [snapshot[0]], status: 401 });
-await call('/api/v1/player/bulk?gameVersion=24', { key: newSecret, body: [snapshot[0]] });
-assert.equal(await call('/api/v1/player/count?gameVersion=24', { token }), 1);
+await call('/api/v1/player/bulk?gameVersion=24', { key: newSecret, body: [snapshot[0]], status: 409 });
+assert.equal(await call('/api/v1/player/count?gameVersion=24', { token }), 0);
 const nextPassword = 'WorkerNext!456';
 await call('/api/v1/user/password', {
     token: otherToken,

@@ -34,6 +34,8 @@ config.vars = {
     ALLOWED_ORIGINS: `http://localhost:3003,http://localhost:${port + 1},https://app.fccareer.top`,
     ADMIN_ALLOWED_ORIGINS: `http://localhost:3003,http://localhost:${port + 1}`,
     CUSTOMER_ALLOWED_ORIGINS: 'http://localhost:3003',
+    CAREER_LIMIT_ENABLED: 'true',
+    PLAYER_PHOTO_ENTITLEMENT_ENABLED: 'true',
 };
 config.d1_databases[0].migrations_dir = migrations;
 writeFileSync(configFile, JSON.stringify(config), { mode: 0o600 });
@@ -157,6 +159,9 @@ try {
         '0011_careers_and_history.sql',
         '0012_career_index_cutover.sql',
         '0013_customer_sessions.sql',
+        '0014_player_photos.sql',
+        '0021_manual_pro_grants.sql',
+        '0022_manual_pro_expiry.sql',
     ])
         cpSync(join(backend, 'db/d1-migrations', name), join(migrations, name));
     await command(['d1', 'migrations', 'apply', 'fc-career-top', '--local']);
@@ -228,6 +233,34 @@ try {
     });
     await call('/api/v1/admin/administrators', { cookie: operatorLogin.cookie, status: 403 });
     await call('/api/v1/admin/users', { cookie: operatorLogin.cookie });
+    const proPath = `/api/v1/admin/users/${userId}/pro`;
+    const photoAccess = '/api/v1/player/photo-access';
+    const careerPath = '/api/v1/careers?gameVersion=25';
+    await call(proPath, { cookie: operatorLogin.cookie, body: { granted: true }, status: 403 });
+    await call(proPath, { token: userToken, body: { granted: true }, status: 401 });
+    assert.deepEqual(await call(photoAccess, { token: userToken }), { allowed: false, restricted: true });
+    await call('/api/v1/player/photo/25/158023', { token: userToken, status: 403 });
+    await call('/api/v1/player/count?gameVersion=25', { token: userToken });
+    const denied = await call(careerPath, { token: userToken, body: { name: 'Second save' }, status: 409 });
+    assert.equal(denied.code, 'ACTIVE_CAREER_LIMIT');
+    const manualPro = async () => (await call(`/api/v1/admin/users/${userId}`, { cookie })).data.manualPro;
+    await call(proPath, { cookie, body: { granted: true, durationDays: 0 }, status: 400 });
+    await call(proPath, { cookie, body: { granted: true, durationDays: 30 } });
+    const timedGrant = await manualPro();
+    assert.equal(timedGrant.active, true);
+    const expiresIn = Date.parse(timedGrant.expiresAt.replace(' ', 'T') + 'Z') - Date.now();
+    assert.ok(expiresIn > 29 * 86400000 && expiresIn <= 30 * 86400000);
+    assert.deepEqual(await call(photoAccess, { token: userToken }), { allowed: true, restricted: true });
+    assert.equal((await call('/api/v1/player/photos?gameVersion=25', { token: userToken })).allowed, true);
+    await call(careerPath, { token: userToken, body: { name: 'Second save' } });
+    await call('/api/v1/billing/live/checkout', { token: userToken, body: {}, status: 404 });
+    await query(`UPDATE manual_pro_grant SET expires_at=CURRENT_TIMESTAMP WHERE user_id=${userId}`);
+    assert.equal((await manualPro()).active, false);
+    assert.deepEqual(await call(photoAccess, { token: userToken }), { allowed: false, restricted: true });
+    await call(careerPath, { token: userToken, body: { name: 'Expired grant' }, status: 409 });
+    await call(proPath, { cookie, body: { granted: true, durationDays: null } });
+    assert.deepEqual(await manualPro(), { active: true, expiresAt: null });
+
     await call('/api/v1/admin/administrators/1/status', { cookie, body: { disabled: true }, status: 400 });
     await call('/api/v1/admin/password', {
         cookie,
@@ -414,7 +447,13 @@ try {
     assert.equal(changedIp.status, 429, 'Customer quota survives IP changes');
     await call('/api/v1/admin/users', { token: customer.token, status: 401 });
     await call('/api/v1/admin/me', { cookie });
+    await call(proPath, { cookie, body: { granted: false } });
+    assert.equal(await manualPro(), null);
+    assert.deepEqual(await call(photoAccess, { token: userToken }), { allowed: false, restricted: true });
+    await call(careerPath, { token: userToken, body: { name: 'Third save' }, status: 409 });
     const audit = (await call('/api/v1/admin/audit', { cookie })).data.items;
+    assert.ok(audit.some((event) => event.action === 'grant-pro'));
+    assert.ok(audit.some((event) => event.action === 'revoke-pro'));
     assert.ok(audit.some((a) => a.action === 'change-admin-password'));
     assert.ok(audit.every((a) => 'actor_username' in a && !('actor_email' in a)));
     assert.ok(!JSON.stringify(audit).includes(newSecret));

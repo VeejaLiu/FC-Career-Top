@@ -7,7 +7,7 @@ import { date, game, normalize, positions, positionType, Row, squad, trend } fro
 import { playerFields } from './player-fields';
 import { HttpError } from './http';
 import {
-    billingEnabled, billingSubscription, checkoutEnabled, handlePaddleWebhook, hasPaidSubscription, hasUnlimitedCareers, startCheckout,
+    billingEnabled, billingSubscription, checkoutEnabled, handlePaddleWebhook, hasProAccess, hasUnlimitedCareers, startCheckout,
     type BillingMode, type PaddleBillingEnv,
 } from './paddle-billing';
 import { handleAdmin } from './admin';
@@ -534,10 +534,10 @@ export class Backend extends DurableObject<Env> {
         const photosRestricted = this.env.PLAYER_PHOTO_ENTITLEMENT_ENABLED === 'true';
         if (photoAccess && !photosRestricted) return json({ allowed: true, restricted: false });
         const user = await this.user(request);
-        if (photoAccess) return json({ allowed: await hasPaidSubscription(this.env, user.id), restricted: true });
+        if (photoAccess) return json({ allowed: await hasProAccess(this.env, user.id), restricted: true });
         const protectedPhoto = photosRestricted && /^\/api\/v1\/player\/photo\/(24|25|26|27)\/([1-9]\d{0,8})$/.exec(path);
         if (protectedPhoto && ['GET', 'HEAD'].includes(method)) {
-            if (!(await hasPaidSubscription(this.env, user.id))) throw new HttpError(403, 'Player photos require a subscription');
+            if (!(await hasProAccess(this.env, user.id))) throw new HttpError(403, 'Player photos require Pro access');
             const response = await servePlayerPhoto(request, { DB: this.env.DB, PHOTO_STORE: createCosPhotoStore(this.env) },
                 Number(protectedPhoto[1]), Number(protectedPhoto[2]));
             const headers = new Headers(response.headers);
@@ -551,7 +551,7 @@ export class Backend extends DurableObject<Env> {
             return json({ transactionId: await startCheckout(this.env, user.id, billingMode) });
         }
         if (path === '/api/v1/player/photos' && method === 'GET') {
-            const allowed = !photosRestricted || await hasPaidSubscription(this.env, user.id);
+            const allowed = !photosRestricted || await hasProAccess(this.env, user.id);
             const catalog = allowed ? await userPhotoCatalog(this.env.DB, user.id, game(url.searchParams.get('gameVersion'))) : { photos: [] };
             return json({ ...catalog, allowed });
         }

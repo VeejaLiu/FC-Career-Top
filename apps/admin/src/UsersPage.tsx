@@ -6,6 +6,7 @@ import {
   Card,
   Descriptions,
   Input,
+  InputNumber,
   Modal,
   Select,
   SideSheet,
@@ -20,11 +21,18 @@ import { PageTitle } from "./OverviewPage";
 import { DataState, useData } from "./useData";
 interface Action {
   user: User;
-  kind: "status" | "revoke-session" | "rotate-key";
+  kind: "status" | "revoke-session" | "rotate-key" | "pro";
+  granted?: boolean;
   title: string;
   description: string;
 }
-function UserInfo({ id }: { id: number }) {
+function UserInfo({
+  id,
+  onProChange,
+}: {
+  id: number;
+  onProChange?: (user: UserDetail, granted: boolean) => void;
+}) {
   const state = useData<UserDetail>(`/users/${id}`);
   const user = state.data;
   return (
@@ -39,6 +47,33 @@ function UserInfo({ id }: { id: number }) {
               { key: "用户名", value: user.username },
               { key: "邮箱", value: user.email },
               { key: "账户状态", value: user.is_disabled ? "已停用" : "正常" },
+              {
+                key: "手动 Pro 权限",
+                value: (
+                  <Space wrap>
+                    <Tag color={user.manualPro?.active ? "green" : "grey"}>
+                      {user.manualPro?.active ? "已授予" : user.manualPro ? "已到期" : "未授予"}
+                    </Tag>
+                    {user.manualPro && (
+                      <span>
+                        {user.manualPro.expiresAt
+                          ? `到期时间：${formatDate(user.manualPro.expiresAt)}`
+                          : "长期有效"}
+                      </span>
+                    )}
+                    {onProChange && (
+                      <Button size="small" onClick={() => onProChange(user, true)}>
+                        {user.manualPro?.active ? "调整有效期" : "授予 Pro"}
+                      </Button>
+                    )}
+                    {onProChange && user.manualPro?.active && (
+                      <Button size="small" onClick={() => onProChange(user, false)}>
+                        撤销手动 Pro
+                      </Button>
+                    )}
+                  </Space>
+                ),
+              },
               { key: "注册时间", value: formatDate(user.create_time) },
               { key: "成长记录", value: user.snapshots },
               {
@@ -81,19 +116,21 @@ function UserInfo({ id }: { id: number }) {
     </>
   );
 }
-export function UsersPage() {
+export function UsersPage({ canManagePro }: { canManagePro: boolean }) {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
+  const [detailRevision, setDetailRevision] = useState(0);
   const [selected, setSelected] = useState<number>();
   const [action, setAction] = useState<Action>();
+  const [durationDays, setDurationDays] = useState<number | string>("");
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const state = useData<Page<User>>(
     `/users?${new URLSearchParams({ q: search, status, page: String(page), limit: "20" })}`,
   );
-  function ask(user: User, kind: Action["kind"]) {
+  function ask(user: User, kind: Exclude<Action["kind"], "pro">) {
     const actions = {
       status: {
         title: user.is_disabled ? "恢复账户" : "停用账户",
@@ -115,15 +152,35 @@ export function UsersPage() {
     setActionError("");
     setAction({ user, kind, ...actions[kind] });
   }
+  function askPro(user: UserDetail, granted: boolean) {
+    setDurationDays("");
+    setActionError("");
+    setAction({
+      user,
+      kind: "pro",
+      granted,
+      title: granted ? (user.manualPro?.active ? "调整 Pro 有效期" : "授予 Pro") : "撤销手动 Pro",
+      description: granted
+        ? "此用户将获得多存档和球员照片权限。有效期从确认时重新计算，留空为长期有效。"
+        : "撤销手动授予的权限；通过其他方式获得的 Pro 权限继续有效。",
+    });
+  }
   async function confirm() {
     if (!action) return;
+    const duration = durationDays === "" ? null : Number(durationDays);
+    if (action.kind === "pro" && action.granted && duration !== null &&
+        (!Number.isSafeInteger(duration) || duration < 1 || duration > 3650)) {
+      setActionError("请输入 1 到 3650 之间的整数，或留空设为长期有效。");
+      return;
+    }
     setBusy(true);
     setActionError("");
     try {
-      await api(
-        `/users/${action.user.id}/${action.kind}`,
-        action.kind === "status" ? { disabled: !action.user.is_disabled } : {},
-      );
+      const body = action.kind === "status"
+        ? { disabled: !action.user.is_disabled }
+        : action.kind === "pro" ? { granted: action.granted, durationDays: duration } : {};
+      await api(`/users/${action.user.id}/${action.kind}`, body);
+      if (action.kind === "pro") setDetailRevision((value) => value + 1);
       Toast.success("操作已完成");
       setAction(undefined);
       state.reload();
@@ -256,7 +313,13 @@ export function UsersPage() {
         onCancel={() => setSelected(undefined)}
         width={560}
       >
-        {selected !== undefined && <UserInfo key={selected} id={selected} />}
+        {selected !== undefined && (
+          <UserInfo
+            key={`${selected}:${detailRevision}`}
+            id={selected}
+            onProChange={canManagePro ? askPro : undefined}
+          />
+        )}
       </SideSheet>
       <Modal
         title={action?.title}
@@ -276,6 +339,20 @@ export function UsersPage() {
           用户：<strong>{action?.user.email}</strong>
         </p>
         <p>{action?.description}</p>
+        {action?.kind === "pro" && action.granted && (
+          <label>
+            有效天数
+            <InputNumber
+              aria-label="有效天数"
+              min={1}
+              max={3650}
+              value={durationDays}
+              onChange={setDurationDays}
+              placeholder="留空即长期有效"
+              disabled={busy}
+            />
+          </label>
+        )}
         {actionError && (
           <Banner
             type="danger"

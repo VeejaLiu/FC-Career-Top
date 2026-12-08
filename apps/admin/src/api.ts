@@ -47,6 +47,7 @@ export interface UserDetail extends User {
     enable_notification: number;
   } | null;
   snapshots: number;
+  manualPro: { expiresAt: string | null; active: boolean } | null;
 }
 export interface Player {
   id: number;

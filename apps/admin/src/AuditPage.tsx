@@ -7,6 +7,8 @@ const labels: Record<string, string> = {
   "disable-user": "停用账户",
   "enable-user": "恢复账户",
   "revoke-session": "强制退出登录",
+  "grant-pro": "授予 Pro",
+  "revoke-pro": "撤销手动 Pro",
   "rotate-key": "重置上传密钥",
   "bootstrap-admin": "初始化管理员",
   "migrate-administrator": "迁移独立管理员账户",

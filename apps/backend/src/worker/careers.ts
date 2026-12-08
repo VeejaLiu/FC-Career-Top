@@ -5,7 +5,7 @@ const hasActiveCareer = 'EXISTS (SELECT 1 FROM career WHERE user_id = ? AND is_a
 const unlimitedByDefault = async () => true;
 
 const limitReached = () => new HttpError(409,
-    'Free accounts can have one active save. Archive your active save to use another, or subscribe for multiple saves.',
+    'Free accounts can have one active save. Archive your active save to use another, or get Pro for multiple saves.',
     'ACTIVE_CAREER_LIMIT');
 
 export async function resolveCareer(

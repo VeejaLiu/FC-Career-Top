@@ -243,10 +243,17 @@ export async function startCheckout(env: PaddleBillingEnv, userId: number, mode:
 }
 
 export async function hasUnlimitedCareers(env: PaddleBillingEnv, userId: number) {
-    return env.CAREER_LIMIT_ENABLED !== 'true' || hasPaidSubscription(env, userId);
+    return env.CAREER_LIMIT_ENABLED !== 'true' || hasProAccess(env, userId);
 }
 
-export async function hasPaidSubscription(env: PaddleBillingEnv, userId: number) {
+export async function hasProAccess(env: PaddleBillingEnv, userId: number) {
+    const grant = await env.DB.prepare(
+        'SELECT user_id FROM manual_pro_grant WHERE user_id=? AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)',
+    ).bind(userId).first();
+    return grant !== null || hasPaidSubscription(env, userId);
+}
+
+async function hasPaidSubscription(env: PaddleBillingEnv, userId: number) {
     const mode = billingEnabled(env, 'live') ? 'live' : 'sandbox';
     return billingEnabled(env, mode) && (await billingSubscription(env, userId, mode)).entitled;
 }
