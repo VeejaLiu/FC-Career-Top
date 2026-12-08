@@ -5,7 +5,9 @@ import {
   LocaleConsumer,
   Notification,
   Space,
+  Tooltip,
 } from '@douyinfe/semi-ui';
+import { IconHelpCircleStroked } from '@douyinfe/semi-icons';
 import { UserApis } from '../../service/UserApis.ts';
 import { setToken } from '../../common/common.ts';
 import { loginDestination } from '../../common/login-destination';
@@ -125,7 +127,23 @@ export const LoginComponent = ({ setIsLogin }: { setIsLogin: any }) => {
               />
               <Form.Input
                 mode={'password'}
-                label={{ text: localeData.password }}
+                label={{
+                  text: (
+                    <span className="inline-flex items-center gap-1">
+                      {localeData.password}
+                      {localeData.ForgetPasswordTooltip && (
+                        <Tooltip content={localeData.ForgetPasswordTooltip}>
+                          <button
+                            type="button"
+                            aria-label={localeData.ForgetPasswordTooltip}
+                          >
+                            <IconHelpCircleStroked aria-hidden="true" />
+                          </button>
+                        </Tooltip>
+                      )}
+                    </span>
+                  ),
+                }}
                 field="password"
                 name="password"
                 autoComplete="current-password"
