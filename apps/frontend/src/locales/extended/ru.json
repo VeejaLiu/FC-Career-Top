@@ -15,6 +15,7 @@
     "usernameEmail": "Электронная почта",
     "usernameEmailPlaceholder": "Ваш адрес электронной почты",
     "password": "Пароль",
+    "ForgetPasswordTooltip": "Если вы забыли пароль, свяжитесь с нами одним из указанных ниже способов, чтобы сбросить его.",
     "passwordPlaceholder": "ваш пароль",
     "login": "Войти",
     "registerPrompt": "У вас нет учетной записи? Зарегистрироваться"

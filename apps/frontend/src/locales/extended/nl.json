@@ -15,6 +15,7 @@
     "usernameEmail": "E-mail",
     "usernameEmailPlaceholder": "Uw e-mail",
     "password": "Wachtwoord",
+    "ForgetPasswordTooltip": "Ben je je wachtwoord vergeten? Neem via een van de onderstaande kanalen contact op om het opnieuw in te stellen.",
     "passwordPlaceholder": "uw wachtwoord",
     "login": "Inloggen",
     "registerPrompt": "Heeft u geen account? Register"

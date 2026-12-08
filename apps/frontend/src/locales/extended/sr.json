@@ -15,6 +15,7 @@
     "usernameEmail": "Емаил",
     "usernameEmailPlaceholder": "Ваш емаил",
     "password": "Лозинка",
+    "ForgetPasswordTooltip": "Ако сте заборавили лозинку, обратите нам се путем једног од канала испод да је ресетујете.",
     "passwordPlaceholder": "своју лозинку",
     "login": "Пријави се",
     "registerPrompt": "Немате налог? Региструјте се"

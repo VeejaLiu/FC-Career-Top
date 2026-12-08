@@ -15,6 +15,7 @@
     "usernameEmail": "E-mail",
     "usernameEmailPlaceholder": "Din e-mail",
     "password": "Adgangskode",
+    "ForgetPasswordTooltip": "Hvis du har glemt din adgangskode, kan du kontakte os via en af kanalerne nedenfor for at nulstille den.",
     "passwordPlaceholder": "din adgangskode",
     "login": "Log ind",
     "registerPrompt": "Har du ikke en konto? Register"

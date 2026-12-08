@@ -17,6 +17,7 @@ export default {
     usernameEmail: '이메일',
     usernameEmailPlaceholder: '이메일 주소',
     password: '비밀번호',
+    ForgetPasswordTooltip: '비밀번호를 잊으셨다면 아래 연락 방법 중 하나를 이용해 재설정을 요청하세요.',
     passwordPlaceholder: '비밀번호',
     login: '로그인',
     registerPrompt: '계정이 없나요? 가입하기',

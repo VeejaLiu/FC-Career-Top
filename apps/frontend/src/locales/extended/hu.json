@@ -15,6 +15,7 @@
     "usernameEmail": "Email",
     "usernameEmailPlaceholder": "Az Ön email címe",
     "password": "Jelszó",
+    "ForgetPasswordTooltip": "Ha elfelejtetted a jelszavadat, az alábbi elérhetőségek egyikén kérheted a visszaállítását.",
     "passwordPlaceholder": "a jelszavad",
     "login": "Bejelentkezés",
     "registerPrompt": "Nincs fiókod? Nyilvántartás"

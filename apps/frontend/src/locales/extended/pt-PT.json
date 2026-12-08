@@ -15,6 +15,7 @@
     "usernameEmail": "E-mail",
     "usernameEmailPlaceholder": "O seu e-mail",
     "password": "Palavra-passe",
+    "ForgetPasswordTooltip": "Se te esqueceres da palavra-passe, contacta-nos através de um dos canais abaixo para a redefinir.",
     "passwordPlaceholder": "A sua palavra-passe",
     "login": "Iniciar sessão",
     "registerPrompt": "Não tem conta? Cadastre-se"

@@ -15,6 +15,7 @@
     "usernameEmail": "E-posta",
     "usernameEmailPlaceholder": "E-postanız",
     "password": "Şifre",
+    "ForgetPasswordTooltip": "Şifrenizi unutursanız sıfırlamak için aşağıdaki kanallardan biriyle bize ulaşın.",
     "passwordPlaceholder": "şifreniz",
     "login": "Oturum aç",
     "registerPrompt": "Hesabınız yok mu? Kayıt olmak"

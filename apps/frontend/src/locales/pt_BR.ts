@@ -17,6 +17,7 @@ export default {
     usernameEmail: 'E-mail',
     usernameEmailPlaceholder: 'Seu e-mail',
     password: 'Senha',
+    ForgetPasswordTooltip: 'Se esquecer sua senha, fale conosco por um dos canais abaixo para redefini-la.',
     passwordPlaceholder: 'Sua senha',
     login: 'Entrar',
     registerPrompt: 'Não tem conta? Cadastre-se',

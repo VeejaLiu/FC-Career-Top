@@ -16,6 +16,7 @@ export default {
     usernameEmail: '電子郵件',
     usernameEmailPlaceholder: '你的電子郵件地址',
     password: '密碼',
+    ForgetPasswordTooltip: '如果您忘記密碼，可以透過下方的聯絡方式請我們協助重設密碼。',
     passwordPlaceholder: '你的密碼',
     login: '登入',
     registerPrompt: '還沒有帳號？立即註冊',

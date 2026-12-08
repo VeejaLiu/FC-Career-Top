@@ -15,6 +15,7 @@
     "usernameEmail": "E-post",
     "usernameEmailPlaceholder": "E-posten din",
     "password": "Passord",
+    "ForgetPasswordTooltip": "Har du gløymt passordet ditt, kan du kontakte oss gjennom ein av kanalane nedanfor for å tilbakestille det.",
     "passwordPlaceholder": "passordet Den",
     "login": "Logg inn",
     "registerPrompt": "Har du ikkje ein konto? Register"
