@@ -73,6 +73,6 @@ export function growthCard(
       c.textAlign = 'left';
     });
   line('fccareer.top', 830, 24, '#b4c5d5');
-  line(data.career.id === 0 ? t.demoNotice : t.baseline, 865, 16, '#b4c5d5');
+  line(t.baseline, 865, 16, '#b4c5d5');
   return canvas.toDataURL('image/png');
 }

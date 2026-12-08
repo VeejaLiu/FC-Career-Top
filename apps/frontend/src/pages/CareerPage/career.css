@@ -393,24 +393,6 @@
   width: fit-content;
   font-weight: 600;
 }
-.career-demo-banner {
-  padding: 10px 14px;
-  background: #eaf1ec;
-  border-radius: 10px;
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 12px;
-}
-.career-language {
-  width: 130px;
-}
-.career-demo-banner .career-controls {
-  gap: 12px;
-}
 .career-bar {
   display: flex;
   align-items: center;
@@ -672,16 +654,6 @@
   }
   .career-swipe {
     display: block;
-  }
-  .career-demo-banner {
-    padding: 8px 10px;
-    margin-bottom: 16px;
-  }
-  .career-demo-banner .career-controls {
-    gap: 8px;
-  }
-  .career-language {
-    width: 116px;
   }
   .career-bar {
     padding: 8px 12px;

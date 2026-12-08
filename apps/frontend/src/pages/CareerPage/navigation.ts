@@ -24,19 +24,15 @@ export function careerPeriod(search: string): CareerPeriod {
   return value === 'season' || value === 'all' ? value : 'month';
 }
 
-export function careerHistoryHref(
-  playerId: number,
-  demo: boolean,
-  range: DateRange = {},
-) {
+export function careerHistoryHref(playerId: number, range: DateRange = {}) {
   const query = new URLSearchParams({
-    [demo ? 'playerId' : 'id']: String(playerId),
-    ...(!demo && { view: 'history' }),
+    id: String(playerId),
+    view: 'history',
   });
   if (range.from && gameDateTime(range.from) != null)
     query.set('from', range.from);
   if (range.to && gameDateTime(range.to) != null) query.set('to', range.to);
-  return `${demo ? '/demo' : '/players-detail'}?${query}${demo ? '#career-history' : ''}`;
+  return `/players-detail?${query}`;
 }
 
 export function historyInRange<T extends { inGameDate: string }>(

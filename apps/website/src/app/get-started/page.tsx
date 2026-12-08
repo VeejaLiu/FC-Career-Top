@@ -54,7 +54,7 @@ export default function GetStartedPage() {
       <p className="mt-4 text-gray-600 dark:text-gray-300">
         Set up on a Windows PC. Check your squad on any device.
       </p>
-      <div className="mt-6 rounded-xl bg-green-50 border border-green-100 p-5 text-gray-800">
+      <div className="mt-6 rounded-xl bg-[#0d1c14] border border-[#2df879]/25 p-5 text-[#e4f2e9]">
         <strong>Before you start</strong>
         <p className="mt-2 text-sm">
           EA FC 24–27 · Windows · Matching Live Editor · Free account
@@ -66,7 +66,7 @@ export default function GetStartedPage() {
           {[24, 25, 26, 27].map((version) => (
             <a
               key={version}
-              className="underline underline-offset-4 text-green-800"
+              className="underline underline-offset-4 text-[#2df879] hover:text-[#7affab]"
               href={`https://github.com/xAranaktu/FC-${version}-Live-Editor`}
             >
               FC {version} Live Editor ↗
@@ -77,10 +77,10 @@ export default function GetStartedPage() {
       <ol className="mt-8 space-y-4">
         {steps.map(([title, text], index) => (
           <li
-            className="flex gap-4 rounded-xl border border-gray-200 dark:border-gray-700 p-5"
+            className="flex gap-4 rounded-xl border border-white/10 bg-[#0b130f] p-5"
             key={title}
           >
-            <span className="flex-none flex items-center justify-center rounded-full bg-green-100 text-green-800 w-8 h-8 text-sm font-semibold">
+            <span className="flex-none flex items-center justify-center rounded-full bg-[#2df879]/15 text-[#2df879] border border-[#2df879]/30 w-8 h-8 text-sm font-semibold">
               {index + 1}
             </span>
             <div>
@@ -97,7 +97,7 @@ export default function GetStartedPage() {
         as in-game weeks pass.
       </p>
       <a
-        className="inline-flex mt-6 rounded-lg bg-[#20824d] hover:bg-[#196a3e] text-white px-5 py-3 text-sm font-semibold"
+        className="inline-flex mt-6 rounded-lg bg-[#2df879] hover:bg-[#4dff91] text-[#04170b] px-5 py-3 text-sm font-bold shadow-[0_0_20px_rgba(45,248,121,0.3)]"
         href={`${APP_URL}/get-started`}
       >
         Open connection guide →
@@ -107,11 +107,11 @@ export default function GetStartedPage() {
           src="/screenshots/career-overview.jpg"
           alt="Current Career hub with compact upload confirmation and fictional growth leaders"
           width={1265}
-          height={875}
+          height={920}
           className="rounded-xl border border-gray-200 w-full h-auto"
         />
         <figcaption className="text-xs text-gray-500 mt-2">
-          What to expect after connecting · Fictional demo data
+          What to expect after connecting · Fictional squad data
         </figcaption>
       </figure>
       <section className="mt-10" aria-labelledby="explore-title">

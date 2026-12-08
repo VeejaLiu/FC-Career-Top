@@ -7,7 +7,7 @@ test('login resumes setup and player history without losing selection', () => {
   assert.equal(loginDestination({ pathname:'/career', search:'', hash:'#career-compare' }), '/career#career-compare');
 });
 test('other login entry paths use the Career hub', () => {
-  for (const pathname of ['/', '/demo', '//example.com', 'https://example.com']) {
+  for (const pathname of ['/', '/login', '//example.com', 'https://example.com']) {
     assert.equal(loginDestination({ pathname, search:'?next=https://example.com', hash:'' }), '/career');
   }
 });

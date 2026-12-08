@@ -21,7 +21,6 @@ import type { Summary, HistoryPoint } from '../../service/CareerApis';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { PlayerTrendChart } from '../../components/PlayerTrendChart';
 import { careerCopy } from './copy';
-import { demoHistory } from './demo';
 import './career.css';
 const attributeLabels: Record<string, string> = Object.fromEntries([
   ['acceleration', 'Acceleration'],
@@ -105,12 +104,10 @@ async function loadHistory(careerId: number, gameVersion: number, id: number) {
 }
 export function History({
   data,
-  demo = false,
   playerHistory,
   playerID,
 }: {
   data?: Summary;
-  demo?: boolean;
   playerHistory?: HistoryPoint[];
   playerID?: number;
 }) {
@@ -145,10 +142,8 @@ export function History({
     () =>
       playerHistory
         ? Promise.resolve(playerHistory)
-        : demo
-          ? Promise.resolve(demoHistory(id))
-          : loadHistory(careerId!, gameVersion!, id),
-    [careerId, gameVersion, id, demo, playerHistory],
+        : loadHistory(careerId!, gameVersion!, id),
+    [careerId, gameVersion, id, playerHistory],
   );
   const {
     data: history,

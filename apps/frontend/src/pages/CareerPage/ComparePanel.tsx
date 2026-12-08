@@ -6,6 +6,7 @@ import { careerCopy } from './copy';
 import { careerUiCopy } from './ui-copy';
 import { WatchButton } from './WatchButton';
 import { careerHistoryHref, type DateRange } from './navigation';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 const attributes = [
   ['acceleration', 'Acceleration'],
@@ -23,7 +24,6 @@ export function ComparePanel({
   onSelect,
   onWatch,
   watchBusy,
-  demo,
   periodLabel,
   range,
 }: {
@@ -32,12 +32,12 @@ export function ComparePanel({
   onSelect: (ids: number[]) => void;
   onWatch: (player: CareerPlayer) => void;
   watchBusy: number[];
-  demo: boolean;
   periodLabel: string;
   range: DateRange;
 }) {
   const t = careerCopy(),
-    ui = careerUiCopy();
+    ui = careerUiCopy(),
+    compact = useMediaQuery('(max-width: 640px)');
   const table = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
   useEffect(() => {
@@ -137,7 +137,7 @@ export function ComparePanel({
                         {
                           title: ui.abilities,
                           dataIndex: 'label',
-                          width: 80,
+                          width: compact ? 92 : 148,
                           fixed: 'left',
                           render: (label: string, row: Row) => (
                             <span className="career-attribute-label">
@@ -153,7 +153,7 @@ export function ComparePanel({
                             <div className="career-compare-player">
                               <Link
                                 title={p.playerName}
-                                to={careerHistoryHref(p.playerID, demo, range)}
+                                to={careerHistoryHref(p.playerID, range)}
                               >
                                 {p.playerName}
                               </Link>

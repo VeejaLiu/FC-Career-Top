@@ -12,13 +12,11 @@ import { careerCopy } from './copy';
 import './career.css';
 export function SyncStatus({
   career,
-  demo = false,
   onUpdate,
   onRestore,
   restoring = false,
 }: {
   career?: Career;
-  demo?: boolean;
   onUpdate?: (career: Career) => void;
   onRestore?: () => void;
   restoring?: boolean;
@@ -148,9 +146,7 @@ export function SyncStatus({
             aria-label={t.connectionHelp}
           />
         </Popover>
-        {demo ? (
-          <a href="#career-compare">{t.compareNav} →</a>
-        ) : data?.is_archived ? (
+        {data?.is_archived ? (
           onRestore ? (
             <Button theme="solid" loading={restoring} onClick={onRestore}>
               {t.restore}
@@ -166,8 +162,7 @@ export function SyncStatus({
           </Link>
         ) : null}
       </div>
-      {!demo &&
-        !data?.is_archived &&
+      {!data?.is_archived &&
         data?.last_upload &&
         data.script_version !== '2026.10.17.1' && (
           <Link className="career-script-update" to="/get-started">

@@ -7,21 +7,16 @@ import {
   historyLocation,
 } from '../src/pages/CareerPage/navigation.ts';
 
-test('opening growth history carries the same dates to demo and player detail', () => {
-  for (const demo of [true, false]) {
-    const url = new URL(
-      careerHistoryHref(42, demo, { from: '2026-09-16', to: '2026-10-16' }),
-      'https://example.test',
-    );
-    assert.equal(url.pathname, demo ? '/demo' : '/players-detail');
-    assert.equal(url.searchParams.get(demo ? 'playerId' : 'id'), '42');
-    assert.equal(url.searchParams.get('from'), '2026-09-16');
-    assert.equal(url.searchParams.get('to'), '2026-10-16');
-    assert.equal(
-      demo ? url.hash : url.searchParams.get('view'),
-      demo ? '#career-history' : 'history',
-    );
-  }
+test('opening growth history carries the same dates to player detail', () => {
+  const url = new URL(
+    careerHistoryHref(42, { from: '2026-09-16', to: '2026-10-16' }),
+    'https://example.test',
+  );
+  assert.equal(url.pathname, '/players-detail');
+  assert.equal(url.searchParams.get('id'), '42');
+  assert.equal(url.searchParams.get('from'), '2026-09-16');
+  assert.equal(url.searchParams.get('to'), '2026-10-16');
+  assert.equal(url.searchParams.get('view'), 'history');
 });
 
 test('sparse history uses only actual dates inside the chosen range', () => {
@@ -65,7 +60,7 @@ test('only supported growth periods are restored from the URL', () => {
 
 test('history selections keep the selected tab and player when changing dates', () => {
   const current = {
-    pathname: '/demo',
+    pathname: '/career',
     search: '?playerId=42&from=2026-09-25',
     hash: '#career-history',
   };

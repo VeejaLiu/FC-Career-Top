@@ -1,4 +1,3 @@
-// src/app/layout.tsx
 import './globals.css';
 import './fonts.css';
 import NavLink from '@/app/components/NavLink';
@@ -27,71 +26,82 @@ const navigation = [
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark">
       <body>
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
         <div className="flex flex-col min-h-screen">
-          <nav
-            aria-label="Main navigation"
-            className="h-16 bg-[#151616] flex items-center fixed top-0 w-full z-10"
-          >
-            <div className="flex h-full items-center gap-2 w-full">
-              <div>
-                <Link href="/">
-                  <div className="brand text-white mr-1 text-xl font-bold cursor-pointer flex items-center">
-                    <Image
-                      src="/logo.svg"
-                      alt="Logo"
-                      width={32}
-                      height={32}
-                      className="h-8 mr-2 bg-white rounded-full"
-                    />
-                    <span className="italic">FC</span>
-                    <span className="italic">Career</span>
-                    <span className="italic">.top</span>
-                  </div>
-                </Link>
-              </div>
+          <header className="site-header">
+            <nav aria-label="Main navigation" className="site-header-inner">
+              <Link href="/" className="site-brand">
+                <span className="site-brand-mark">
+                  <Image
+                    src="/logo.svg"
+                    alt="FC Career Top logo"
+                    width={26}
+                    height={26}
+                    className="w-6 h-6"
+                  />
+                </span>
+                <span>FC Career</span>
+                <span className="site-brand-domain">.top</span>
+              </Link>
 
-              {/* Dropdown */}
-              <details className="mobile-navigation dropdown flex-grow lg:hidden">
-                <summary
-                  className="btn bg-transparent border-0 p-0 m-0 text-inherit cursor-pointer focus:outline-none hover:bg-transparent"
-                  aria-label="Open navigation menu"
-                >
-                  <MenuIcon className="w-6 h-6" />
-                </summary>
-                <ul className="dropdown-content bg-[#151616] menu rounded-box z-[100] w-52 p-2 shadow">
-                  {navigation.map(({ href, label }) => (
-                    <li key={href}>
-                      <NavLink href={href}>{label}</NavLink>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-
-              <ul className="hidden items-center flex-grow lg:flex">
+              <ul className="site-nav-list">
                 {navigation.map(({ href, label }) => (
                   <li key={href}>
                     <NavLink href={href}>{label}</NavLink>
                   </li>
                 ))}
               </ul>
-              <div className="mr-1 ml-auto">
-                <a href={APP_URL} target="_blank" rel="noopener noreferrer">
-                  <div className="go-to-app-button flex items-center">
-                    Go to App
-                  </div>
+
+              <div className="site-header-actions">
+                <a
+                  href={APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="go-to-app-button"
+                >
+                  <span>Open App</span>
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4.5 11.5L11.5 4.5M11.5 4.5H5.75M11.5 4.5V10.25"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </a>
+
+                <details className="mobile-navigation lg:hidden">
+                  <summary aria-label="Open navigation menu">
+                    <MenuIcon className="w-5 h-5" />
+                  </summary>
+                  <ul className="dropdown-content space-y-1">
+                    {navigation.map(({ href, label }) => (
+                      <li key={href}>
+                        <NavLink href={href}>{label}</NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               </div>
-            </div>
-          </nav>
-          <main id="main-content" className="flex-grow p-4 mt-16">
+            </nav>
+          </header>
+
+          <main id="main-content" className="flex-grow">
             {children}
           </main>
-          <footer className="bg-gray-800 text-white p-4 text-center">
+
+          <footer className="site-footer">
             <Footer />
           </footer>
         </div>

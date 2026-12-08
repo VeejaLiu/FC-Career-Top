@@ -20,11 +20,6 @@ import {
   IconPlus,
   IconRefresh,
 } from '@douyinfe/semi-icons';
-import { languageOptions } from '../../common/language-options';
-import {
-  normalizeLanguage,
-  LANGUAGE_LOCAL_STORAGE_KEY,
-} from '../../common/language';
 import { getDefaultGameVersion } from '../../common/common';
 import {
   activeCareer,
@@ -37,7 +32,6 @@ import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { SyncStatus } from './SyncStatus';
 import { careerCopy } from './copy';
 import { careerUiCopy } from './ui-copy';
-import { demoSummary } from './demo';
 import { growthCard } from './share';
 import { ComparePanel } from './ComparePanel';
 import { PlayerIdentity } from './PlayerIdentity';
@@ -60,7 +54,7 @@ function paneFromHash(hash: string): Pane {
         : 'overview';
 }
 
-export default function CareerPage({ demo = false }: { demo?: boolean }) {
+export default function CareerPage() {
   const t = careerCopy(),
     ui = careerUiCopy();
   const location = useLocation(),
@@ -80,35 +74,20 @@ export default function CareerPage({ demo = false }: { demo?: boolean }) {
     {},
   );
   const [watchBusy, setWatchBusy] = useState<number[]>([]);
-  const [demoWatches, setDemoWatches] = useState<number[]>(() => {
-    try {
-      const value: unknown = JSON.parse(
-        sessionStorage.getItem('fct-demo-watch') || '[990000]',
-      );
-      return Array.isArray(value)
-        ? value.filter(Number.isSafeInteger)
-        : [990000];
-    } catch {
-      return [990000];
-    }
-  });
   const loader = useCallback(
     async () =>
-      demo
-        ? demoSummary(period)
-        : careerRequest<Summary>(
-            `/${(await activeCareer()).id}/summary?period=${period}`,
-          ),
-    [demo, period],
+      careerRequest<Summary>(
+        `/${(await activeCareer()).id}/summary?period=${period}`,
+      ),
+    [period],
   );
   const { data, loading, error, reload } = useAsyncResource(loader, true, true);
   useEffect(() => {
-    if (demo) return;
     const timer = setInterval(() => {
       if (!document.hidden) reload();
     }, 30000);
     return () => clearInterval(timer);
-  }, [demo, reload]);
+  }, [reload]);
   useEffect(() => {
     if (!data) return;
     setWatchOverrides((previous) =>
@@ -176,14 +155,6 @@ export default function CareerPage({ demo = false }: { demo?: boolean }) {
   }
   async function watch(player: CareerPlayer) {
     if (pendingWatches.current.has(player.playerID)) return;
-    if (demo) {
-      const next = demoWatches.includes(player.playerID)
-        ? demoWatches.filter((id) => id !== player.playerID)
-        : [...demoWatches, player.playerID];
-      setDemoWatches(next);
-      sessionStorage.setItem('fct-demo-watch', JSON.stringify(next));
-      return;
-    }
     pendingWatches.current.add(player.playerID);
     setWatchBusy([...pendingWatches.current]);
     setWatchOverrides((previous) => ({
@@ -212,9 +183,7 @@ export default function CareerPage({ demo = false }: { demo?: boolean }) {
   const players =
     data?.players.map((p) => ({
       ...p,
-      watched: demo
-        ? demoWatches.includes(p.playerID)
-        : (watchOverrides[p.playerID] ?? p.watched),
+      watched: watchOverrides[p.playerID] ?? p.watched,
     })) || [];
   const current = players.filter((p) => !p.archived),
     visible = current.filter((p) => !onlyWatch || p.watched);
@@ -227,7 +196,7 @@ export default function CareerPage({ demo = false }: { demo?: boolean }) {
       .sort((a, b) => (b[field] ?? 0) - (a[field] ?? 0))
       .slice(0, 5);
   const historyHref = (p: CareerPlayer) =>
-    careerHistoryHref(p.playerID, demo, {
+    careerHistoryHref(p.playerID, {
       from: p.baselineDate,
       to: p.observedOn,
     });
@@ -241,30 +210,6 @@ export default function CareerPage({ demo = false }: { demo?: boolean }) {
   }, [pane, data, loading, changingPeriod, sharePlayer, periodLabel, t.failed]);
   return (
     <div className="page-container career-page">
-      {demo && (
-        <div className="career-demo-banner">
-          <span>{t.demoNotice}</span>
-          <div className="career-controls">
-            <Select
-              aria-label="Language"
-              className="career-language"
-              value={normalizeLanguage(
-                localStorage.getItem(LANGUAGE_LOCAL_STORAGE_KEY) ||
-                  navigator.language,
-              )}
-              optionList={languageOptions.map((l) => ({
-                value: l.key,
-                label: l.label,
-              }))}
-              onChange={(value) => {
-                localStorage.setItem(LANGUAGE_LOCAL_STORAGE_KEY, String(value));
-                window.location.reload();
-              }}
-            />
-            <a href="/">{t.exit} →</a>
-          </div>
-        </div>
-      )}
       <div className="career-section-heading career-page-heading">
         <div>
           <span className="career-eyebrow">FC CAREER TOP</span>
@@ -281,53 +226,49 @@ export default function CareerPage({ demo = false }: { demo?: boolean }) {
               onClick={reload}
             />
           </Tooltip>
-          {!demo && (
-            <>
-              <Button
-                theme="solid"
-                icon={<IconPlus aria-hidden="true" />}
-                aria-label={t.create}
-                onClick={() => setForm('create')}
-              >
-                {t.create}
-              </Button>
-              <Dropdown
-                trigger="click"
-                position="bottomRight"
-                render={
-                  <Dropdown.Menu>
-                    <Dropdown.Item onClick={() => navigate('/get-started')}>
-                      {t.setup}
-                    </Dropdown.Item>
-                    <Dropdown.Item
-                      disabled={!data}
-                      onClick={() => setForm('rename')}
-                    >
-                      {t.rename}
-                    </Dropdown.Item>
-                    <Dropdown.Divider />
-                    <Dropdown.Item
-                      disabled={!data || busy}
-                      onClick={() =>
-                        data?.career.is_archived
-                          ? void archive()
-                          : setArchiveOpen(true)
-                      }
-                    >
-                      {data?.career.is_archived ? t.restore : t.archive}
-                    </Dropdown.Item>
-                  </Dropdown.Menu>
-                }
-              >
-                <Button
-                  theme="borderless"
-                  type="tertiary"
-                  icon={<IconMore />}
-                  aria-label={t.manage}
-                />
-              </Dropdown>
-            </>
-          )}
+          <Button
+            theme="solid"
+            icon={<IconPlus aria-hidden="true" />}
+            aria-label={t.create}
+            onClick={() => setForm('create')}
+          >
+            {t.create}
+          </Button>
+          <Dropdown
+            trigger="click"
+            position="bottomRight"
+            render={
+              <Dropdown.Menu>
+                <Dropdown.Item onClick={() => navigate('/get-started')}>
+                  {t.setup}
+                </Dropdown.Item>
+                <Dropdown.Item
+                  disabled={!data}
+                  onClick={() => setForm('rename')}
+                >
+                  {t.rename}
+                </Dropdown.Item>
+                <Dropdown.Divider />
+                <Dropdown.Item
+                  disabled={!data || busy}
+                  onClick={() =>
+                    data?.career.is_archived
+                      ? void archive()
+                      : setArchiveOpen(true)
+                  }
+                >
+                  {data?.career.is_archived ? t.restore : t.archive}
+                </Dropdown.Item>
+              </Dropdown.Menu>
+            }
+          >
+            <Button
+              theme="borderless"
+              type="tertiary"
+              icon={<IconMore />}
+              aria-label={t.manage}
+            />
+          </Dropdown>
         </div>
       </div>
       {error && <Banner type="danger" description={t.failed} />}
@@ -337,7 +278,6 @@ export default function CareerPage({ demo = false }: { demo?: boolean }) {
       {data && (
         <SyncStatus
           career={data.career}
-          demo={demo}
           onRestore={() => void archive()}
           restoring={busy}
         />
@@ -560,14 +500,11 @@ export default function CareerPage({ demo = false }: { demo?: boolean }) {
                           onSelect={setSelected}
                           onWatch={(p) => void watch(p)}
                           watchBusy={watchBusy}
-                          demo={demo}
                           periodLabel={periodLabel}
                           range={{ from: data.start, to: data.end }}
                         />
                       )}
-                      {pane === 'history' && (
-                        <History data={data} demo={demo} />
-                      )}
+                      {pane === 'history' && <History data={data} />}
                       {pane === 'history' &&
                         players.some((p) => p.archived) && (
                           <Collapse className="career-departed" keepDOM={false}>
