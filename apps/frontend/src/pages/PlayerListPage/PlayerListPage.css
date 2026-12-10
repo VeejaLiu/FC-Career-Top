@@ -91,11 +91,6 @@
   font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
-.player-mobile-ranking {
-  color: var(--semi-color-text-2);
-  font-size: 10px;
-  white-space: nowrap;
-}
 .player-mobile-meta {
   display: flex;
   flex-wrap: wrap;
@@ -149,15 +144,4 @@
 .player-name-link:hover {
   color: var(--semi-color-primary);
   text-decoration: underline;
-}
-.player-ranking-button.semi-button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-}
-.player-ranking-medal {
-  display: block;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
 }

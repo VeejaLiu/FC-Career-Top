@@ -121,10 +121,6 @@ export default {
     WeakFoot: 'PR',
     WeakFootTooltip: 'Perna ruim',
     potential: 'POT',
-    overallRankingTips:
-      'O jogador ocupa a posição {ranking} em avaliação geral entre os atletas da sua posição ({position}).',
-    potentialRankingTips:
-      'O jogador ocupa a posição {ranking} em potencial entre os atletas da sua posição ({position}).',
   },
   PlayerDetailPage: {
     Profile: {

@@ -20,8 +20,8 @@ export interface PlayerOverall {
   position6?: string;
   position7?: string;
   imageUrl?: string;
-  overallRanking?: number;
-  potentialRanking?: number;
+
+
   skillMoves?: number;
   weakFootAbilityTypeCode?: number;
 }

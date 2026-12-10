@@ -121,9 +121,6 @@ export default {
     WeakFootTooltip: '逆足能力 WF',
     overall: '总评',
     potential: '潜力',
-    overallRankingTips: '该球员在同位置({position})的总评排名为第 {ranking}。',
-    potentialRankingTips:
-      '该球员在同位置({position})的潜力排名为第 {ranking}。',
   },
   PlayerDetailPage: {
     Profile: {

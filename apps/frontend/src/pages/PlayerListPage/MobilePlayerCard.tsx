@@ -17,14 +17,10 @@ export function MobilePlayerCard({
     {
       label: locale.overall,
       value: player.overallRating,
-      ranking: player.overallRanking,
-      tips: locale.overallRankingTips,
     },
     {
       label: locale.potential,
       value: player.potential,
-      ranking: player.potentialRanking,
-      tips: locale.potentialRankingTips,
     },
   ];
   const positions = Array.from(
@@ -69,19 +65,6 @@ export function MobilePlayerCard({
                 >
                   {rating.value}
                 </span>
-                {rating.ranking && rating.ranking <= 3 ? (
-                  <small
-                    className="player-mobile-ranking"
-                    aria-label={rating.tips
-                      .replace('{ranking}', rating.ranking)
-                      .replace('{position}', player.position1)}
-                    title={rating.tips
-                      .replace('{ranking}', rating.ranking)
-                      .replace('{position}', player.position1)}
-                  >
-                    #{rating.ranking}
-                  </small>
-                ) : null}
               </dd>
             </div>
           ))}

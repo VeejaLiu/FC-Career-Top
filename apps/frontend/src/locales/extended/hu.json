@@ -114,9 +114,7 @@
     "SkillMovesTooltip": "Skill Moves",
     "WeakFoot": "WF",
     "WeakFootTooltip": "Gyenge láb",
-    "potential": "POT",
-    "overallRankingTips": "A játékos összesítésében {ranking} helyen áll a pozíciójában ({position}).",
-    "potentialRankingTips": "A játékos {ranking}-as pozíciót foglal el a pozíciójában ({position})."
+    "potential": "POT"
   },
   "PlayerDetailPage": {
     "Profile": {

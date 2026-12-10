@@ -1,9 +1,7 @@
 import { SquadNavigation } from '../../components/layout/SquadNavigation';
 import * as React from 'react';
 import {
-  Button,
   LocaleConsumer,
-  Popover,
   Select,
   Space,
   Table,
@@ -13,7 +11,6 @@ import { PlayerApis, PlayerOverall } from '../../service/PlayerApis.ts';
 import {
   getColorByOverallRating,
   getColorByPositionType,
-  getRankingColor,
 } from '../../common/player-helper.ts';
 import {
   LoadErrorComponent,
@@ -150,46 +147,6 @@ const PlayerListColumn = (localeData: any) => [
           >
             {record.overallRating}
           </span>
-          <span
-            style={{
-              width: '50px',
-            }}
-          >
-            {(record.overallRanking || 999) <= 3 && (
-              <Popover
-                trigger="click"
-                showArrow
-                content={
-                  <div>
-                    {/*'The player ranks {ranking} in overall for his position.',*/}
-                    {localeData.overallRankingTips
-                      .replace('{ranking}', record.overallRanking || 999)
-                      .replace('{position}', record.position1)}
-                  </div>
-                }
-              >
-                <Button
-                  className="player-ranking-button"
-                  theme="borderless"
-                  type="tertiary"
-                  aria-label={localeData.overallRankingTips
-                    .replace('{ranking}', String(record.overallRanking))
-                    .replace('{position}', record.position1)}
-                  icon={
-                    <span
-                      className="player-ranking-medal"
-                      aria-hidden="true"
-                      style={{
-                        backgroundImage: getRankingColor(
-                          record.overallRanking || 999,
-                        ),
-                      }}
-                    />
-                  }
-                />
-              </Popover>
-            )}
-          </span>
         </Space>
       );
     },
@@ -217,46 +174,6 @@ const PlayerListColumn = (localeData: any) => [
             className={'font-medium tabular-nums'}
           >
             {record.potential}
-          </span>
-          <span
-            style={{
-              width: '50px',
-            }}
-          >
-            {(record.potentialRanking || 999) <= 3 && (
-              <Popover
-                trigger="click"
-                showArrow
-                content={
-                  <div>
-                    {/* 'The player ranks {ranking} in potential for his position.' */}
-                    {localeData.potentialRankingTips
-                      .replace('{ranking}', record.potentialRanking || 999)
-                      .replace('{position}', record.position1)}
-                  </div>
-                }
-              >
-                <Button
-                  className="player-ranking-button"
-                  theme="borderless"
-                  type="tertiary"
-                  aria-label={localeData.potentialRankingTips
-                    .replace('{ranking}', String(record.potentialRanking))
-                    .replace('{position}', record.position1)}
-                  icon={
-                    <span
-                      className="player-ranking-medal"
-                      aria-hidden="true"
-                      style={{
-                        backgroundImage: getRankingColor(
-                          record.potentialRanking || 999,
-                        ),
-                      }}
-                    />
-                  }
-                />
-              </Popover>
-            )}
           </span>
           {record.potential === record.overallRating ? (
             <span

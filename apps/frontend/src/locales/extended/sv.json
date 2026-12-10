@@ -114,9 +114,7 @@
     "SkillMovesTooltip": "Skicklighetsrörelser",
     "WeakFoot": "WF",
     "WeakFootTooltip": "Svag fot",
-    "potential": "POT",
-    "overallRankingTips": "Spelaren rankar {ranking} totalt för sin position({position}).",
-    "potentialRankingTips": "Spelaren rankar {ranking} i potential för sin position({position})."
+    "potential": "POT"
   },
   "PlayerDetailPage": {
     "Profile": {

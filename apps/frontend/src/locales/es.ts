@@ -123,10 +123,6 @@ export default {
     WeakFoot: 'PM',
     WeakFootTooltip: 'Pierna mala',
     potential: 'POT',
-    overallRankingTips:
-      'El jugador ocupa el puesto {ranking} en valoración general entre los de su posición ({position}).',
-    potentialRankingTips:
-      'El jugador ocupa el puesto {ranking} en potencial entre los de su posición ({position}).',
   },
   PlayerDetailPage: {
     Profile: {

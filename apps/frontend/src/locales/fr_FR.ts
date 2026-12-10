@@ -126,10 +126,6 @@ export default {
     WeakFoot: 'PF',
     WeakFootTooltip: 'Pied Faible',
     potential: 'Pot',
-    overallRankingTips:
-      'Le joueur est classé {ranking} en général pour sa position ({position}).',
-    potentialRankingTips:
-      'Le joueur est classé {ranking} en potentiel pour sa position ({position}).',
   },
   PlayerDetailPage: {
     Profile: {

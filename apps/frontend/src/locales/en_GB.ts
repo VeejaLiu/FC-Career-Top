@@ -124,10 +124,6 @@ export default {
     WeakFoot: 'WF',
     WeakFootTooltip: 'Weak Foot',
     potential: 'Pot',
-    overallRankingTips:
-      'The player ranks {ranking} in overall for his position({position}).',
-    potentialRankingTips:
-      'The player ranks {ranking} in potential for his position({position}).',
   },
   PlayerDetailPage: {
     Profile: {

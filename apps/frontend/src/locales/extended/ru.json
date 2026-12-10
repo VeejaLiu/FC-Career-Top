@@ -114,9 +114,7 @@
     "SkillMovesTooltip": "Навыки",
     "WeakFoot": "ВФ",
     "WeakFootTooltip": "Слабая нога",
-    "potential": "ПОТ",
-    "overallRankingTips": "Игрок занимает {ranking} место в общем зачете за свою позицию ({position}).",
-    "potentialRankingTips": "Игрок имеет потенциал {ranking} на своей позиции ({position})."
+    "potential": "ПОТ"
   },
   "PlayerDetailPage": {
     "Profile": {

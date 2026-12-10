@@ -123,10 +123,6 @@ export default {
     WeakFoot: '利き足',
     WeakFootTooltip: '弱い方の足',
     potential: '潜在能力',
-    overallRankingTips:
-      'この選手はポジション({position})の総合評価で{ranking}位にランクされています。',
-    potentialRankingTips:
-      'この選手はポジション({position})の潜在能力で{ranking}位にランクされています。',
   },
   PlayerDetailPage: {
     Profile: {

@@ -114,9 +114,7 @@
     "SkillMovesTooltip": "Vaardigheidsbewegingen",
     "WeakFoot": "WF",
     "WeakFootTooltip": "Zwakke voet",
-    "potential": "POT",
-    "overallRankingTips": "De speler staat in het algemeen op {ranking} voor zijn positie ({position}).",
-    "potentialRankingTips": "De speler rangschikt {ranking} in potentieel voor zijn positie ({position})."
+    "potential": "POT"
   },
   "PlayerDetailPage": {
     "Profile": {

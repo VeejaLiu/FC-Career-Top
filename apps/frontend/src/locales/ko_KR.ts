@@ -120,10 +120,6 @@ export default {
     WeakFoot: '약발',
     WeakFootTooltip: '약발',
     potential: '잠재력',
-    overallRankingTips:
-      '이 선수의 종합 능력치는 같은 포지션({position})에서 {ranking}위입니다.',
-    potentialRankingTips:
-      '이 선수의 잠재력은 같은 포지션({position})에서 {ranking}위입니다.',
   },
   PlayerDetailPage: {
     Profile: {

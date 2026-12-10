@@ -114,9 +114,7 @@
     "SkillMovesTooltip": "Beceri Hareketleri",
     "WeakFoot": "WF",
     "WeakFootTooltip": "Zayıf Ayak",
-    "potential": "POT",
-    "overallRankingTips": "Oyuncu, pozisyonuna göre genel sıralamada {ranking} ({position}) sırada yer alıyor.",
-    "potentialRankingTips": "Oyuncu, pozisyonu için potansiyel olarak {ranking} sırada ({position})."
+    "potential": "POT"
   },
   "PlayerDetailPage": {
     "Profile": {

@@ -122,10 +122,6 @@ export default {
     WeakFoot: 'PD',
     WeakFootTooltip: 'Piede debole',
     potential: 'POT',
-    overallRankingTips:
-      'Il giocatore è al {ranking}° posto per valutazione generale nella sua posizione ({position}).',
-    potentialRankingTips:
-      'Il giocatore è al {ranking}° posto per potenziale nella sua posizione ({position}).',
   },
   PlayerDetailPage: {
     Profile: {

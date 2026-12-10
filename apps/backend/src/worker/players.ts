@@ -53,7 +53,7 @@ export function date(value: unknown): string {
 const optionalPosition = (value: unknown) => (value == null ? undefined : positions[Number(value)]);
 
 export function squad(rows: Row[]) {
-    const result = rows.map((p) => ({
+    return rows.map((p) => ({
         playerID: p.player_id,
         playerName: p.player_name,
         overallRating: p.overallrating,
@@ -69,15 +69,7 @@ export function squad(rows: Row[]) {
         position7: optionalPosition(p.preferredposition7),
         skillMoves: p.skillmoves,
         weakFootAbilityTypeCode: p.weakfootabilitytypecode,
-        overallRanking: 0,
-        potentialRanking: 0,
     }));
-    for (const p of result) {
-        const peers = result.filter((v) => v.position1 === p.position1);
-        p.overallRanking = 1 + peers.filter((v) => v.overallRating > p.overallRating).length;
-        p.potentialRanking = 1 + peers.filter((v) => v.potential > p.potential).length;
-    }
-    return result;
 }
 
 export function trend(row: Row) {

@@ -77,8 +77,8 @@ export interface PlayerOverall {
     position3: string;
     position4: string;
     imageUrl?: string;
-    overallRanking?: number;
-    potentialRanking?: number;
+
+
     skillMoves: number;
     weakFootAbilityTypeCode: number;
 }
@@ -143,22 +143,6 @@ export async function getAllPlayers({
                 weakFootAbilityTypeCode: player.weakfootabilitytypecode,
             });
         }
-
-        result.forEach((player) => {
-            const samePositionPlayers = result.filter((p) => p.position1 === player.position1);
-            // Get the overall rating ranking of the player
-            const overallRanking = samePositionPlayers
-                .map((p) => p.overallRating)
-                .sort((a, b) => b - a)
-                .indexOf(player.overallRating);
-            // Get the potential ranking of the player
-            const potentialRanking = samePositionPlayers
-                .map((p) => p.potential)
-                .sort((a, b) => b - a)
-                .indexOf(player.potential);
-            player.overallRanking = overallRanking + 1;
-            player.potentialRanking = potentialRanking + 1;
-        });
 
         return result;
     } catch (e) {

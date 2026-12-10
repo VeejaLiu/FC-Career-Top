@@ -114,9 +114,7 @@
     "SkillMovesTooltip": "Ruchy umiejętności",
     "WeakFoot": "WF",
     "WeakFootTooltip": "Słaba stopa",
-    "potential": "POT",
-    "overallRankingTips": "Gracz zajmuje w sumie {ranking} pozycję na swojej pozycji ({position}).",
-    "potentialRankingTips": "Potencjał gracza na jego pozycji wynosi {ranking} ({position})."
+    "potential": "POT"
   },
   "PlayerDetailPage": {
     "Profile": {

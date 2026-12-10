@@ -117,10 +117,6 @@ export default {
     WeakFoot: '逆足',
     WeakFootTooltip: '逆足',
     potential: '潛力',
-    overallRankingTips:
-      '這名球員的總評在同位置（{position}）排第 {ranking} 名。',
-    potentialRankingTips:
-      '這名球員的潛力在同位置（{position}）排第 {ranking} 名。',
   },
   PlayerDetailPage: {
     Profile: {

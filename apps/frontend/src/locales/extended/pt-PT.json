@@ -114,9 +114,7 @@
     "SkillMovesTooltip": "Movimentos de habilidade",
     "WeakFoot": "WF",
     "WeakFootTooltip": "Pé Fraco",
-    "potential": "POT",
-    "overallRankingTips": "O jogador avalia {ranking} no geral para a sua posição ({position}).",
-    "potentialRankingTips": "O jogador avalia {ranking} potenciais para a sua posição ({position})."
+    "potential": "POT"
   },
   "PlayerDetailPage": {
     "Profile": {

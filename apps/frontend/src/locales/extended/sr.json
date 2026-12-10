@@ -114,9 +114,7 @@
     "SkillMovesTooltip": "Скилл Мовес",
     "WeakFoot": "ВФ",
     "WeakFootTooltip": "Слабо стопало",
-    "potential": "ПОТ",
-    "overallRankingTips": "Играч заузима {ranking} укупно за своју позицију ({position}).",
-    "potentialRankingTips": "Играч има ранг {ranking} по потенцијалу за своју позицију ({position})."
+    "potential": "ПОТ"
   },
   "PlayerDetailPage": {
     "Profile": {
