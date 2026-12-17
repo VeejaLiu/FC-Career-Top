@@ -57,7 +57,7 @@ export default {
     passwordMismatch:
       'パスワードが一致しません。両方の入力が同じであることを確認してください。',
 
-    registerSuccess: '登録成功！3秒後にログインページにリダイレクトします',
+    registerSuccess: 'アカウントを作成しました。ログインして続けてください。',
   },
   WebsiteLogoComponent: {
     errorTitle: 'エラー',

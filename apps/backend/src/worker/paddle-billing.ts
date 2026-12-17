@@ -198,6 +198,25 @@ export async function billingSubscription(env: PaddleBillingEnv, userId: number,
     };
 }
 
+export async function transactionPayment(
+    env: PaddleBillingEnv,
+    userId: number,
+    mode: BillingMode,
+    transactionId: string,
+): Promise<'pending' | 'paid' | 'failed' | 'refunded' | null> {
+    if (!/^txn_[a-z0-9]{26}$/.test(transactionId)) return null;
+    configuredPrice(env, mode);
+    const row = await env.DB.prepare(`SELECT t.status AS payment,
+        (SELECT 1 FROM paddle_${mode}_refund r WHERE r.transaction_id=c.transaction_id LIMIT 1) AS refunded
+        FROM paddle_${mode}_checkout c
+        LEFT JOIN paddle_${mode}_transaction t ON t.id=c.transaction_id
+        WHERE c.transaction_id=? AND c.user_id=?`).bind(transactionId, userId).first<{ payment: string | null; refunded: number | null }>();
+    if (!row) return null;
+    if (row.refunded) return 'refunded';
+    if (row.payment === 'paid' || row.payment === 'failed') return row.payment;
+    return 'pending';
+}
+
 type CheckoutTransaction = { data?: { id?: string; status?: string } };
 async function paddleApi(env: PaddleBillingEnv, mode: BillingMode, path: string, payload?: unknown): Promise<CheckoutTransaction> {
     const key = mode === 'live' ? env.PADDLE_LIVE_API_KEY : env.PADDLE_SANDBOX_API_KEY;

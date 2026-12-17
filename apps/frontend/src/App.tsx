@@ -70,7 +70,11 @@ export default function App() {
           />
           <Route
             path="billing/checkout"
-            element={<Navigate to="/pro" replace />}
+            element={
+              import.meta.env.VITE_PADDLE_LIVE_CHECKOUT_ENABLED === 'true'
+                ? <BillingPage mode="live" />
+                : <Navigate to="/pro" replace />
+            }
           />
           <Route path="settings/password" element={<ChangePasswordPage />} />
           <Route path="get-started" element={<GetStartedPage />} />

@@ -1,6 +1,6 @@
 const en = {
   title: 'Get Pro',
-  description: 'Join the FC Career Top Discord and ask the team to activate Pro for your account for free.',
+  description: 'Pro costs US$10 per year and renews automatically. Sync multiple active careers and see available player photos. Free accounts can sync one active career. Cancel renewal through your Paddle receipt. Your save history is preserved.',
   action: 'Open the app to get Pro',
 };
 
@@ -8,17 +8,17 @@ const copy = {
   en,
   'zh-CN': {
     title: '获取 Pro',
-    description: '加入 FC Career Top 的 Discord，联系团队为你的账号免费开通 Pro。',
+    description: 'Pro 每年 10 美元，自动续费。免费账号可同步一个活跃存档，Pro 可同步多个活跃存档，并显示可用的球员头像。可通过 Paddle 收据取消续费，降级后保留存档历史。',
     action: '打开应用获取 Pro',
   },
   es: {
     title: 'Consigue Pro',
-    description: 'Únete al Discord de FC Career Top y pide al equipo que active Pro gratis en tu cuenta.',
+    description: 'Pro cuesta 10 USD al año y se renueva automáticamente. Sincroniza varias carreras activas y ve las fotos disponibles. El plan gratuito admite una carrera activa. Cancela la renovación desde el recibo de Paddle. Conservas tu historial.',
     action: 'Abre la aplicación para conseguir Pro',
   },
   'pt-BR': {
     title: 'Obter Pro',
-    description: 'Entre no Discord do FC Career Top e peça à equipe para ativar o Pro gratuitamente na sua conta.',
+    description: 'O Pro custa US$ 10 por ano com renovação automática. Sincronize várias carreiras ativas e veja as fotos disponíveis. O plano gratuito permite uma carreira ativa. Cancele a renovação pelo recibo da Paddle. Seu histórico será mantido.',
     action: 'Abrir o aplicativo para obter Pro',
   },
 } satisfies Record<string, typeof en>;

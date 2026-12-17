@@ -72,7 +72,6 @@ export function HomeContent({ locale }: { locale: SiteLocale }) {
       />
       <section className="marketing-hero">
         <div>
-          <p className="marketing-eyebrow">{t('for_ea_fc_manager_career')}</p>
           <h1>
             {t('your_squad_has_a_story')}
             <br />
@@ -98,7 +97,6 @@ export function HomeContent({ locale }: { locale: SiteLocale }) {
             alt={t('squad_screenshot')}
             priority
           />
-          <figcaption>{t('illustrative_squad_view')}</figcaption>
         </figure>
       </section>
       <div className="marketing-highlights">
@@ -120,7 +118,6 @@ export function HomeContent({ locale }: { locale: SiteLocale }) {
         aria-labelledby="features-heading"
       >
         <div className="marketing-section-title">
-          <p className="marketing-eyebrow">{t('know_your_squad')}</p>
           <h2 id="features-heading">{t('more_than_todays_overall_rating')}</h2>
         </div>
         {features.map((feature, index) => (
@@ -140,13 +137,11 @@ export function HomeContent({ locale }: { locale: SiteLocale }) {
                 alt={feature.alt}
                 sizes="(max-width: 767px) 100vw, 700px"
               />
-              <figcaption>{t('illustrative_interface')}</figcaption>
             </figure>
           </article>
         ))}
       </section>
       <section className="marketing-setup" id="how-it-works">
-        <p className="marketing-eyebrow">{t('a_simple_routine')}</p>
         <h2>{t('connect_once_keep_playing')}</h2>
         <p>{t('run_the_setup_script_each')}</p>
         <ol>
@@ -175,10 +170,8 @@ export function HomeContent({ locale }: { locale: SiteLocale }) {
       </section>
       <section className="marketing-access">
         <div>
-          <p className="marketing-eyebrow">{t('made_for_your_routine')}</p>
           <h2>{t('your_career_wherever_you_check')}</h2>
           <p>{t('the_dashboard_fits_your_phone')}</p>
-          <p>{t('sign_in_with_google_or_2')}</p>
         </div>
         <figure className="marketing-mobile">
           <Image
@@ -187,7 +180,6 @@ export function HomeContent({ locale }: { locale: SiteLocale }) {
             height={844}
             alt={t('mobile_screenshot')}
           />
-          <figcaption>{t('illustrative_mobile_view')}</figcaption>
         </figure>
       </section>
       <section className="marketing-faq" aria-labelledby="faq-heading">

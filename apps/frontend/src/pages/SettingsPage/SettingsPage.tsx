@@ -63,7 +63,8 @@ function SettingsContent({ copy }: { copy: any }) {
     useState<Awaited<ReturnType<typeof UserApis.getUserSetting>>>(null);
   const [loading, setLoading] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
-  const saving = useRef(false);
+  const [savingKeys, setSavingKeys] = useState<Record<string, boolean>>({});
+  const pendingKeys = useRef<Set<string>>(new Set());
   const load = useCallback(async () => {
     setLoading(true);
     setSettings(await UserApis.getUserSetting());
@@ -73,18 +74,45 @@ function SettingsContent({ copy }: { copy: any }) {
     void load();
   }, [load]);
   async function update(category: string, value: boolean, subItem?: string) {
-    if (saving.current) return;
-    saving.current = true;
-    setLoading(true);
+    const key = subItem ?? category;
+    if (pendingKeys.current.has(key) || !settings) return;
+    pendingKeys.current.add(key);
+    setSavingKeys((prev) => ({ ...prev, [key]: true }));
+
+    const applyValue = (
+      current: NonNullable<typeof settings>,
+      nextValue: boolean,
+    ) => ({
+      ...current,
+      enableNotification:
+        category === 'enable_notification'
+          ? nextValue
+          : current.enableNotification,
+      notificationItems:
+        subItem && current.notificationItems
+          ? {
+              ...current.notificationItems,
+              [subItem]: nextValue,
+            }
+          : current.notificationItems,
+    });
+
+    setSettings((prev) => (prev ? applyValue(prev, value) : prev));
     const result = await UserApis.updateUserSetting({
       category,
       subItem,
       value,
     });
-    if (!result.success)
+    if (!result.success) {
+      setSettings((prev) => (prev ? applyValue(prev, !value) : prev));
       Notification.error({ title: copy.SaveFailed, duration: 3 });
-    await load();
-    saving.current = false;
+    }
+    pendingKeys.current.delete(key);
+    setSavingKeys((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   }
   async function logout() {
     if (loggingOut) return;
@@ -99,24 +127,20 @@ function SettingsContent({ copy }: { copy: any }) {
     {
       label: copy.PlayerOverallPotentialUpdate,
       setting: 'PlayerUpdate_Overall' as const,
-      subItem: 'PlayerUpdate.Overall',
     },
     {
       label: copy.PlayerSkillMoveUpdate,
       setting: 'PlayerUpdate_SkillMove' as const,
-      subItem: 'PlayerUpdate.SkillMove',
     },
     {
       label: copy.PlayerWeakFootUpdate,
       setting: 'PlayerUpdate_WeakFoot' as const,
-      subItem: 'PlayerUpdate.WeakFoot',
     },
   ];
   return (
     <div className="page-container settings-page">
       <header className="settings-page-heading">
         <h1>{copy.Settings}</h1>
-        <p>{copy.SettingsDescription}</p>
       </header>
       <LanguageSettings />
       <section
@@ -144,14 +168,11 @@ function SettingsContent({ copy }: { copy: any }) {
         aria-labelledby="notifications-heading"
       >
         <div className="settings-section-heading settings-notifications-heading">
-          <div>
-            <h2 id="notifications-heading">{copy.Notifications}</h2>
-            <p>{copy.NotificationsDescription}</p>
-          </div>
+          <h2 id="notifications-heading">{copy.Notifications}</h2>
           <Switch
             aria-label={copy.EnableNotifications}
             checked={Boolean(settings?.enableNotification)}
-            loading={loading}
+            loading={Boolean(savingKeys['enable_notification'])}
             disabled={loading || !settings}
             onChange={(value) => void update('enable_notification', value)}
           />
@@ -178,10 +199,14 @@ function SettingsContent({ copy }: { copy: any }) {
                 settings?.enableNotification &&
                   settings.notificationItems?.[item.setting],
               )}
-              loading={loading}
-              disabled={loading || !settings?.enableNotification}
+              loading={Boolean(savingKeys[item.setting])}
+              disabled={
+                loading ||
+                !settings?.enableNotification ||
+                Boolean(savingKeys['enable_notification'])
+              }
               onChange={(value) =>
-                void update('notification_items', value, item.subItem)
+                void update('notification_items', value, item.setting)
               }
             />
           </div>
@@ -191,10 +216,7 @@ function SettingsContent({ copy }: { copy: any }) {
       <ApiSecretKeyComponent localeData={copy} />
       <ArchivedSaves />
       <section className="settings-session">
-        <div>
-          <h2>{copy.Logout}</h2>
-          <p>{copy.LogoutDescription}</p>
-        </div>
+        <h2>{copy.Logout}</h2>
         <Button
           className="settings-button settings-button-danger"
           theme="outline"

@@ -54,7 +54,7 @@ export default {
       '비밀번호는 대문자, 소문자, 숫자, 특수문자 중 3가지 이상을 포함해야 하며, 6자 이상이어야 합니다.',
     passwordMismatch:
       '비밀번호가 일치하지 않습니다. 두 항목이 같은지 확인하세요.',
-    registerSuccess: '계정을 만들었습니다. 3초 후 로그인 페이지로 돌아갑니다.',
+    registerSuccess: '계정을 만들었습니다. 로그인해 계속하세요.',
   },
   WebsiteLogoComponent: {
     title: 'FCT',

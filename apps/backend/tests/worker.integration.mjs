@@ -73,6 +73,13 @@ const secret = (await call('/api/v1/user/secret', { token })).data.secretKey;
 assert.match(secret, /^fct-[a-f0-9]{64}$/);
 const legacySecret = secret.replace(/^fct-/, 'fcd-');
 assert.equal((await call('/api/v1/user/setting', { token })).data.defaultGameVersion, 25);
+for (const subItem of ['PlayerUpdate_Overall', 'PlayerUpdate_SkillMove', 'PlayerUpdate_WeakFoot']) {
+    assert.equal((await call('/api/v1/user/setting', { token, body: { category: 'notification_items', subItem, value: false } })).success, true);
+    assert.equal((await call('/api/v1/user/setting', { token })).data.notificationItems[subItem], false);
+    assert.equal((await call('/api/v1/user/setting', { token, body: { category: 'notification_items', subItem, value: true } })).success, true);
+    assert.equal((await call('/api/v1/user/setting', { token })).data.notificationItems[subItem], true);
+}
+await call('/api/v1/user/setting', { token, body: { category: 'notification_items', subItem: 'PlayerUpdate.Overall', value: false }, status: 400 });
 
 const socket = new WebSocket(base.replace(/^http/, 'ws') + '/ws', { headers: { Cookie: token, Origin: process.env.TEST_ORIGIN || 'http://localhost:3000' } });
 const packets = [];

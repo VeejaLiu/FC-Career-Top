@@ -14,19 +14,20 @@
   width: 224px;
   max-width: 100%;
 }
-.auth-tutorial {
+.auth-tutorial-link {
   width: 100%;
   max-width: 400px;
-  margin: 24px auto 0;
+  margin: 12px auto 0;
+  text-align: center;
+  font-size: 13px;
 }
-.auth-tutorial iframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
+.auth-tutorial-link a {
+  color: var(--semi-color-text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.auth-tutorial h1 {
-  overflow-wrap: anywhere;
+.auth-tutorial-link a:hover {
+  color: var(--app-accent);
 }
 .auth-contact-row {
   display: grid;

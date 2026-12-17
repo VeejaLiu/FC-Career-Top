@@ -45,7 +45,7 @@
     "invalidEmail": "Indtast en gyldig e-mailadresse.",
     "passwordError": "Adgangskoden skal indeholde mindst tre af følgende: store bogstaver, små bogstaver, tal eller specialtegn og skal være på mindst 6 tegn.",
     "passwordMismatch": "Adgangskoderne stemmer ikke overens. Sørg for, at begge poster er ens.",
-    "registerSuccess": "Registrer succes! Omdirigerer til login-siden om 3 sekunder"
+    "registerSuccess": "Konto oprettet. Log ind for at fortsætte."
   },
   "WebsiteLogoComponent": {
     "errorTitle": "Fejl",

@@ -1,6 +1,6 @@
 # FC Career Top Paddle Billing sandbox
 
-This integration tracks the sandbox subscription and its account entitlement. No product feature checks this entitlement yet. The checkout route and API are sandbox-only and disabled unless explicitly configured. Keep them disabled on the current production app and API.
+Sandbox subscriptions and entitlements use isolated test data. Keep sandbox billing disabled on the production app and API.
 
 ## URLs and settings
 
@@ -26,7 +26,7 @@ The Sandbox product is `pro_01m8gcrqqq5xzg8n3zk0hprs1c`. The price is USD $10 pe
 - `subscription.created`, `subscription.activated`, `subscription.updated`, `subscription.past_due`, `subscription.paused`, `subscription.resumed`, `subscription.canceled`
 - `adjustment.created`, `adjustment.updated`
 
-Use [Paddle's go-live checklist](https://developer.paddle.com/build/go-live-checklist/) for the dashboard configuration. The API always calls Paddle Sandbox and the frontend accepts only a `test_` client token. Future live billing needs its own configuration and activation.
+Use [Paddle's go-live checklist](https://developer.paddle.com/build/go-live-checklist/) for the dashboard configuration. The sandbox uses Paddle Sandbox and a `test_` client token. See [deployment](DEPLOYMENT.md#paddle-live) for the separate live configuration.
 
 ## Preview deployment
 

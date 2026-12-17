@@ -232,3 +232,12 @@ transport failures. Actual storage is126,823,478 bytes. Missing portraits are
 recorded for later retry. The protected temporary helper and local image cache
 were removed after64 live image hash/size/decode checks passed. See the
 [internal result record](data/fc27-photo-preload-2026-11-03.json).
+
+## Paddle Live
+
+The default payment link is `https://app.fccareer.top/billing/checkout`. The app verifies the signed-in owner's transaction before loading Paddle.js for a payment link. The apex domain keeps its existing redirects.
+
+- Set `PADDLE_LIVE_PRICE_ID` to the annual USD 10 Pro price. Store `PADDLE_LIVE_API_KEY` (Transactions read/write) and `PADDLE_LIVE_WEBHOOK_SECRET` as API Worker secrets.
+- `PADDLE_LIVE_ENABLED=true` enables signed notifications and subscription status. Send platform events to `https://api.fccareer.top/api/v1/billing/live/webhook`. Use the subscription, transaction and adjustment event sets in `paddle-billing.ts`.
+- Live sales require both `PADDLE_LIVE_CHECKOUT_ENABLED` on the API and `VITE_PADDLE_LIVE_CHECKOUT_ENABLED` in the frontend build. To stop new purchases, disable both while keeping webhook processing enabled. The disabled checkout POST returns 404. An unsigned webhook returns 401.
+- Supply `VITE_PADDLE_LIVE_CLIENT_TOKEN` via the frontend production build environment. Use a Live client token only. Keep server secrets out of frontend builds.

@@ -48,17 +48,14 @@ const LoginOrRegisterPage = () => {
           )}
           <AuthPolicyLinks />
           <ContactUsComponent emailLabel={localeData.usernameEmail} />
-          <div className="auth-tutorial">
-            <h1>{localeData.VideoTutorial}</h1>
-            <iframe
-              loading="lazy"
-              src="https://www.youtube.com/embed/MELZu08Gzfw?si=46TTH44UdnOceDqj&amp;start=402"
-              title={localeData.videoPlayer}
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            ></iframe>
+          <div className="auth-tutorial-link">
+            <a
+              href="https://www.youtube.com/watch?v=MELZu08Gzfw&t=402s"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {localeData.VideoTutorial}
+            </a>
           </div>
         </Space>
       )}

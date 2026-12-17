@@ -25,12 +25,10 @@
 
 .pro-access-header {
   position: relative;
-  isolation: isolate;
   display: flex;
-  align-items: flex-end;
-  min-height: 124px;
-  overflow: hidden;
-  padding: 22px 28px;
+  align-items: center;
+  min-height: 76px;
+  padding: 20px 28px;
   background: var(--pro-pitch);
   color: #f7fcf2;
 }
@@ -38,43 +36,10 @@
 .pro-access-header h2 {
   margin: 0;
   padding-inline-end: 40px;
-  font-size: clamp(1.75rem, 5vw, 2.375rem);
+  font-size: clamp(1.375rem, 4vw, 1.625rem);
   font-weight: var(--weight-semibold);
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-}
-
-.pro-access-pitch {
-  position: absolute;
-  z-index: -1;
-  inset: 14px -24px 14px auto;
-  width: 50%;
-  min-width: 154px;
-  border: 1px solid var(--pro-pitch-line);
-  border-radius: 5px;
-  opacity: 0.3;
-  pointer-events: none;
-}
-
-.pro-access-pitch::before,
-.pro-access-pitch::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-}
-
-.pro-access-pitch::before {
-  height: 100%;
-  border-left: 1px solid var(--pro-pitch-line);
-}
-
-.pro-access-pitch::after {
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--pro-pitch-line);
-  border-radius: 50%;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .pro-access-close {
@@ -148,9 +113,9 @@
   background: #f0f5ee;
 }
 
-.pro-access-discord {
+.pro-access-checkout {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  justify-items: center;
   gap: 10px;
   align-items: center;
   min-height: 48px;
@@ -163,23 +128,13 @@
   text-decoration: none;
 }
 
-.pro-access-discord svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-}
-
-.pro-access-external {
-  justify-self: end;
-}
-
-.pro-access-discord:hover {
+.pro-access-checkout:hover {
   background: #103c2c;
   color: #fff;
 }
 
 .pro-access-close:focus-visible,
-.pro-access-discord:focus-visible {
+.pro-access-checkout:focus-visible {
   outline: 2px solid #72ac7d;
   outline-offset: 2px;
 }
@@ -190,4 +145,63 @@
   .pro-access-actions {
     padding-inline: 18px;
   }
+}
+
+.pro-support-note {
+  display: grid;
+  gap: 10px;
+  padding: 20px clamp(18px, 4vw, 28px);
+  color: var(--pro-ink, var(--semi-color-text-0));
+  background: var(--pro-panel, var(--semi-color-bg-1));
+  border-radius: 12px;
+}
+
+.pro-access-dialog .pro-support-note {
+  border-top: 1px solid var(--pro-rule);
+  border-radius: 0;
+}
+
+.pro-support-note h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pro-support-note p {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 0.875rem;
+  color: var(--pro-muted, var(--semi-color-text-1));
+}
+
+.pro-support-note > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.pro-support-note a {
+  color: var(--pro-pitch, var(--semi-color-primary));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 0.875rem;
+}
+
+body[theme-mode='dark'] .pro-access-dialog {
+  --pro-panel: #1b2822;
+  --pro-ink: #eaf4ed;
+  --pro-muted: #bed0c5;
+  --pro-rule: #364b40;
+}
+
+body[theme-mode='dark'] .pro-access-actions {
+  background: #142019;
+}
+
+body[theme-mode='dark'] .pro-support-note a,
+body[theme-mode='dark'] .pro-access-benefit-icon {
+  color: #84dcae;
+}
+
+body[theme-mode='dark'] .pro-access-benefit-icon {
+  background: #243e32;
 }

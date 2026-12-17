@@ -45,7 +45,7 @@
     "invalidEmail": "Skriv inn ei gyldig e-postadresse.",
     "passwordError": "Passordet må innehalda minst tre av følgjande: store bokstavar, små bokstavar, tal eller spesialteikn, og må vera minst 6 teikn langt.",
     "passwordMismatch": "Passorda stemmer ikkje. Sørg for at begge oppføringane er like.",
-    "registerSuccess": "Registrer suksess! Omdirigerer til påloggingssida om 3 sekund"
+    "registerSuccess": "Konto oppretta. Logg inn for å halde fram."
   },
   "WebsiteLogoComponent": {
     "errorTitle": "Feil",

@@ -29,6 +29,7 @@
     "test:photos": "node --test tests/photo-webp.test.mjs tests/cos-photos.test.mjs tests/photo-preload.test.mjs tests/preload-client.test.mjs tests/player-photos.test.mjs tests/player-photos.integration.mjs",
     "test:admin": "node tests/admin.integration.mjs",
     "admin:create": "node scripts/admin-create.mjs",
+    "test:turnstile": "ts-node --project tsconfig.worker.json --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"Node\"}' tests/turnstile.test.ts",
     "test:google": "ts-node --project tsconfig.worker.json --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"Node\"}' tests/google-auth.test.ts",
     "test:careers": "node tests/careers.integration.mjs",
     "test:career-migration": "python3 tests/careers-migration.py"

@@ -75,6 +75,12 @@ const db = new DatabaseSync(database);
 db.prepare(`INSERT INTO paddle_${mode}_checkout(transaction_id,user_id) VALUES (?,?)`).run(first, account.id);
 db.close();
 
+await request(`${billing}transactions/${first}`, { expected: 401 });
+await request(`${billing}transactions/${first}?userId=${account.id}`, { cookie: other.cookie, expected: 404 });
+await request(`${billing}transactions/txn_short`, { cookie: account.cookie, expected: 404 });
+assert.equal((await request(`${billing}transactions/${first}`, { cookie: account.cookie })).result.payment, 'pending');
+assert.equal((await request(`${billing}transactions/${first}`, { cookie: account.cookie })).result.entitled, false);
+
 const initialPaid = event('transaction.completed', -50, {
     id: first, subscription_id: sub, created_at: when(-60), items,
 });
@@ -88,6 +94,10 @@ await deliver(initialPaid);
 await status(account.cookie, 'pending', false);
 await deliver(activated);
 assert.equal((await status(account.cookie, 'active', true)).checkoutAllowed, false);
+const paidOrder = await request(`${billing}transactions/${first}`, { cookie: account.cookie });
+assert.equal(paidOrder.result.payment, 'paid');
+assert.equal(paidOrder.result.entitled, true);
+await request(`${billing}transactions/${first}`, { cookie: other.cookie, expected: 404 });
 await deliver(initialPaid);
 await status(other.cookie, 'none', false);
 let extraSaveId;
@@ -96,7 +106,11 @@ if (mode === 'live') {
         request(`/api/v1/careers?gameVersion=${version}`, { body: { name }, cookie, expected });
     const update = (cookie, id, archived, expected = 200) =>
         request(`/api/v1/careers/${id}?gameVersion=25`, { body: { archived }, cookie, expected });
-    await request(billing + 'checkout', { body: {}, cookie: account.cookie, expected: 404 });
+    await request(billing + 'checkout', {
+        body: { priceId: price, userId: other.id, tier: 'pro' },
+        cookie: account.cookie,
+        expected: (await status(account.cookie, 'active', true)).checkoutEnabled ? 409 : 404,
+    });
     await request('/api/v1/player/photo-access', { expected: 401 });
     assert.deepEqual((await request('/api/v1/player/photo-access', { cookie: account.cookie })).result,
         { allowed: true, restricted: true });
@@ -162,9 +176,10 @@ await deliver(approved);
 await deliver(renewed);
 await deliver(approved);
 await status(account.cookie, 'refunded', false);
+assert.equal((await request(`${billing}transactions/${first}`, { cookie: account.cookie })).result.entitled, false);
 
 await deliver(event('subscription.canceled', -10, { ...cancel, status: 'canceled' }));
 assert.equal((await status(account.cookie, 'refunded', false)).checkoutAllowed, true);
 await status(other.cookie, 'none', false);
 
-console.log(`PASS (${mode}): signed webhooks, ownership, payment, failed renewal, retry, cancellation, refund and ordering${mode === 'live' ? ', plus checkout closed and save limits' : ''}.`);
+console.log(`PASS (${mode}): signed webhooks, ownership, payment, failed renewal, retry, cancellation, refund and ordering${mode === 'live' ? ', plus duplicate subscription prevention and save limits' : ''}.`);

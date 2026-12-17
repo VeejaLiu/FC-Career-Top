@@ -252,7 +252,7 @@ export function AuthPolicyLinks() {
   const website = `https://www.fccareer.top${localePrefix}`;
   return (
     <div className="auth-policy-links">
-      <a href="https://www.fccareer.top/pricing" target="_blank" rel="noopener noreferrer">
+      <a href={`https://www.fccareer.top${['zh', 'es', 'pt-BR'].includes(language) ? localePrefix : ''}/pricing`} target="_blank" rel="noopener noreferrer">
         Pro
       </a>
       <a

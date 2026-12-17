@@ -1,3 +1,4 @@
+import { useVerification } from './Verification';
 import { GoogleLoginComponent } from './GoogleLoginComponent';
 import {
   Button,
@@ -18,12 +19,13 @@ import logo from '../../assets/image/logo.svg';
 export const LoginComponent = ({ setIsLogin }: { setIsLogin: any }) => {
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const verification = useVerification('login');
   const [submitting, setSubmitting] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const [formError, setFormError] = useState('');
 
   async function doLogin(copy: any) {
-    if (submitting) return;
+    if (submitting || verification.pending) return;
     const element = document.getElementById(
       'sign-in-form',
     ) as HTMLFormElement | null;
@@ -50,9 +52,12 @@ export const LoginComponent = ({ setIsLogin }: { setIsLogin: any }) => {
     const response = await UserApis.loginUser({
       email,
       password,
+      turnstileToken: verification.token,
     });
     setSubmitting(false);
     const { success, message, data } = response;
+    if (response.verificationRequired || (!success && verification.token)) verification.reset();
+    if (response.verificationRequired) return;
     if (success) {
       // {
       //   "success":true,
@@ -171,12 +176,13 @@ export const LoginComponent = ({ setIsLogin }: { setIsLogin: any }) => {
                   {formError}
                 </p>
               )}
+              {verification.widget}
               <Button
                 theme="solid"
                 className={styles.button}
                 htmlType="submit"
                 loading={submitting}
-                disabled={submitting}
+                disabled={submitting || verification.pending}
               >
                 {localeData.login}
               </Button>
