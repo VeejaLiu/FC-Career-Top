@@ -45,8 +45,11 @@ export default function PlayerTrendsPage() {
     positionAnimation.current = null;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     positionAnimation.current = resultsRef.current?.animate(
-      [{ opacity: 0.55 }, { opacity: 1 }],
-      { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+      [
+        { opacity: 0.72, transform: 'translateY(4px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 160, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     ) ?? null;
   };
 
@@ -91,7 +94,6 @@ export default function PlayerTrendsPage() {
                               {player.preferredposition1}
                             </span>
                             <strong>{player.playerName}</strong>
-                            <small>ID: {player.playerID}</small>
                           </div>
                         </Link>
                         <PlayerTrendChart data={player.trends} />

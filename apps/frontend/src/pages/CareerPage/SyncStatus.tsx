@@ -1,4 +1,4 @@
-import { Button, Popover } from '@douyinfe/semi-ui';
+import { Button, Notification, Popover } from '@douyinfe/semi-ui';
 import { IconInfoCircle } from '@douyinfe/semi-icons';
 import { careerUiCopy } from './ui-copy';
 import { currentLanguage, languages } from '../../common/language';
@@ -34,7 +34,14 @@ export function SyncStatus({
       activeCareer()
         .then((c) => {
           if (live) {
-            if (waiting.current === true && c.last_upload) navigate('/players');
+            if (waiting.current === true && c.last_upload) {
+              Notification.success({
+                title: t.connected,
+                content: `${c.name} · ${c.player_count} ${t.players}`,
+                duration: 4,
+              });
+              navigate('/players');
+            }
             waiting.current = !c.last_upload;
             setData(c);
             setError(false);

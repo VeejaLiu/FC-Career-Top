@@ -34,10 +34,9 @@ const en = {
   refresh: 'Refresh',
   setup: 'Connect this career',
   setupHelp:
-    'Load the matching game save, then copy and run this career’s script. Each script stays bound to its career. Run it again after reopening the game.',
-  pending: 'Run this career’s script in Live Editor to load your squad.',
-  stale:
-    'This is the last received snapshot; it does not confirm the script is currently running.',
+    'Run this script after loading the matching save. Re-run it after restarting the game.',
+  pending: 'Run this script in Live Editor to import your squad.',
+  stale: 'Shows your latest synced snapshot.',
   error: 'The last upload failed',
   recovery:
     'For an earlier save, create a new career and use its new script. For an archived career, restore it first. Check the selected game and career before uploading.',
@@ -97,10 +96,9 @@ const translations: Record<string, Partial<Copy>> = {
     script: '脚本版本',
     refresh: '刷新',
     setup: '连接此生涯',
-    setupHelp:
-      '载入对应的游戏存档，再复制并运行此生涯的脚本。脚本始终绑定这个生涯；重新打开游戏后需要再次运行。',
-    pending: '在 Live Editor 运行此生涯的脚本，即可导入阵容。',
-    stale: '这里显示最后一次收到的数据，不代表脚本当前仍在运行。',
+    setupHelp: '载入对应存档后运行脚本。重启游戏后需重新运行。',
+    pending: '在 Live Editor 运行脚本即可导入阵容。',
+    stale: '显示最近一次同步的数据。',
     error: '最近一次上传失败',
     recovery:
       '读取较早存档时，请新建生涯并使用新脚本。已归档的生涯需要先恢复。上传前请核对游戏版本与生涯。',

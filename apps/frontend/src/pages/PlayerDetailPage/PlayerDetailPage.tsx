@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { careerUiCopy } from '../CareerPage/ui-copy';
 import { History } from '../CareerPage/History';
 import { useCallback } from 'react';
-import { LocaleConsumer, Progress } from '@douyinfe/semi-ui';
+import { LocaleConsumer } from '@douyinfe/semi-ui';
 import { useSearchParams } from 'react-router-dom';
 import { PlayerApis } from '../../service/PlayerApis';
 import {
@@ -184,19 +184,14 @@ export default function PlayerDetailPage() {
                             className="attribute-section"
                             key={group.title}
                           >
-                            <h2>{locale.Attributes[group.title]}</h2>
-                            {average != null && (
-                              <>
-                                <div className="attribute-average">
-                                  {locale.Profile.AverageAttribute}:{' '}
-                                  {average.toFixed(1)}
-                                </div>
-                                <Progress
-                                  percent={average}
-                                  style={{ height: 8 }}
-                                />
-                              </>
-                            )}
+                            <div className="attribute-section-header">
+                              <h2>{locale.Attributes[group.title]}</h2>
+                              {average != null && (
+                                <span className="attribute-average tabular-nums">
+                                  {Math.round(average)}
+                                </span>
+                              )}
+                            </div>
                             {group.attributes.map(([label, field]) => (
                               <div className="player-stat" key={field}>
                                 <span>{locale.Attributes[label]}</span>

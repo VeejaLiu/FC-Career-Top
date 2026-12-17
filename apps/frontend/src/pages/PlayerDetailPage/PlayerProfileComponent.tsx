@@ -1,4 +1,4 @@
-import { Collapse, Table } from '@douyinfe/semi-ui';
+import { Table } from '@douyinfe/semi-ui';
 import type {
   GameRecord,
   PlayerModel,
@@ -89,10 +89,8 @@ export default function PlayerProfileComponent({
   const bodyNames = [locale.Lean, locale.Normal, locale.Stocky];
   const body =
     knownBody >= 1 && knownBody <= 9
-      ? `${bodyNames[(knownBody - 1) % 3]} (${knownBody})`
-      : raw.bodytypecode == null
-        ? null
-        : `${locale.GameCode} ${raw.bodytypecode}`;
+      ? bodyNames[(knownBody - 1) % 3]
+      : null;
   const roles = Object.entries(raw)
     .filter(
       ([key, value]) =>
@@ -102,7 +100,10 @@ export default function PlayerProfileComponent({
     .map(([, code]) => ({
       code: Number(code),
       label: roleLabel(Number(code), profile.gameVersion, language),
-    }));
+    }))
+    .filter((role): role is { code: number; label: string } =>
+      Boolean(role.label),
+    );
   const observedAcceleration = get(
     'accelerationtype',
     'acceleratetype',
@@ -111,12 +112,10 @@ export default function PlayerProfileComponent({
   const derivedAcceleration =
     profile.gameVersion === 26 ? accelerationType(raw) : null;
   const accelerationLabel =
-    observedAcceleration != null
-      ? typeof observedAcceleration === 'string'
-        ? observedAcceleration
-        : `${locale.GameCode} ${observedAcceleration}`
+    observedAcceleration != null && typeof observedAcceleration === 'string'
+      ? observedAcceleration
       : derivedAcceleration
-        ? `${locale[derivedAcceleration]} · ${locale.Calculated}`
+        ? locale[derivedAcceleration]
         : null;
   const joined = get('playerjointeamdate', 'joineddate');
   const joinedDate =
@@ -129,11 +128,6 @@ export default function PlayerProfileComponent({
       record.player_id === player.player_id,
   );
   const career = (...names: string[]) => valueFrom([raw, ...liveState], names);
-  const extraCareer = Object.entries(raw).filter(([key]) =>
-    /growth|develop|form|morale|fitness|injur|rank|dynamic.*overall|baseline.*overall/i.test(
-      key,
-    ),
-  );
   return (
     <div className="player-profile-grid">
       <section className="attribute-section">
@@ -160,13 +154,7 @@ export default function PlayerProfileComponent({
               ? locale.Female
               : null,
         )}
-        {row(locale.Nationality, raw.nationality)}
-        {row(
-          locale.SecondNationality,
-          get('nationality2', 'secondnationality'),
-        )}
         {row(locale.AccelerationType, accelerationLabel)}
-        <p className="profile-help">{locale.DerivedNote}</p>
         <a
           href={`https://sofifa.com/player/${player.player_id}/${referenceRosters[profile.gameVersion]}/`}
           target="_blank"
@@ -187,9 +175,7 @@ export default function PlayerProfileComponent({
         ) : (
           <div className="profile-badges">
             {roles.map(({ code, label }, index) => (
-              <span key={`${code}-${index}`}>
-                {label || `${locale.GameCode} ${code}`}
-              </span>
+              <span key={`${code}-${index}`}>{label}</span>
             ))}
           </div>
         )}
@@ -205,9 +191,6 @@ export default function PlayerProfileComponent({
             ))}
           </div>
         )}
-        {profile.unknownPlayStyleBits && (
-          <p className="profile-help">{locale.UnknownBits}</p>
-        )}
       </section>
       <section className="attribute-section">
         <h2>{locale.Contract}</h2>
@@ -222,12 +205,8 @@ export default function PlayerProfileComponent({
         {row(locale.Jersey, valueFrom(links, ['jerseynumber']))}
         {row(
           locale.Club,
-          valueFrom(contracts.length ? contracts : links, [
-            'teamName',
-            'teamid',
-          ]),
+          valueFrom(contracts.length ? contracts : links, ['teamName']),
         )}
-        <p className="profile-help">{locale.MoneyNote}</p>
       </section>
       <section className="attribute-section">
         <h2>{locale.CareerState}</h2>
@@ -246,26 +225,13 @@ export default function PlayerProfileComponent({
                 'baseoverallrating',
               ),
             )}
-            {row(
-              locale.GrowthProfile,
-              career('growthprofile', 'growthprofileid', 'growthprofiletype'),
-            )}
             {row(locale.SquadRank, career('squadrank', 'squadrankid'))}
           </>
         )}
         {row(locale.Form, career('form', 'playerform'))}
         {row(locale.Morale, career('morale', 'playermorale'))}
         {row(locale.Fitness, career('fitness', 'matchfitness'))}
-        {row(locale.Injury, career('injury', 'injuryid', 'injurytype'))}
         {row(locale.InjuryDays, career('injuryduration', 'injurydays'))}
-        <p className="profile-help">{locale.CareerNote}</p>
-        {extraCareer.length > 0 && (
-          <Collapse className="profile-details">
-            <Collapse.Panel header={locale.OtherCareerFields} itemKey="extra">
-              {extraCareer.map(([key, value]) => row(key, value))}
-            </Collapse.Panel>
-          </Collapse>
-        )}
       </section>
       <section className="attribute-section profile-season">
         <h2>{locale.SeasonStats}</h2>
@@ -320,7 +286,6 @@ export default function PlayerProfileComponent({
             />
           </div>
         )}
-        <p className="profile-help">{locale.SeasonNote}</p>
       </section>
     </div>
   );

@@ -51,7 +51,7 @@ export default {
     passwordError:
       '密碼必須包含以下至少三種：大寫字母、小寫字母、數字或特殊字元，且長度必須至少為 6 個字元。',
     passwordMismatch: '兩次輸入的密碼不一致，請確認。',
-    registerSuccess: '註冊成功！3 秒後將返回登入頁面。',
+    registerSuccess: '註冊成功，現在可以登入。',
   },
   WebsiteLogoComponent: {
     title: 'FCT',

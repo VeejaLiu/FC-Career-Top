@@ -45,7 +45,7 @@
     "invalidEmail": "Geçerli bir e-posta adresi girin.",
     "passwordError": "Şifre aşağıdakilerden en az üçünü içermelidir: büyük harf, küçük harf, rakam veya özel karakter ve en az 6 karakter uzunluğunda olmalıdır.",
     "passwordMismatch": "Şifreler eşleşmiyor. Lütfen her iki girişin de aynı olduğundan emin olun.",
-    "registerSuccess": "Başarıyı kaydedin! 3 saniye içinde giriş sayfasına yönlendirilecek"
+    "registerSuccess": "Hesap oluşturuldu. Devam etmek için giriş yapın."
   },
   "WebsiteLogoComponent": {
     "errorTitle": "Hata",

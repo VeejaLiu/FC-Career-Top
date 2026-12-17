@@ -55,8 +55,7 @@ export default {
       'La password deve contenere almeno tre dei seguenti elementi: lettere maiuscole, lettere minuscole, numeri o caratteri speciali e deve essere lunga almeno 6 caratteri.',
     passwordMismatch:
       'Le password non corrispondono. Controlla che siano uguali.',
-    registerSuccess:
-      'Registrazione completata. Tornerai alla pagina di accesso tra 3 secondi.',
+    registerSuccess: 'Account creato. Accedi per continuare.',
   },
   WebsiteLogoComponent: {
     title: 'FCT',

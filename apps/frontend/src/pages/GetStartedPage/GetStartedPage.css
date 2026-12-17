@@ -29,11 +29,12 @@
 .setup-step {
   display: flex;
   gap: 16px;
-  padding: 22px;
-  margin-bottom: 16px;
-  background: var(--semi-color-bg-0);
-  border: 1px solid var(--semi-color-border);
-  border-radius: 14px;
+  padding: 20px 0;
+  border-top: 1px solid var(--semi-color-border);
+}
+.setup-step:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 .setup-number {
   display: inline-grid;
@@ -134,15 +135,16 @@
 }
 .setup-step .career-sync {
   margin: 0;
-  padding: 12px;
+  padding: 12px 14px;
 }
 .get-started-sidebar {
-  border: 1px solid var(--semi-color-border);
-  background: var(--semi-color-bg-0);
-  border-radius: 14px;
-  padding: 20px;
+  border-left: 1px solid var(--semi-color-border);
+  padding: 4px 0 4px 24px;
   font-size: 13px;
   min-width: 0;
+}
+.get-started-details {
+  margin-top: 12px;
 }
 .get-started-tutorial .semi-collapse-header,
 .get-started-details .semi-collapse-header {
@@ -182,7 +184,12 @@
 @media (max-width: 900px) {
   .get-started-layout {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 16px;
+  }
+  .get-started-sidebar {
+    border-left: 0;
+    border-top: 1px solid var(--semi-color-border);
+    padding: 16px 0 0;
   }
 }
 @media (max-width: 600px) {

@@ -58,8 +58,7 @@ export default {
     passwordMismatch:
       'Les mots de passe ne correspondent pas. Assurez-vous que les deux saisies sont identiques.',
 
-    registerSuccess:
-      'Inscription réussie ! Vous serez redirigé vers la page de connexion dans 3 secondes',
+    registerSuccess: 'Compte créé. Connectez-vous pour continuer.',
   },
   WebsiteLogoComponent: {
     errorTitle: 'Erreur',

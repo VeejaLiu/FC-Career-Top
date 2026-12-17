@@ -95,8 +95,6 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
         content: localeData.registerSuccess,
         duration: 3,
       });
-      // 3 seconds later, redirect to login page
-      await new Promise((resolve) => setTimeout(resolve, 3000));
       setIsLogin(true);
     } else {
       Notification.error({
@@ -118,7 +116,6 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
             </div>
             <div className={styles.titles}>
               <div className={styles.title}>{localeData.title}</div>
-              <div className={styles.subtitle}>{localeData.text}</div>
             </div>
           </div>
           <div className={styles.form}>

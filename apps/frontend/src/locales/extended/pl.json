@@ -45,7 +45,7 @@
     "invalidEmail": "Wpisz prawidłowy adres e-mail.",
     "passwordError": "Hasło musi zawierać co najmniej trzy z następujących elementów: wielkie litery, małe litery, cyfry lub znaki specjalne i musi mieć długość co najmniej 6 znaków.",
     "passwordMismatch": "Hasła nie pasują. Upewnij się, że oba wpisy są takie same.",
-    "registerSuccess": "Zarejestruj sukces! Przekieruje do strony logowania za 3 sekundy"
+    "registerSuccess": "Konto utworzone. Zaloguj się, aby kontynuować."
   },
   "WebsiteLogoComponent": {
     "errorTitle": "Błąd",

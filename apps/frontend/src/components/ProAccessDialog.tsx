@@ -1,10 +1,11 @@
+import { deploymentGuide, feedbackEmail, proSupport } from '../../../shared/pro-support';
 import { useId, useLayoutEffect, useRef } from 'react';
-import { IconArrowUpRight, IconClose, IconFolderStroked, IconIdCard } from '@douyinfe/semi-icons';
-import { IconDiscord } from '../common/icons';
+import { IconClose, IconFolderStroked, IconIdCard } from '@douyinfe/semi-icons';
+import { Link } from 'react-router-dom';
 import { currentLanguage, type Language } from '../common/language';
 import './ProAccessDialog.css';
 
-const discordInvite = 'https://discord.gg/aKfWAtbJ8F';
+const liveCheckout = import.meta.env.VITE_PADDLE_LIVE_CHECKOUT_ENABLED === 'true';
 
 type ProAccessCopy = {
   title: string;
@@ -13,7 +14,7 @@ type ProAccessCopy = {
   photos: string;
   photosDescription: string;
   instructions: string;
-  join: string;
+  action: string;
   close: string;
 };
 
@@ -23,8 +24,8 @@ const english: ProAccessCopy = {
   savesDescription: "Sync more than one career at the same time, across clubs and FC versions.",
   photos: "Real player photos",
   photosDescription: "See player faces across your squad when photos are available.",
-  instructions: 'Join the FC Career Top Discord and ask the team to activate Pro for your account for free.',
-  join: 'Join Discord',
+  instructions: 'US$10 per year · Renews automatically',
+  action: 'View subscription',
   close: 'Close',
 };
 
@@ -35,8 +36,8 @@ const translations: Partial<Record<Language, ProAccessCopy>> = {
     savesDescription: "同时同步多个生涯，跨俱乐部和 FC 版本分别追踪。",
     photos: "真实球员头像",
     photosDescription: "球员照片可用时，在阵容中显示真实头像。",
-    instructions: '加入 FC Career Top 的 Discord，联系团队为你的账号免费开通 Pro。',
-    join: '加入 Discord',
+    instructions: '每年 10 美元 · 自动续费',
+    action: '查看订阅',
     close: '关闭',
   },
   'zh-TW': {
@@ -45,8 +46,8 @@ const translations: Partial<Record<Language, ProAccessCopy>> = {
     savesDescription: "同時同步多個生涯，分別追蹤不同球會和 FC 版本。",
     photos: "真實球員頭像",
     photosDescription: "球員照片可用時，在陣容中顯示真實頭像。",
-    instructions: '加入 FC Career Top 的 Discord，聯絡團隊為你的帳號免費開通 Pro。',
-    join: '加入 Discord',
+    instructions: '每年 10 美元 · 自動續訂',
+    action: '查看訂閱',
     close: '關閉',
   },
   es: {
@@ -55,8 +56,8 @@ const translations: Partial<Record<Language, ProAccessCopy>> = {
     savesDescription: "Sincroniza varias carreras a la vez, en distintos clubes y versiones de FC.",
     photos: "Fotos reales de jugadores",
     photosDescription: "Ve las caras de tu plantilla cuando haya fotos disponibles.",
-    instructions: 'Únete al Discord de FC Career Top y pide al equipo que active Pro gratis en tu cuenta.',
-    join: 'Unirse a Discord',
+    instructions: '10 USD al año · Renovación automática',
+    action: 'Ver suscripción',
     close: 'Cerrar',
   },
   'pt-BR': {
@@ -65,8 +66,8 @@ const translations: Partial<Record<Language, ProAccessCopy>> = {
     savesDescription: "Sincronize várias carreiras ao mesmo tempo, em clubes e versões do FC diferentes.",
     photos: "Fotos reais dos jogadores",
     photosDescription: "Veja os rostos do seu elenco quando houver fotos disponíveis.",
-    instructions: 'Entre no Discord do FC Career Top e peça à equipe para ativar o Pro gratuitamente na sua conta.',
-    join: 'Entrar no Discord',
+    instructions: 'US$ 10 por ano · Renovação automática',
+    action: 'Ver assinatura',
     close: 'Fechar',
   },
   fr: {
@@ -75,8 +76,8 @@ const translations: Partial<Record<Language, ProAccessCopy>> = {
     savesDescription: "Synchronisez plusieurs carrières à la fois, dans différents clubs et versions de FC.",
     photos: "Vraies photos des joueurs",
     photosDescription: "Retrouvez les visages de votre effectif quand les photos sont disponibles.",
-    instructions: 'Rejoignez le Discord de FC Career Top et demandez à l’équipe d’activer Pro gratuitement sur votre compte.',
-    join: 'Rejoindre Discord',
+    instructions: '10 USD par an · Renouvellement automatique',
+    action: 'Voir l’abonnement',
     close: 'Fermer',
   },
   de: {
@@ -85,8 +86,8 @@ const translations: Partial<Record<Language, ProAccessCopy>> = {
     savesDescription: "Synchronisiere mehrere Karrieren gleichzeitig, über Vereine und FC-Versionen hinweg.",
     photos: "Echte Spielerfotos",
     photosDescription: "Sieh die Gesichter deiner Spieler, sofern Fotos verfügbar sind.",
-    instructions: 'Tritt dem Discord von FC Career Top bei und bitte das Team, Pro kostenlos für dein Konto freizuschalten.',
-    join: 'Discord beitreten',
+    instructions: '10 USD pro Jahr · Automatische Verlängerung',
+    action: 'Abo ansehen',
     close: 'Schließen',
   },
   ja: {
@@ -95,14 +96,30 @@ const translations: Partial<Record<Language, ProAccessCopy>> = {
     savesDescription: "クラブや FC のバージョンをまたいで、複数のキャリアを同時に同期できます。",
     photos: "選手の実際の写真",
     photosDescription: "写真がある選手は、チーム一覧に実際の顔写真が表示されます。",
-    instructions: 'FC Career Top の Discord に参加し、チームにアカウントへの無料 Pro 有効化を依頼してください。',
-    join: 'Discord に参加',
+    instructions: '年額10米ドル · 自動更新',
+    action: 'サブスクリプションを見る',
     close: '閉じる',
   },
 };
 
 export function proAccessCopy() {
   return translations[currentLanguage()] ?? english;
+}
+
+export function ProSupportNote() {
+  const note = proSupport(currentLanguage());
+  return (
+    <section className="pro-support-note">
+      <h3>{note.title}</h3>
+      <p>{note.story}</p>
+      <p>{note.support}</p>
+      {note.feedback && <p>{note.feedback}</p>}
+      <div>
+        <a href={deploymentGuide} target="_blank" rel="noopener noreferrer">{note.guide}</a>
+        <a href={feedbackEmail}>{note.contact}</a>
+      </div>
+    </section>
+  );
 }
 
 export function ProAccessDialog({ onClose }: { onClose: () => void }) {
@@ -123,14 +140,13 @@ export function ProAccessDialog({ onClose }: { onClose: () => void }) {
       ref={dialogRef}
       className="pro-access-dialog"
       aria-labelledby={titleId}
-      aria-describedby={descriptionId}
+      aria-describedby={liveCheckout ? descriptionId : undefined}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
     >
       <header className="pro-access-header">
-        <div className="pro-access-pitch" aria-hidden="true" />
         <h2 id={titleId}>{copy.title}</h2>
         <button
           className="pro-access-close"
@@ -161,19 +177,15 @@ export function ProAccessDialog({ onClose }: { onClose: () => void }) {
           </div>
         </li>
       </ul>
-      <footer className="pro-access-actions">
-        <p id={descriptionId}>{copy.instructions}</p>
-        <a
-          className="pro-access-discord"
-          href={discordInvite}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span aria-hidden="true"><IconDiscord /></span>
-          {copy.join}
-          <IconArrowUpRight aria-hidden="true" className="pro-access-external" />
-        </a>
-      </footer>
+      <ProSupportNote />
+      {liveCheckout && (
+        <footer className="pro-access-actions">
+          <p id={descriptionId}>{copy.instructions}</p>
+          <Link className="pro-access-checkout" to="/billing/checkout" onClick={onClose}>
+            {copy.action}
+          </Link>
+        </footer>
+      )}
     </dialog>
   );
 }

@@ -55,8 +55,7 @@ export default {
       'La contraseña debe contener al menos tres de los siguientes: letras mayúsculas, letras minúsculas, números o caracteres especiales, y debe tener al menos 6 caracteres.',
     passwordMismatch:
       'Las contraseñas no coinciden. Comprueba que sean iguales.',
-    registerSuccess:
-      '¡Cuenta creada! Volverás a la pantalla de inicio de sesión en 3 segundos.',
+    registerSuccess: 'Cuenta creada. Inicia sesión para continuar.',
   },
   WebsiteLogoComponent: {
     title: 'FCT',

@@ -8,6 +8,7 @@ import { playerFields } from './player-fields';
 import { HttpError } from './http';
 import {
     billingEnabled, billingSubscription, checkoutEnabled, handlePaddleWebhook, hasProAccess, hasUnlimitedCareers, startCheckout,
+    transactionPayment,
     type BillingMode, type PaddleBillingEnv,
 } from './paddle-billing';
 import { handleAdmin } from './admin';
@@ -60,6 +61,7 @@ const settingsNames: Record<string, string> = {
 type SnapshotReceipt = { id: string; hash: string; archived: boolean };
 
 export class Backend extends DurableObject<Env> {
+    private readonly openingCheckouts = new Set<string>();
     private queue: Promise<unknown> = Promise.resolve();
 
     async preloadFc27(entries: Fc27PhotoInput[]) {
@@ -243,8 +245,21 @@ export class Backend extends DurableObject<Env> {
     }
 
     async fetch(request: Request): Promise<Response> {
-        const work = this.queue.catch(() => undefined).then(() => this.handle(request));
-        this.queue = work;
+        const url = new URL(request.url);
+        const path = url.pathname.replace(/\/$/, '') || '/';
+        const checkoutRoute = request.method === 'POST'
+            ? /^\/api\/v1\/billing\/(sandbox|live)\/checkout$/.exec(path)
+            : null;
+        // Run external Paddle checkout outside the global DO queue so slow upstream
+        // API calls cannot block other users' requests. Per-account deduplication is
+        // still enforced synchronously via openingCheckouts.
+        let work: Promise<Response>;
+        if (checkoutRoute) {
+            work = this.handleCheckout(request, checkoutRoute[1] as BillingMode);
+        } else {
+            work = this.queue.catch(() => undefined).then(() => this.handle(request));
+            this.queue = work;
+        }
         try {
             return await work;
         } catch (error) {
@@ -253,11 +268,28 @@ export class Backend extends DurableObject<Env> {
                     { success: false, message: error.message, ...(error.code ? { code: error.code } : {}) },
                     error.status,
                 );
-            const [, , , resource] = new URL(request.url).pathname.split('/');
+            const [, , , resource] = url.pathname.split('/');
             const operation = ['admin', 'user', 'player', 'career', 'notification', 'lua'].includes(resource) ? resource : 'other';
             if (!logD1Error(`api.${operation}`, error))
                 console.error('Backend request failed', error instanceof Error ? error.message : 'Unknown error');
             return json({ success: false, message: 'Request failed. Please try again.' }, 500);
+        }
+    }
+
+    private async handleCheckout(request: Request, billingMode: BillingMode): Promise<Response> {
+        if (!billingEnabled(this.env, billingMode) || !checkoutEnabled(this.env, billingMode))
+            throw new HttpError(404, 'Not found');
+        const user = await this.user(request);
+        this.rate(request, `paddle-checkout:${billingMode}:${user.id}`, 10, 60);
+        // The request body is ignored. Price and account come from the server.
+        // Prevent two tabs from creating simultaneous transactions for one account.
+        const checkoutKey = billingMode + ':' + user.id;
+        if (this.openingCheckouts.has(checkoutKey)) throw new HttpError(409, 'Checkout already opening');
+        this.openingCheckouts.add(checkoutKey);
+        try {
+            return json({ transactionId: await startCheckout(this.env, user.id, billingMode) });
+        } finally {
+            this.openingCheckouts.delete(checkoutKey);
         }
     }
 
@@ -527,6 +559,10 @@ export class Backend extends DurableObject<Env> {
         const billingRoute = /^\/api\/v1\/billing\/(sandbox|live)\/(status|checkout)$/.exec(path);
         const billingMode = billingRoute?.[1] as BillingMode | undefined;
         const billingAction = billingRoute?.[2];
+        const transactionRoute = /^\/api\/v1\/billing\/(sandbox|live)\/transactions\/(txn_[a-z0-9]{26})$/.exec(path);
+        const transactionMode = transactionRoute?.[1] as BillingMode | undefined;
+        const transactionId = transactionRoute?.[2];
+        if (transactionMode && !billingEnabled(this.env, transactionMode)) throw new HttpError(404, 'Not found');
         if (billingMode && (!billingEnabled(this.env, billingMode) ||
             (billingAction === 'checkout' && !checkoutEnabled(this.env, billingMode))))
             throw new HttpError(404, 'Not found');
@@ -546,10 +582,17 @@ export class Backend extends DurableObject<Env> {
         }
         if (billingMode && billingAction === 'status' && method === 'GET')
             return json(await billingSubscription(this.env, user.id, billingMode));
-        if (billingMode && billingAction === 'checkout' && method === 'POST') {
-            this.rate(request, `paddle-checkout:${billingMode}:${user.id}`, 10, 60);
-            return json({ transactionId: await startCheckout(this.env, user.id, billingMode) });
+        if (transactionMode && transactionId) {
+            if (method !== 'GET') throw new HttpError(405, 'Method not allowed');
+            this.rate(request, `paddle-transaction:${transactionMode}:${user.id}`, 30, 60);
+            const payment = await transactionPayment(this.env, user.id, transactionMode, transactionId);
+            if (!payment) throw new HttpError(404, 'Not found');
+            const subscription = await billingSubscription(this.env, user.id, transactionMode);
+            // Entitlement follows the signed-in account. The transaction id cannot select another user.
+            return json({ transactionId, payment, entitled: subscription.entitled, validUntil: subscription.validUntil });
         }
+        if (billingMode && billingAction === 'checkout' && method === 'POST')
+            return this.handleCheckout(request, billingMode);
         if (path === '/api/v1/player/photos' && method === 'GET') {
             const allowed = !photosRestricted || await hasProAccess(this.env, user.id);
             const catalog = allowed ? await userPhotoCatalog(this.env.DB, user.id, game(url.searchParams.get('gameVersion'))) : { photos: [] };

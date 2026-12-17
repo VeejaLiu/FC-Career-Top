@@ -45,7 +45,7 @@
     "invalidEmail": "Ange en giltig e-postadress.",
     "passwordError": "Lösenordet måste innehålla minst tre av följande: versaler, gemener, siffror eller specialtecken och måste vara minst 6 tecken långt.",
     "passwordMismatch": "Lösenorden stämmer inte överens. Se till att båda posterna är samma.",
-    "registerSuccess": "Registrera framgång! Omdirigerar till inloggningssidan om 3 sekunder"
+    "registerSuccess": "Konto skapat. Logga in för att fortsätta."
   },
   "WebsiteLogoComponent": {
     "errorTitle": "Fel",

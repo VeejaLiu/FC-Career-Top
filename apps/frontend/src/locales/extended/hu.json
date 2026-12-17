@@ -45,7 +45,7 @@
     "invalidEmail": "Adjon meg egy érvényes e-mail-címet.",
     "passwordError": "A jelszónak az alábbiak közül legalább hármat kell tartalmaznia: nagybetűk, kisbetűk, számok vagy speciális karakterek, és legalább 6 karakter hosszúnak kell lennie.",
     "passwordMismatch": "A jelszavak nem egyeznek. Kérjük, győződjön meg arról, hogy mindkét bejegyzés megegyezik.",
-    "registerSuccess": "Sikeres regisztráció! 3 másodpercen belül átirányít a bejelentkezési oldalra"
+    "registerSuccess": "Fiók létrehozva. A folytatáshoz jelentkezz be."
   },
   "WebsiteLogoComponent": {
     "errorTitle": "Hiba",

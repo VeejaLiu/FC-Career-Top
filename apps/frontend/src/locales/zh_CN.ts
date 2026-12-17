@@ -12,7 +12,7 @@ export default {
     loginSuccessTitle: '登录成功',
     loggedInMessage: '欢迎回来，{username}！',
 
-    VideoTutorial: '如何使用这个应用?通过视频了解更多！',
+    VideoTutorial: '查看使用视频',
     welcome: '欢迎回来',
     usernameEmail: '邮箱',
     usernameEmailPlaceholder: '您的邮箱',
@@ -30,8 +30,8 @@ export default {
     emailExists: '此邮箱已有账号，请直接登录。',
     accountExists: '此邮箱或用户名已被占用。',
     rateLimited: '尝试次数过多，请稍后重试。',
-    title: '开始您的伟大旅程',
-    text: '永久免费使用',
+    title: '创建账号',
+    text: '使用邮箱注册',
     username: '用户名',
     usernamePlaceholder: '您的用户名',
     email: '电子邮件',
@@ -55,7 +55,7 @@ export default {
       '密码必须包含大小写字母、数字或特殊符号中的三种，并且不少于6位。',
     passwordMismatch: '密码不匹配。请确保两次输入的密码一致。',
 
-    registerSuccess: '注册成功！将在3秒后重定向到登录页面',
+    registerSuccess: '注册成功，现在可以登录。',
   },
   WebsiteLogoComponent: {
     errorTitle: '错误',
@@ -92,10 +92,10 @@ export default {
     retry: '重试',
   },
   NoDataComponent: {
-    message: '暂无数据，请前往「{guide}」完成设置。',
-    prefix: '暂无数据哦。请前往',
+    message: '暂无球员数据，前往「{guide}」连接存档。',
+    prefix: '暂无数据，请前往',
     getStartedPage: '快速开始',
-    suffix: '开启您的精彩旅程',
+    suffix: '连接存档。',
   },
   PlayerTrendsPage: {
     search: '按姓名或球员 ID 搜索',
@@ -137,8 +137,8 @@ export default {
       Gender: '性别',
       Male: '男',
       Female: '女',
-      Nationality: '国籍（游戏编号）',
-      SecondNationality: '第二国籍（游戏编号）',
+      Nationality: '国籍',
+      SecondNationality: '第二国籍',
       AccelerationType: '加速类型',
       DerivedNote:
         '计算标签只使用已确认的对应版本规则。「—」表示编辑器没有提供数据。',
@@ -157,18 +157,18 @@ export default {
       ReleaseClause: '解约金',
       Value: '市场价值',
       Jersey: '球衣号码',
-      Club: '俱乐部／游戏编号',
+      Club: '俱乐部',
       MoneyNote: '金额使用游戏自身的单位，不会用网站估值替换生涯中的真实数据。',
       CareerState: '生涯状态',
       DatabaseOverall: '数据库总评',
       DynamicOverall: '动态总评',
       BaselineOverall: '基础总评',
-      GrowthProfile: '成长曲线（游戏编号）',
+      GrowthProfile: '成长曲线',
       SquadRank: '阵容评级',
       Form: '状态',
       Morale: '士气',
       Fitness: '比赛体能',
-      Injury: '伤病（游戏编号）',
+      Injury: '伤病',
       InjuryDays: '伤病持续时间',
       CareerNote:
         '新增生涯机制仅在编辑器提供值时展示；数据库总评不会被默认当成动态总评。',
@@ -279,9 +279,9 @@ export default {
     GoogleOnlyDescription: '此账号通过 Google 登录，无需密码。',
     NotEnabled: '未启用',
     NotificationsDescription: '选择您希望接收的球员变化通知。',
-    KeyDescription: '用于连接 Live Editor 并上传您的球员数据。',
+    KeyDescription: '用于 Live Editor 上传数据。',
     RegenerateKey: '重新生成',
-    KeyPrivateNote: '请妥善保管密钥，仅在您的游戏脚本中使用。',
+    KeyPrivateNote: '请勿分享给他人。',
     KeyRegenerateNotice:
       '重新生成后旧密钥立即失效，请重新复制快速开始中的脚本。',
     KeyRefreshSuccess: '密钥已重新生成',
@@ -391,7 +391,7 @@ export default {
     },
   },
   GetStartedPage: {
-    DIAGNOSTICS_NOTICE: '脚本发生运行错误时，会自动上报错误信息和版本供维护排查；上传密钥会隐藏，错误日志保留最近 30 天。',
+    DIAGNOSTICS_NOTICE: '脚本出错时会自动上报错误日志，不包含密钥。',
     NEED_HELP: '遇到问题？',
     JOIN_DISCORD: '加入 Discord 社区',
     SCRIPT_LOADING: '正在准备你的脚本…',
@@ -433,8 +433,7 @@ export default {
     COPY_TO_CLIPBOARD: '复制到剪贴板',
     HIDE_ALL_CODE: '隐藏所有代码',
     SHOW_ALL_CODE: '显示所有代码',
-    CODE_NOT_SHARE_WARNING:
-      '这些代码包含您的秘钥。请不要与任何人分享这些代码哦~',
+    CODE_NOT_SHARE_WARNING: '脚本包含你的密钥，请勿分享。',
     IMPORTANT_TIPS: `
 # 重要提示
 - 选择对应的 FC 版本，载入经理职业模式后再运行脚本。更换密钥或游戏版本后，请重新复制脚本。

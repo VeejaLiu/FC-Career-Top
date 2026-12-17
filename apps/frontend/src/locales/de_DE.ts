@@ -58,8 +58,7 @@ export default {
     passwordMismatch:
       'Die Passwörter stimmen nicht überein. Bitte stelle sicher, dass beide Eingaben identisch sind.',
 
-    registerSuccess:
-      'Registrierung erfolgreich! Du wirst in 3 Sekunden zur Anmeldeseite weitergeleitet',
+    registerSuccess: 'Konto erstellt. Du kannst dich jetzt anmelden.',
   },
   WebsiteLogoComponent: {
     errorTitle: 'Fehler',

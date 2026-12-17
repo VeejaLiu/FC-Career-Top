@@ -1,10 +1,13 @@
 .settings-page {
-  max-width: 940px;
+  max-width: 760px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding-top: 36px;
+  gap: 0;
+  padding-top: 28px;
   padding-bottom: 48px;
+}
+.settings-page-heading {
+  padding-bottom: 20px;
 }
 .settings-page-heading h1 {
   margin: 0;
@@ -13,17 +16,16 @@
 .settings-section-heading p,
 .settings-method-name p,
 .settings-session p {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--semi-color-text-2);
   font-size: 13px;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 .settings-section {
   min-width: 0;
-  padding: 24px 28px;
-  border: 1px solid var(--semi-color-border);
-  border-radius: 12px;
-  background: var(--semi-color-bg-0);
+  padding: 24px 0;
+  border-top: 1px solid var(--semi-color-border);
+  background: transparent;
 }
 .settings-section-heading {
   margin-bottom: 16px;
@@ -208,7 +210,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  padding: 8px 4px;
+  padding: 24px 0 8px;
+  border-top: 1px solid var(--semi-color-border);
 }
 .settings-loading {
   color: var(--semi-color-text-2);
@@ -230,12 +233,10 @@
 }
 @media (max-width: 600px) {
   .settings-page {
-    gap: 18px;
-    padding-top: 24px;
+    padding-top: 20px;
   }
   .settings-section {
-    padding: 20px 18px;
-    border-radius: 9px;
+    padding: 20px 0;
   }
   .settings-detail-row {
     grid-template-columns: 1fr;
@@ -504,8 +505,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 16px;
-  min-height: 62px;
-  padding-block: 10px;
+  min-height: 60px;
+  padding-block: 16px;
 }
 .settings-choice h2 {
   margin: 0;

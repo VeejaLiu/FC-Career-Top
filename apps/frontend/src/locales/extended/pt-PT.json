@@ -45,7 +45,7 @@
     "invalidEmail": "Introduza um endereço de e-mail válido.",
     "passwordError": "A palavra-passe deve ter pelo menos 6 caracteres e incluir pelo menos três destes tipos: letras maiúsculas, letras minúsculas, algarismos ou caracteres especiais.",
     "passwordMismatch": "As palavras-passe não coincidem. Certifique-se de que ambas as entradas são iguais.",
-    "registerSuccess": "Registo de sucesso! Redirecionará para a página de login em 3 segundos"
+    "registerSuccess": "Conta criada. Inicie sessão para continuar."
   },
   "WebsiteLogoComponent": {
     "errorTitle": "Erro",

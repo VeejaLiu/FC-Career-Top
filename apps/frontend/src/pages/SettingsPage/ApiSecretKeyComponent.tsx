@@ -49,7 +49,6 @@ export default function ApiSecretKeyComponent({
     <section className="settings-section" aria-labelledby="upload-key-heading">
       <div className="settings-section-heading">
         <h2 id="upload-key-heading">{copy.APISecretKey}</h2>
-        <p>{copy.KeyDescription}</p>
       </div>
       <div className="settings-key-row">
         <code className="settings-key-display" aria-label={copy.APISecretKey}>

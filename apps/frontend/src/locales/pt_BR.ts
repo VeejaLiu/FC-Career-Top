@@ -53,8 +53,7 @@ export default {
     passwordError:
       'A senha deve conter pelo menos três dos seguintes itens: letras maiúsculas, letras minúsculas, números ou caracteres especiais e deve ter pelo menos 6 caracteres.',
     passwordMismatch: 'As senhas não coincidem. Confira se estão iguais.',
-    registerSuccess:
-      'Conta criada! Você voltará à tela de login em 3 segundos.',
+    registerSuccess: 'Conta criada. Entre para continuar.',
   },
   WebsiteLogoComponent: {
     title: 'FCT',

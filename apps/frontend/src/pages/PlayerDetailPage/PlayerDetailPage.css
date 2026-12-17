@@ -44,13 +44,22 @@
   border-radius: var(--app-radius);
   min-width: 0;
 }
-.attribute-section h2 {
-  font-size: 16px;
-  font-weight: var(--weight-medium);
+.attribute-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--semi-color-border);
 }
-.attribute-section .semi-progress {
-  margin-bottom: 8px;
+.attribute-section h2 {
+  font-size: 15px;
+  font-weight: var(--weight-medium);
+  margin: 0 0 8px;
+}
+.attribute-section-header h2 {
+  margin: 0;
 }
 .player-stat {
   display: flex;
@@ -77,9 +86,9 @@
   margin-top: 24px;
 }
 .attribute-average {
-  margin-bottom: 4px;
   color: var(--semi-color-text-2);
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: var(--weight-medium);
 }
 .player-profile-grid {
   display: grid;

@@ -12,7 +12,7 @@ export default {
     loginSuccessTitle: 'Signed in',
     loggedInMessage: 'Welcome back, {username}!',
 
-    VideoTutorial: 'How to use this app? Learn more through the video!',
+    VideoTutorial: 'Watch setup video',
     welcome: 'Welcome back',
     usernameEmail: 'Email',
     usernameEmailPlaceholder: 'Your email',
@@ -30,8 +30,8 @@ export default {
     emailExists: 'This email already has an account. Sign in instead.',
     accountExists: 'This email or username is already in use.',
     rateLimited: 'Too many attempts. Please try again later.',
-    title: 'Start your great journey',
-    text: 'Free to use, forever',
+    title: 'Create account',
+    text: 'Sign up with email',
     username: 'Username',
     usernamePlaceholder: 'your username',
     email: 'Email',
@@ -57,8 +57,7 @@ export default {
     passwordMismatch:
       'The passwords do not match. Please make sure both entries are the same.',
 
-    registerSuccess:
-      'Register success! Will redirect to login page in 3 seconds',
+    registerSuccess: 'Account created. Sign in to continue.',
   },
   WebsiteLogoComponent: {
     errorTitle: 'Error',
@@ -95,10 +94,10 @@ export default {
     retry: 'Retry',
   },
   NoDataComponent: {
-    message: 'Nothing to display yet. Visit {guide} to get started.',
-    prefix: 'Nothing to display yet. Visit our',
+    message: 'No players yet. Open {guide} to connect a save.',
+    prefix: 'No players yet. Open',
     getStartedPage: 'Get Started',
-    suffix: 'to begin your journey.',
+    suffix: 'to connect a save.',
   },
   PlayerTrendsPage: {
     search: 'Search by name or player ID',
@@ -141,8 +140,8 @@ export default {
       Gender: 'Gender',
       Male: 'Male',
       Female: 'Female',
-      Nationality: 'Nationality (game ID)',
-      SecondNationality: 'Second nationality (game ID)',
+      Nationality: 'Nationality',
+      SecondNationality: 'Second nationality',
       AccelerationType: 'Acceleration type',
       DerivedNote:
         'Calculated labels use verified rules for this game version. A dash means the editor did not supply the data.',
@@ -163,19 +162,19 @@ export default {
       ReleaseClause: 'Release clause',
       Value: 'Market value',
       Jersey: 'Kit number',
-      Club: 'Club / game ID',
+      Club: 'Club',
       MoneyNote:
         'Amounts use the game’s own units. Website valuations are not used to replace career values.',
       CareerState: 'Career status',
       DatabaseOverall: 'Database OVR',
       DynamicOverall: 'Dynamic OVR',
       BaselineOverall: 'Baseline OVR',
-      GrowthProfile: 'Growth profile (game ID)',
+      GrowthProfile: 'Growth profile',
       SquadRank: 'Squad rank',
       Form: 'Form',
       Morale: 'Morale',
       Fitness: 'Match fitness',
-      Injury: 'Injury (game ID)',
+      Injury: 'Injury',
       InjuryDays: 'Injury duration',
       CareerNote:
         'New career systems are shown only when the editor exposes their values. Database OVR is not assumed to be Dynamic OVR.',
@@ -290,10 +289,9 @@ export default {
     NotEnabled: 'Not enabled',
     NotificationsDescription:
       'Choose which player changes you want to hear about.',
-    KeyDescription: 'Connect Live Editor to upload your player data.',
+    KeyDescription: 'Used by Live Editor to sync your squad.',
     RegenerateKey: 'Regenerate',
-    KeyPrivateNote:
-      'Keep this key private and use it only in your game script.',
+    KeyPrivateNote: 'Keep this key private.',
     KeyRegenerateNotice:
       'Your old key will stop working. Copy a new script from Get Started after regenerating.',
     KeyRefreshSuccess: 'Key regenerated',
@@ -412,7 +410,7 @@ export default {
   },
 
   GetStartedPage: {
-    DIAGNOSTICS_NOTICE: 'Runtime errors and version details are reported automatically to help maintain the script. Upload keys are redacted; diagnostics cover the latest 30 days.',
+    DIAGNOSTICS_NOTICE: 'Script errors are reported automatically without your upload key.',
     NEED_HELP: 'Need a hand?',
     JOIN_DISCORD: 'Join the Discord community',
     SCRIPT_LOADING: 'Preparing your script…',
@@ -456,8 +454,7 @@ Use the matching [FC 24](https://github.com/xAranaktu/FC-24-Live-Editor), [FC 25
     COPY_TO_CLIPBOARD: 'Copy to clipboard',
     HIDE_ALL_CODE: 'Hide all code',
     SHOW_ALL_CODE: 'Show all code',
-    CODE_NOT_SHARE_WARNING:
-      'Warning: These codes contain your secret key. Do not share these codes with others.',
+    CODE_NOT_SHARE_WARNING: 'This script contains your key. Keep it private.',
     IMPORTANT_TIPS: `
 # Important notes
 - Select the matching FC version and load Manager Career Mode before running the script. Copy a new script after changing your API key or game version.

@@ -5,6 +5,7 @@ import {
   Select,
   Space,
   Table,
+  Tooltip,
 } from '@douyinfe/semi-ui';
 import { Link } from 'react-router-dom';
 import { PlayerApis, PlayerOverall } from '../../service/PlayerApis.ts';
@@ -43,9 +44,6 @@ const PlayerListColumn = (localeData: any) => [
             to={`/players-detail?id=${record.playerID}`}
           >
             <div className="text-gray-700">{record.playerName}</div>
-            <div className={'text-gray-400 text-sm font-mono'}>
-              ID: {record.playerID}
-            </div>
           </Link>
         </div>
       );
@@ -176,14 +174,17 @@ const PlayerListColumn = (localeData: any) => [
             {record.potential}
           </span>
           {record.potential === record.overallRating ? (
-            <span
-              style={{
-                marginLeft: '15px',
-                color: 'var(--app-position-defence)',
-              }}
-            >
-              <IconActivity size={'extra-large'} />
-            </span>
+            <Tooltip content={`${localeData.overall} = ${localeData.potential}`}>
+              <span
+                style={{
+                  marginLeft: '12px',
+                  color: 'var(--app-position-defence)',
+                  display: 'inline-flex',
+                }}
+              >
+                <IconActivity size={'extra-large'} />
+              </span>
+            </Tooltip>
           ) : null}
         </div>
       );

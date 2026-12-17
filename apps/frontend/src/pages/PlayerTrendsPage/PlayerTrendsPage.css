@@ -18,8 +18,9 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
+  border: 1px solid var(--semi-color-border);
   border-radius: var(--app-radius);
-  background: var(--semi-color-fill-0);
+  background: var(--semi-color-bg-0);
   min-width: 0;
 }
 .trend-player {
@@ -27,9 +28,9 @@
   flex-direction: column;
   align-items: center;
   min-width: 0;
-  padding: 8px;
+  padding: 6px;
   border-radius: 8px;
-  background: var(--semi-color-bg-0);
+  background: transparent;
   text-align: center;
   color: var(--semi-color-text-0);
 }

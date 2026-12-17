@@ -243,9 +243,9 @@ export default function GetStartedPage() {
                   </div>
                 </Collapse.Panel>
               </Collapse>
-              <p className="setup-reconnect">{ui.reconnect}</p>
               <Collapse className="get-started-details">
                 <Collapse.Panel header={ui.details} itemKey="details">
+                  <p>{ui.reconnect}</p>
                   <p>{t.setupHelp}</p>
                   <p>{locale.DIAGNOSTICS_NOTICE}</p>
                 </Collapse.Panel>

@@ -45,7 +45,7 @@
     "invalidEmail": "Voer een geldig e-mailadres in.",
     "passwordError": "Het wachtwoord moet minimaal drie van de volgende elementen bevatten: hoofdletters, kleine letters, cijfers of speciale tekens, en moet minimaal zes tekens lang zijn.",
     "passwordMismatch": "De wachtwoorden komen niet overeen. Zorg ervoor dat beide vermeldingen hetzelfde zijn.",
-    "registerSuccess": "Succes registreren! Wordt binnen 3 seconden doorgestuurd naar de inlogpagina"
+    "registerSuccess": "Account aangemaakt. Log in om verder te gaan."
   },
   "WebsiteLogoComponent": {
     "errorTitle": "Fout",
