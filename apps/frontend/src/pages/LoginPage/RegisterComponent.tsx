@@ -1,3 +1,4 @@
+import { useVerification } from './Verification';
 import { GoogleLoginComponent } from './GoogleLoginComponent';
 import {
   Button,
@@ -40,10 +41,11 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
   const [registerPassword, setRegisterPassword] = useState('');
   const [registerPasswordConfirm, setRegisterPasswordConfirm] = useState('');
   const [errorMessage, setErrorMessage] = useState(' ');
+  const verification = useVerification('signup');
   const [submitting, setSubmitting] = useState(false);
 
   async function doRegister(localeData: RegisterCopy) {
-    if (submitting) return;
+    if (submitting || verification.pending) return;
     const element = document.getElementById(
       'sign-up-form',
     ) as HTMLFormElement | null;
@@ -85,6 +87,7 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
     const response = await UserApis.registerUser({
       email,
       password,
+      turnstileToken: verification.token,
       confirmPassword: confirmation,
     });
     setSubmitting(false);
@@ -97,6 +100,7 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
       });
       setIsLogin(true);
     } else {
+      verification.reset();
       Notification.error({
         position: 'top',
         title: localeData.errorTitle,
@@ -244,12 +248,13 @@ export const RegisterComponent = ({ setIsLogin }: { setIsLogin: any }) => {
               <div className={styles.errorMessage} role="alert">
                 <p>{errorMessage}</p>
               </div>
+              {verification.widget}
               <Button
                 theme="solid"
                 className={styles.button}
                 htmlType="submit"
                 loading={submitting}
-                disabled={submitting}
+                disabled={submitting || verification.pending}
               >
                 {localeData.register}
               </Button>

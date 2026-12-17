@@ -15,6 +15,7 @@
     }
   ],
   "vars": {
+    "TURNSTILE_HOSTNAME": "app.fccareer.top",
     "PADDLE_LIVE_PRICE_ID": "pri_01ma0t0btj2e6m71y7esht8fkb",
     "PADDLE_LIVE_ENABLED": "true",
     "PADDLE_LIVE_CHECKOUT_ENABLED": "true",

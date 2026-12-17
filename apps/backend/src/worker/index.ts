@@ -1,3 +1,4 @@
+import { verifyTurnstile } from './turnstile';
 import { canonicalUploadKey, generateUploadKey as secretKey, uploadKeyAliases } from '../utils/UploadKey';
 import { DurableObject } from 'cloudflare:workers';
 import bcrypt from 'bcryptjs';
@@ -25,6 +26,8 @@ interface Env extends CosPhotoEnv, PaddleBillingEnv {
     PHOTO_MAINTENANCE_PAUSE_UNTIL?: string;
     DB: D1Database;
     BACKEND: DurableObjectNamespace<Backend>;
+    TURNSTILE_HOSTNAME?: string;
+    TURNSTILE_SECRET?: string;
     SECRET_JWT: string;
     GOOGLE_CLIENT_ID: string;
     ALLOWED_ORIGINS: string;
@@ -123,6 +126,7 @@ export class Backend extends DurableObject<Env> {
             previous && previous.expires > now ? previous.count + 1 : 1,
             previous && previous.expires > now ? previous.expires : now + seconds * 1000,
         );
+        return previous && previous.expires > now ? previous.count + 1 : 1;
     }
 
     private closeSockets(id: number, sessionId?: string) {
@@ -253,14 +257,22 @@ export class Backend extends DurableObject<Env> {
         // Run external Paddle checkout outside the global DO queue so slow upstream
         // API calls cannot block other users' requests. Per-account deduplication is
         // still enforced synchronously via openingCheckouts.
-        let work: Promise<Response>;
-        if (checkoutRoute) {
-            work = this.handleCheckout(request, checkoutRoute[1] as BillingMode);
-        } else {
-            work = this.queue.catch(() => undefined).then(() => this.handle(request));
-            this.queue = work;
-        }
         try {
+            if (checkoutRoute) return await this.handleCheckout(request, checkoutRoute[1] as BillingMode);
+            // Verify before joining the shared queue. Keep account mutations serialized.
+            let authInput: Row = {};
+            if (request.method === 'POST' && (path === '/api/v1/user/register' || path === '/api/v1/user/login')) {
+                const signup = path === '/api/v1/user/register';
+                const attempts = signup ? this.rate(request, 'register', 10, 3600) : this.rate(request, 'login', 30, 600);
+                authInput = await this.body(request);
+                if (!authInput || typeof authInput !== 'object') throw new HttpError(400, 'Invalid JSON');
+                if (this.env.TURNSTILE_HOSTNAME && (signup || attempts > 5)) {
+                    await verifyTurnstile(this.env.TURNSTILE_SECRET, this.env.TURNSTILE_HOSTNAME,
+                        signup ? 'signup' : 'login', authInput.turnstileToken);
+                }
+            }
+            const work = this.queue.catch(() => undefined).then(() => this.handle(request, authInput));
+            this.queue = work;
             return await work;
         } catch (error) {
             if (error instanceof HttpError)
@@ -293,7 +305,7 @@ export class Backend extends DurableObject<Env> {
         }
     }
 
-    private async handle(request: Request): Promise<Response> {
+    private async handle(request: Request, authInput: Row): Promise<Response> {
         const url = new URL(request.url);
         const path = url.pathname.replace(/\/$/, '') || '/';
         const method = request.method;
@@ -372,8 +384,7 @@ export class Backend extends DurableObject<Env> {
             return Response.json(ok({ id: user.id, username: user.username, email: user.email }), { headers: { 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } });
         }
         if (path === '/api/v1/user/register' && method === 'POST') {
-            this.rate(request, 'register', 10, 3600);
-            const input = await this.body(request);
+            const input = authInput;
             const email = emailValue(input.email);
             if (!email) throw new HttpError(400, 'A valid email address is required');
             if (!passwordValid(input.password) || input.password !== input.confirmPassword)
@@ -415,8 +426,7 @@ export class Backend extends DurableObject<Env> {
             return json(ok({ id, username, email }));
         }
         if (path === '/api/v1/user/login' && method === 'POST') {
-            this.rate(request, 'login', 30, 600);
-            const input = await this.body(request);
+            const input = authInput;
             const email = emailValue(input.email);
             const valid =
                 Boolean(email) &&

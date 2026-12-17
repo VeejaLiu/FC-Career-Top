@@ -8,16 +8,19 @@ export class UserApis {
    */
   static async registerUser({
     email,
+    turnstileToken,
     password,
     confirmPassword,
   }: {
     email: string;
+    turnstileToken?: string;
     password: string;
     confirmPassword: string;
   }) {
     try {
       const response = await axios.post(`${BACKEND_URL}/api/v1/user/register`, {
         email,
+        turnstileToken,
         password,
         confirmPassword,
       });
@@ -70,23 +73,28 @@ export class UserApis {
    */
   static async loginUser({
     email,
+    turnstileToken,
     password,
   }: {
     email: string;
+    turnstileToken?: string;
     password: string;
   }): Promise<{
     success: boolean;
     message: string;
     data?: any;
+    verificationRequired?: boolean;
   }> {
     try {
       const response = await axios.post(`${BACKEND_URL}/api/v1/user/login`, {
         email,
+        turnstileToken,
         password,
       });
       return response.data;
     } catch (e: any) {
       return {
+        verificationRequired: e.response?.data?.code === "TURNSTILE_REQUIRED",
         success: false,
         message: 'Something went wrong, please try again',
       };
