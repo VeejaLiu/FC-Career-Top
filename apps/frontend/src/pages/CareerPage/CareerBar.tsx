@@ -7,29 +7,35 @@ import { careerCopy } from './copy';
 import { CareerNameModal } from './CareerNameModal';
 import './career.css';
 export function CareerBar({
+  compactLabel,
   careers,
   current,
   version,
   loadFailed,
   onCreated,
 }: {
+  compactLabel?: string;
   careers: Career[];
   current?: Career;
   version: number;
   loadFailed: boolean;
   onCreated: () => void;
 }) {
+  const compact = Boolean(compactLabel);
   const t = careerCopy();
   const navigate = useNavigate();
   const switcher = useRef<Select>(null);
   const [createOpen, setCreateOpen] = useState(false);
   return (
     <div className="career-bar account-sheet-field">
-      <span>{t.career}</span>
+      {!compact && <span>{t.career}</span>}
       <Select
         ref={switcher}
-        aria-label={t.career}
+        aria-label={compactLabel ?? t.career}
         filter
+        placeholder={compact ? (loadFailed ? t.failed : compactLabel) : undefined}
+        dropdownMatchSelectWidth={!compact}
+        dropdownStyle={compact ? { minWidth: 200, maxWidth: '85vw' } : undefined}
         value={current ? String(current.id) : undefined}
         className="career-switcher"
         optionList={careers
@@ -60,7 +66,7 @@ export function CareerBar({
           window.location.reload();
         }}
       />
-      {loadFailed && <span role="alert">{t.failed}</span>}
+      {!compact && loadFailed && <span role="alert">{t.failed}</span>}
       {createOpen && (
         <CareerNameModal
           kind="create"

@@ -37,16 +37,23 @@ const NotificationPopover = lazy(() =>
   })),
 );
 
-function GameVersionSwitcher({ version }: { version?: number }) {
+function GameVersionSwitcher({
+  version,
+  compact = false,
+}: {
+  version?: number;
+  compact?: boolean;
+}) {
   const [switching, setSwitching] = useState(false);
   return (
     <LocaleConsumer componentName="WebsiteLogoComponent">
       {(locale: any) => (
         <div className="account-sheet-field">
-          <span>{locale.switchVersion}</span>
+          {!compact && <span>{locale.switchVersion}</span>}
           <Select
             className="game-version-select"
             aria-label={locale.switchVersion}
+            dropdownMatchSelectWidth={!compact}
             value={version}
             placeholder="FC"
             loading={switching}
@@ -168,10 +175,17 @@ export function AppHeader() {
               height={44}
             />
           </NavLink>
-          {Boolean(version) && (
+          {version != null && (
             <div className="app-current-career">
-              <span className="app-current-version">FC {version}</span>
-              {career && <span className="app-current-save" title={career.name}>{career.name}</span>}
+              <GameVersionSwitcher version={version} compact />
+              <CareerBar
+                compactLabel={locale.MobileSaves}
+                careers={careers}
+                current={career}
+                version={version}
+                loadFailed={careerLoadFailed}
+                onCreated={() => setAccountOpen(false)}
+              />
             </div>
           )}
           <div className="app-header-actions">
