@@ -47,8 +47,8 @@
 .trend-tooltip {
   background: var(--semi-color-bg-0);
   border: 1px solid var(--semi-color-border);
-  box-shadow: 0 6px 24px #203b2612;
-  border-radius: 10px;
+  box-shadow: 0 6px 24px #17263514;
+  border-radius: var(--app-radius);
   padding: 12px;
   font-size: 12px;
 }

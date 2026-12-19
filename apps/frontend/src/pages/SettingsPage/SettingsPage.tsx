@@ -7,23 +7,19 @@ import {
   Switch,
 } from '@douyinfe/semi-ui';
 import { UserApis } from '../../service/UserApis';
-import {
-  currentLanguage,
-  LANGUAGE_LOCAL_STORAGE_KEY,
-} from '../../common/language';
+import { LanguageSelect } from '../../components/layout/DisplayControls';
 import {
   getAppearance,
+  subscribeAppearance,
   setAppearance,
   type Appearance,
 } from '../../common/appearance';
-import { languageOptions } from '../../common/language-options';
 import ApiSecretKeyComponent from './ApiSecretKeyComponent';
 import AccountSettingComponent from './AccountSettingComponent';
 import ArchivedSaves from './ArchivedSaves';
 import './SettingsPage.css';
 
 function LanguageSettings() {
-  const selected = currentLanguage();
   return (
     <LocaleConsumer componentName="Navbar">
       {(copy: { Language: string }) => (
@@ -32,25 +28,7 @@ function LanguageSettings() {
           aria-labelledby="language-heading"
         >
           <h2 id="language-heading">{copy.Language}</h2>
-          <Select
-            aria-label={copy.Language}
-            value={selected}
-            maxHeight={320}
-            optionList={languageOptions.map((option) => ({
-              value: option.key,
-              label: (
-                <span className="app-language-label" lang={option.tag}>
-                  <img src={option.icon} alt="" />
-                  <span>{option.label}</span>
-                </span>
-              ),
-            }))}
-            onChange={(value) => {
-              if (typeof value !== 'string' || value === selected) return;
-              localStorage.setItem(LANGUAGE_LOCAL_STORAGE_KEY, value);
-              window.location.reload();
-            }}
-          />
+          <LanguageSelect label={copy.Language} />
         </section>
       )}
     </LocaleConsumer>
@@ -59,6 +37,10 @@ function LanguageSettings() {
 
 function SettingsContent({ copy }: { copy: any }) {
   const [appearance, setSelectedAppearance] = useState(getAppearance);
+  useEffect(
+    () => subscribeAppearance(() => setSelectedAppearance(getAppearance())),
+    [],
+  );
   const [settings, setSettings] =
     useState<Awaited<ReturnType<typeof UserApis.getUserSetting>>>(null);
   const [loading, setLoading] = useState(true);

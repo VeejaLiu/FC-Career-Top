@@ -90,16 +90,18 @@ const BasicInfoComponent: React.FC<BasicInfoComponentProps> = ({
         {/* Overall Rating -> Potential */}
         <Space className="font-medium tabular-nums">
           <span
+            className="app-rating"
             style={{
-              color: getColorByOverallRating(playerInfo?.overallrating || 0),
+              backgroundColor: getColorByOverallRating(playerInfo?.overallrating || 0),
             }}
           >
             {playerInfo?.overallrating ?? '—'}
           </span>
           {'→'}
           <span
+            className="app-rating"
             style={{
-              color: getColorByOverallRating(playerInfo?.potential || 0),
+              backgroundColor: getColorByOverallRating(playerInfo?.potential || 0),
             }}
           >
             {playerInfo?.potential ?? '—'}

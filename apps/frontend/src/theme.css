@@ -46,23 +46,26 @@ body {
   --semi-color-primary-light-default: #edf6f0;
   --semi-color-primary-light-hover: #e2f0e7;
   --semi-color-primary-light-active: #d4e9dc;
-  --semi-color-text-0: #202d26;
-  --semi-color-text-1: #43564a;
-  --semi-color-text-2: #62736a;
-  --semi-color-border: #e1e8e3;
-  --semi-color-fill-0: #f2f6f3;
+  --semi-color-text-0: #212529;
+  --semi-color-text-1: #495057;
+  --semi-color-text-2: #626970;
+  --semi-color-border: #e9ecef;
+  --semi-color-fill-0: #f1f3f5;
   --semi-color-success: #20824d;
   --semi-color-success-light-active: #cce4d5;
   --app-position-forward: #2458ba;
   --app-position-midfield: #246638;
-  --app-position-defence: #785600;
-  --app-position-goalkeeper: #91410a;
-  --app-rating-low: #a42c36;
-  --app-rating-fair: #91410a;
-  --app-rating-average: #785600;
-  --app-rating-good: #456818;
-  --app-rating-high: #236438;
-  --app-rating-badge-text: #fff;
+  --app-position-defence: #ac5600;
+  --app-position-goalkeeper: #bc3535;
+  --app-rating-low: #f05252;
+  --app-rating-fair: #f08c00;
+  --app-rating-average: #fcc41a;
+  --app-rating-good: #66a80f;
+  --app-rating-high: #2b8a3e;
+  --app-rating-badge-text: #202124;
+  --app-rating-muted: #adb5bd;
+  --semi-color-link: var(--semi-color-text-0);
+  --semi-color-link-hover: var(--app-accent);
   --app-award-surface: #fff5d1;
   --app-award-text: #604500;
   --app-award-border: #c5a135;
@@ -70,14 +73,14 @@ body {
   --app-action-bg: #20824d;
   --app-action-hover: #196a3e;
   --app-chart-potential: #7753a7;
-  --app-chart-grid: #e7ede9;
+  --app-chart-grid: #e9ecef;
   color-scheme: light;
-  --app-page-bg: #f7f9f7;
+  --app-page-bg: #ffffff;
   background: var(--app-page-bg);
   color: var(--semi-color-text-0);
 }
 .app-rating-star {
-  color: var(--app-position-defence);
+  color: #f08c00;
 }
 button,
 input,
@@ -110,15 +113,16 @@ summary:focus-visible {
 body[theme-mode='dark'] {
   color-scheme: dark;
   --app-page-bg: #202124;
-  --semi-color-bg-0: #2d2e30;
-  --semi-color-bg-1: #303134;
+  --semi-color-bg-0: #202124;
+  --semi-color-bg-1: #2d2e30;
+  --semi-color-text-3: #858e96;
   --semi-color-bg-2: #35363a;
   --semi-color-bg-3: #3b3c40;
   --semi-color-bg-4: #44464a;
   --semi-color-text-0: #e8eaed;
-  --semi-color-text-1: #bdc1c6;
-  --semi-color-text-2: #a5a9af;
-  --semi-color-border: #45474b;
+  --semi-color-text-1: #bdc1c7;
+  --semi-color-text-2: #acb5bd;
+  --semi-color-border: #303134;
   --semi-color-fill-0: #303134;
   --semi-color-fill-1: #393a3e;
   --semi-color-fill-2: #434549;
@@ -129,37 +133,59 @@ body[theme-mode='dark'] {
   --semi-color-primary-light-default: var(--semi-color-fill-0);
   --semi-color-primary-light-hover: var(--semi-color-fill-1);
   --semi-color-primary-light-active: var(--semi-color-fill-2);
-  --semi-color-focus-border: #bdc1c6;
-  --semi-color-success: #26783a;
+  --semi-color-focus-border: #bdc1c7;
+  --semi-color-success: #2b8a3e;
   --semi-color-success-hover: #2b803f;
   --semi-color-success-light-active: #2e4332;
-  --app-position-forward: #78b6f1;
-  --app-position-midfield: #a3c96d;
-  --app-position-defence: #f1ac59;
-  --app-position-goalkeeper: #f38c8c;
-  --app-rating-low: #f38c8c;
-  --app-rating-fair: #f1ac59;
-  --app-rating-average: #ebc56d;
-  --app-rating-good: #a3c96d;
-  --app-rating-high: #79c788;
-  --app-rating-badge-text: var(--app-page-bg);
+  --app-position-forward: #1c7ed6;
+  --app-position-midfield: #5c940b;
+  --app-position-defence: #f08c00;
+  --app-position-goalkeeper: #fa5252;
   --app-award-surface: #3d321c;
   --app-award-text: #f3d68a;
   --app-award-border: #836b37;
-  --app-accent: #79c788;
-  --app-action-bg: #26783a;
+  --app-accent: #2b8a3e;
+  --app-action-bg: #2b8a3e;
   --app-action-hover: #2b803f;
   --app-chart-potential: #8ab4f8;
   --app-chart-grid: var(--semi-color-border);
 }
-body[theme-mode='dark'] .semi-button-primary:not(:is(.semi-button-light, .semi-button-outline, .semi-button-borderless, :disabled)) {
-  background-color: var(--app-action-bg);
+/* Flat controls and tables share the page surface. */
+body :is(.semi-button, .semi-input-wrapper, .semi-select, .semi-card) {
+  border-radius: var(--app-radius);
 }
-body[theme-mode='dark'] .semi-button-primary:not(:is(.semi-button-light, .semi-button-outline, .semi-button-borderless, :disabled)):hover {
-  background-color: var(--app-action-hover);
+body .semi-button-primary:not(:is(.semi-button-borderless, .semi-button-outline, :disabled)) {
+  background-color: var(--semi-color-fill-0);
+  color: var(--semi-color-text-0);
 }
-body[theme-mode='dark'] .semi-button-primary:not(:is(.semi-button-light, .semi-button-outline, .semi-button-borderless, :disabled)):active {
-  background-color: var(--app-action-bg);
+body .semi-button-primary:not(:is(.semi-button-borderless, .semi-button-outline, :disabled)):hover {
+  background-color: var(--semi-color-fill-1);
+}
+body .semi-table :is(.semi-table-thead, .semi-table-tbody) > tr > :is(th, td) {
+  background-color: var(--app-page-bg);
+  border-bottom-color: var(--semi-color-border);
+  font-variant-numeric: tabular-nums;
+}
+body .semi-table .semi-table-thead > tr > th {
+  color: var(--semi-color-text-0);
+  font-weight: 600;
+}
+body .semi-table .semi-table-tbody > tr > td {
+  color: var(--semi-color-text-1);
+}
+body .semi-table .semi-table-tbody > tr:is(:hover, .semi-table-row-selected) > td {
+  background-color: var(--semi-color-fill-0);
+}
+body[theme-mode='dark'] .page-container h1 {
+  color: var(--semi-color-text-1);
+}
+.app-rating {
+  color: var(--app-rating-badge-text);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+  padding-inline: 6px;
+  margin-inline: -6px;
+  border-radius: 3px;
 }
 body[theme-mode='dark'] :is(
   .semi-checkbox-inner-checked .semi-checkbox-inner-display,

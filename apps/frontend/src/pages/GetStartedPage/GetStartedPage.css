@@ -49,7 +49,7 @@
   flex: none;
 }
 .is-complete .setup-number {
-  background: #20824d;
+  background: var(--app-action-bg);
   color: #fff;
 }
 .setup-step-body {

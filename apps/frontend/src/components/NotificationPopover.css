@@ -7,7 +7,7 @@
   height: min(520px, calc(100dvh - 120px));
   min-height: 200px;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: var(--app-radius);
   background: var(--semi-color-bg-0);
   color: var(--semi-color-text-0);
 }
@@ -123,7 +123,7 @@
   width: 36px;
   height: 36px;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--app-radius);
   background: var(--semi-color-fill-0);
 }
 .notification-avatar img {

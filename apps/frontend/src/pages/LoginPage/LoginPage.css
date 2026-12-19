@@ -8,11 +8,9 @@
   max-width: 400px;
 }
 .auth-page > .semi-space-item:first-child {
-  text-align: center;
-}
-.auth-language-select {
-  width: 224px;
-  max-width: 100%;
+  max-width: none;
+  display: flex;
+  justify-content: flex-end;
 }
 .auth-tutorial-link {
   width: 100%;
@@ -73,7 +71,7 @@
   margin-bottom: 12px;
 }
 .auth-tutorial iframe {
-  border-radius: 8px;
+  border-radius: var(--app-radius);
 }
 
 .auth-form-error,

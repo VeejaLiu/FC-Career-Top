@@ -76,7 +76,7 @@
   flex: none;
   width: 28px;
   border-radius: 3px;
-  color: white;
+  color: var(--app-rating-badge-text);
   text-align: center;
   font-family: monospace;
 }
@@ -125,7 +125,7 @@
 }
 .profile-badges > span {
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: var(--app-radius);
   background: var(--semi-color-fill-0);
   color: var(--semi-color-text-1);
   font-size: 12px;
@@ -162,7 +162,7 @@
   padding: 5px 8px;
   margin: 3px;
   border: 1px solid var(--semi-color-border);
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: var(--semi-color-fill-0);
   color: var(--semi-color-text-0);
   font-size: 12px;

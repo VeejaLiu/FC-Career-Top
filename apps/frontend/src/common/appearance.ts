@@ -3,6 +3,11 @@ export type Appearance = 'system' | 'light' | 'dark';
 const storageKey = 'fct-appearance';
 export const appearanceChangeEvent = 'fct-appearance-changed';
 
+export function subscribeAppearance(listener: () => void) {
+  window.addEventListener(appearanceChangeEvent, listener);
+  return () => window.removeEventListener(appearanceChangeEvent, listener);
+}
+
 export function getAppearance(): Appearance {
   const saved = localStorage.getItem(storageKey);
   return saved === 'light' || saved === 'dark' ? saved : 'system';

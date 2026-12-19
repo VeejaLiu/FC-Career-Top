@@ -200,7 +200,7 @@ export default function PlayerDetailPage() {
                                   style={{
                                     backgroundColor:
                                       detail.thisPlayer[field] == null
-                                        ? '#777'
+                                        ? 'var(--app-rating-muted)'
                                         : getColorByOverallRating(
                                             detail.thisPlayer[field],
                                           ),

@@ -18,13 +18,13 @@
   max-width: 100%;
   padding: 12px;
   border: 1px solid var(--semi-color-border);
-  border-radius: 6px;
+  border-radius: var(--app-radius);
   color: var(--semi-color-text-0);
   background: var(--semi-color-bg-0);
 }
 .player-mobile-card:hover {
   text-decoration: none;
-  border-color: var(--app-accent);
+  border-color: var(--semi-color-text-0);
 }
 .player-mobile-portrait,
 .player-mobile-info {
@@ -45,6 +45,7 @@
   font-variant-numeric: tabular-nums;
 }
 .player-mobile-name {
+  color: var(--semi-color-text-0);
   display: block;
   min-width: 0;
   font-size: var(--type-body);

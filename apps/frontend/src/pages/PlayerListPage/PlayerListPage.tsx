@@ -43,7 +43,7 @@ const PlayerListColumn = (localeData: any) => [
             className="player-name-link"
             to={`/players-detail?id=${record.playerID}`}
           >
-            <div className="text-gray-700">{record.playerName}</div>
+            {record.playerName}
           </Link>
         </div>
       );
@@ -139,9 +139,9 @@ const PlayerListColumn = (localeData: any) => [
         <Space vertical={false}>
           <span
             style={{
-              color: getColorByOverallRating(record.overallRating),
+              backgroundColor: getColorByOverallRating(record.overallRating),
             }}
-            className={'font-medium tabular-nums'}
+            className="app-rating"
           >
             {record.overallRating}
           </span>
@@ -164,12 +164,12 @@ const PlayerListColumn = (localeData: any) => [
         >
           <span
             style={{
-              color:
+              backgroundColor:
                 record.potential > record.overallRating
                   ? getColorByOverallRating(record.potential)
-                  : 'darkgray',
+                  : 'var(--app-rating-muted)',
             }}
-            className={'font-medium tabular-nums'}
+            className="app-rating"
           >
             {record.potential}
           </span>

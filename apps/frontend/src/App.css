@@ -1,8 +1,7 @@
 :root {
   --app-page-padding: 24px;
   --app-content-width: 1440px;
-  --app-radius: 10px;
-  --app-accent: #20824d;
+  --app-radius: 4px;
 }
 .app-shell {
   display: flex;
@@ -21,8 +20,7 @@
   flex: none;
   min-width: 0;
   z-index: 100;
-  background: var(--semi-color-bg-0);
-  box-shadow: 0 1px 4px #00000012;
+  background: var(--app-page-bg);
 }
 .app-brand {
   grid-area: brand;
@@ -54,24 +52,16 @@
   width: 100%;
   min-width: 0;
   min-height: 40px;
-  border: 1px solid var(--semi-color-border);
-  border-radius: 5px;
+  border: 1px solid transparent;
+  border-radius: var(--app-radius);
   background: var(--semi-color-fill-0);
   font-weight: var(--weight-medium);
-}
-.app-current-career .game-version-select {
-  background: var(--semi-color-primary-light-default);
-  border-color: var(--semi-color-primary-light-active);
-  color: var(--semi-color-primary-hover);
-}
-.app-current-career .game-version-select .semi-select-selection {
-  color: inherit;
 }
 .app-current-career .semi-select-selection-text {
   white-space: nowrap;
 }
 .app-current-career .semi-select-arrow {
-  color: var(--app-accent);
+  color: var(--semi-color-text-2);
 }
 .app-current-career .semi-select:is(:hover, :focus-within) {
   border-color: var(--app-accent);
@@ -170,6 +160,7 @@
 }
 .app-navigation {
   grid-area: navigation;
+  box-shadow: inset 0 1px var(--semi-color-border);
   display: flex;
   align-items: stretch;
   gap: 8px;
@@ -185,8 +176,9 @@
   gap: 8px;
   min-height: 44px;
   padding: 8px 12px;
-  border-bottom: 3px solid transparent;
-  color: var(--semi-color-text-1);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 10px;
+  color: var(--semi-color-text-0);
   font-weight: var(--weight-regular);
   white-space: nowrap;
 }
@@ -232,6 +224,8 @@ a:focus-visible {
   outline-offset: 3px;
 }
 .player-avatar {
+  background: var(--semi-color-fill-0);
+  border-radius: var(--app-radius);
   display: block;
   flex: none;
   object-fit: contain;
@@ -288,7 +282,7 @@ a:focus-visible {
     flex: 1 0 auto;
     font-size: 12px;
     gap: 4px;
-    padding: 8px 6px;
+    padding: 8px 6px 10px;
   }
   .semi-toast-wrapper,
   .semi-notification {
@@ -407,4 +401,57 @@ a:focus-visible {
   .app-header .app-pro-button {
     padding-inline: 4px;
   }
+}
+
+.display-controls {
+  display: flex;
+  align-items: center;
+  color: var(--semi-color-text-1);
+}
+.display-controls .semi-select {
+  min-height: 44px;
+  background: transparent;
+  color: inherit;
+}
+.display-controls .semi-select-selection {
+  color: inherit;
+  margin-left: 6px;
+}
+.display-controls .semi-select-arrow {
+  width: 22px;
+  color: inherit;
+}
+.display-controls .semi-select:focus-within {
+  outline: 2px solid var(--semi-color-focus-border);
+  outline-offset: -2px;
+}
+@media (max-width: 767px) {
+  .app-header .display-controls .app-language-label > span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .app-header .display-controls .semi-select {
+    width: 50px;
+  }
+}
+@media (max-width: 499px) {
+  .app-header {
+    grid-template-areas:
+      'brand . actions'
+      'current current current'
+      'navigation navigation navigation';
+  }
+  .app-current-career {
+    grid-template-columns: 84px minmax(0, 1fr);
+    margin: 0 var(--app-page-padding) 6px;
+  }
+}
+
+/* Semi sets a pixel max-height inline. Keep scrolling inside the list on short screens. */
+.language-menu .semi-select-option-list {
+  max-height: min(320px, 100dvh - 96px) !important;
+  overscroll-behavior: contain;
 }

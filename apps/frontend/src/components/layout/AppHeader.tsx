@@ -1,3 +1,4 @@
+import { DisplayControls } from './DisplayControls';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -237,6 +238,7 @@ export function AppHeader() {
                 {username.charAt(0).toUpperCase()}
               </Avatar>
             </HeaderIconButton>
+            <DisplayControls languageLabel={locale.Language} />
           </div>
           <SideSheet
             className="account-sheet"

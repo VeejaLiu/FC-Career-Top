@@ -1,5 +1,5 @@
 .pro-access-dialog {
-  --pro-pitch: #174b38;
+  --pro-pitch: #252628;
   --pro-pitch-line: #d0edc3;
   --pro-panel: #fbfdf9;
   --pro-ink: #172f25;
@@ -13,7 +13,7 @@
   padding: 0;
   overflow: auto;
   border: 1px solid var(--pro-rule);
-  border-radius: 20px;
+  border-radius: var(--app-radius);
   background: var(--pro-panel);
   color: var(--pro-ink);
   box-shadow: 0 24px 84px rgb(15 38 27 / 30%);
@@ -58,7 +58,7 @@
 }
 
 .pro-access-close:hover {
-  background: #256347;
+  background: #303134;
 }
 
 .pro-access-benefits {
@@ -86,7 +86,7 @@
   width: 40px;
   height: 40px;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--app-radius);
   background: #e6f0e3;
   color: var(--pro-pitch);
   font-size: 20px;
@@ -120,8 +120,8 @@
   align-items: center;
   min-height: 48px;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: #174b38;
+  border-radius: var(--app-radius);
+  background: #252628;
   color: #f7fcf2;
   text-align: center;
   font-weight: var(--weight-semibold);
@@ -153,7 +153,7 @@
   padding: 20px clamp(18px, 4vw, 28px);
   color: var(--pro-ink, var(--semi-color-text-0));
   background: var(--pro-panel, var(--semi-color-bg-1));
-  border-radius: 12px;
+  border-radius: var(--app-radius);
 }
 
 .pro-access-dialog .pro-support-note {
@@ -187,21 +187,21 @@
 }
 
 body[theme-mode='dark'] .pro-access-dialog {
-  --pro-panel: #1b2822;
-  --pro-ink: #eaf4ed;
-  --pro-muted: #bed0c5;
-  --pro-rule: #364b40;
+  --pro-panel: #202124;
+  --pro-ink: #e8eaed;
+  --pro-muted: #bdc1c7;
+  --pro-rule: #3b3c40;
 }
 
 body[theme-mode='dark'] .pro-access-actions {
-  background: #142019;
+  background: #202124;
 }
 
 body[theme-mode='dark'] .pro-support-note a,
 body[theme-mode='dark'] .pro-access-benefit-icon {
-  color: #84dcae;
+  color: #e8eaed;
 }
 
 body[theme-mode='dark'] .pro-access-benefit-icon {
-  background: #243e32;
+  background: #303134;
 }

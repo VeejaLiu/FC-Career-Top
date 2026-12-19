@@ -1,14 +1,10 @@
 import { AuthPolicyLinks } from './GoogleLoginComponent';
-import { LocaleConsumer, Select, Space } from '@douyinfe/semi-ui';
+import { LocaleConsumer, Space } from '@douyinfe/semi-ui';
 import { useState } from 'react';
 import { LoginComponent } from './LoginComponent.tsx';
 import { RegisterComponent } from './RegisterComponent.tsx';
 import { ContactUsComponent } from './ContactUsComponent.tsx';
-import {
-  LANGUAGE_LOCAL_STORAGE_KEY,
-  currentLanguage,
-} from '../../common/language.ts';
-import { languageOptions } from '../../common/language-options';
+import { DisplayControls } from '../../components/layout/DisplayControls';
 import './LoginPage.css';
 
 const LoginOrRegisterPage = () => {
@@ -18,28 +14,7 @@ const LoginOrRegisterPage = () => {
     <LocaleConsumer componentName={'LoginComponent'}>
       {(localeData: any) => (
         <Space className="auth-page" vertical>
-          <Select
-            className="auth-language-select mt-1"
-            maxHeight={320}
-            aria-label={localeData.language}
-            placeholder=""
-            value={currentLanguage()}
-            onChange={(value) => {
-              if (typeof value === 'string') {
-                localStorage.setItem(LANGUAGE_LOCAL_STORAGE_KEY, value);
-                window.location.reload();
-              }
-            }}
-          >
-            {languageOptions.map((option) => (
-              <Select.Option key={option.key} value={option.key}>
-                <span className="app-language-label" lang={option.tag}>
-                  <img src={option.icon} alt="" />
-                  <span>{option.label}</span>
-                </span>
-              </Select.Option>
-            ))}
-          </Select>
+          <DisplayControls languageLabel={localeData.language} />
 
           {isLogin ? (
             <LoginComponent setIsLogin={setIsLogin} />

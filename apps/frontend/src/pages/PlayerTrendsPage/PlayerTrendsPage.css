@@ -29,7 +29,7 @@
   align-items: center;
   min-width: 0;
   padding: 6px;
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: transparent;
   text-align: center;
   color: var(--semi-color-text-0);
